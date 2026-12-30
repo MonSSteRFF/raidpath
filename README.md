@@ -18,8 +18,9 @@
 - Search quests across **14 locations**. Check off individual objectives or update a kill counter as you go.
 - Click a quest marker for details. [Interchange](https://monssterff.github.io/raidpath/?map=interchange&q=success,minibus,files) includes [wiki screenshots](docs/interchange-photos.md) of 33 objectives.
 - Completed stops and the paths leading to them turn green. Reopen the route to plan around the remaining stops.
+- Use the minus button to skip a stop without changing its progress. Restore it from the list below the route.
 - Right-click to add a stop. Pick a starting point and an extract to see the route, distance, and estimated travel time.
-- Compare 63 floor plans side by side. Keep their views in sync or unlock them to pan and zoom independently.
+- Choose which floors to show side by side. Hide a floor without removing its stops, then reopen it from the layers menu. Pan and zoom together or unlock each view.
 - Filter loot, locked doors, boss areas, and transits without leaving a route. Search for `UNTAR` to find season tasks.
 - Follow [The Ticket on Terminal](https://monssterff.github.io/raidpath/?map=terminal&q=ticket-route&route=1) in story order, or track the base quest separately.
 - Explore all 13 decks of [Icebreaker](https://monssterff.github.io/raidpath/?map=icebreaker&q=boreas-route&raid=1&route=1) with a five-part Boreas walkthrough.

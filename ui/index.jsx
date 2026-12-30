@@ -50,8 +50,10 @@ function Header({view,map,changeMap,controls}){
     {inMap&&<NativeSelect className="mapPicker" id="locationSelect" aria-label="Локация" value={map.id}
       onChange={e=>changeMap(e.currentTarget.value)} data={destinations.map(m=>({value:m.id,label:m.name}))}/>}
     {inMap&&<div className="mapControls">
-      <Floors map={map} action={controls?.action} route={controls?.route}/>
-      <div className="mapButtons" role="group" aria-label="Масштаб и вид карты"><Zoom locked={controls?.locked}/></div>
+      <Floors map={map} action={controls?.action} route={controls?.route} hiddenSheets={controls?.hiddenSheets}/>
+      <div className="mapButtons" role="group" aria-label="Масштаб и вид карты">
+        <Zoom map={map} locked={controls?.locked} hiddenSheets={controls?.hiddenSheets}/>
+      </div>
     </div>}
     <div className="rightActions flex">
       <Small action="help" label="Как пользоваться" icon="circle-help" size={34}/>

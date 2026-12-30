@@ -43,9 +43,12 @@ export function GoalDialog({map,goal:p,chosen,counts,skipped,action,finished,tog
     </div>
     {!!frames.length&&<Gallery frames={frames} name={p.name}/>}
     {p.tip&&<p>{p.tip}</p>}
-    <Counter {...{p,counts,skipped}}/>
+    <Counter {...{p,counts}}/>
     <div className="between goalFooter">
       <Checkbox label="Выполнено" checked={finished(p)} onChange={toggle} color="var(--completed)" iconColor="#101619"/>
+      <Button variant="subtle" color="gray" data-action="skip" data-id={p.id}>
+        {skipped.has(p.id)?'Вернуть в маршрут':'Убрать из маршрута'}
+      </Button>
       {p.custom&&<Button variant="default" data-action="editPoint" data-id={p.id}>Изменить</Button>}
       {map.floors.length>1&&<Button variant="default" onClick={()=>action('locateGoal')}>На карте</Button>}
     </div>

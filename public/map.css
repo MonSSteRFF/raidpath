@@ -11,7 +11,12 @@
 .mapQuest+.mapQuest{border-top:1px solid #25292d}
 .customHead{border-top:1px solid #31373a;padding-top:18px;margin:12px 0 7px}
 .customHead .link,.addStop{gap:4px;color:var(--accent);font-size:13px}
-.addStop{margin:4px 0 16px}
+.excludedStops{margin:12px 0}
+.excludedStops .sideHead{margin:0 0 4px}
+.excludedStops .addStop{display:flex;align-items:center;width:100%;justify-content:space-between;gap:12px;padding:8px 0;text-align:left}
+.addStop span,.objective.excluded .target span{color:var(--muted);overflow-wrap:anywhere}
+.objective.excluded .target span{text-decoration:line-through}
+.addStop:hover span{color:white}
 .own .target,.own .minimal{min-width:0}
 .own .minimal{width:26px}
 .own [data-action=deletePoint]:hover,#pointEditor [data-action=deletePoint]:hover{color:#ff868d}
@@ -51,6 +56,9 @@
 .sheet:after{content:'';position:absolute;inset:0;pointer-events:none;border:1px solid #485257;border-radius:inherit}
 .sheetBar{position:absolute;inset:0 0 auto;z-index:3;display:flex;align-items:center;justify-content:space-between;background:#192126ed;border-bottom:1px solid #384247;color:#e3e9ee}
 .sheetBar button{padding:10px;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;min-height:38px}
+.sheetBar button:first-child{min-width:0;margin-right:auto}
+.sheetBar button:first-child span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheetBar button[hidden]{display:none}
 .sheetBar button:hover{color:var(--accent)}
 .split~.credit #scale,.split~.compass{display:none}
 #viewport:after{content:'';position:absolute;inset:0;background-image:linear-gradient(#bfe6da09 1px,transparent 1px),linear-gradient(90deg,#bfe6da09 1px,transparent 1px);background-size:50px 50px;pointer-events:none;box-shadow:inset 0 0 130px 12px #080a0b7a}
@@ -118,7 +126,6 @@
 }
 
 .goal{--color:#f4eedc}
-#viewport.split.multi{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
 .multi .sheetBar button{font-size:11px;padding:5px;min-height:28px}
 .multi .sheetBar button:first-child{text-align:left}
 .doorList{margin:0 0 12px 24px;font-size:12px;color:var(--muted)}
@@ -139,7 +146,7 @@
 .pacePreview{color:var(--accent);line-height:1.7;padding:12px 0 16px}
 #paceForm .primary{width:auto;padding:0 20px;height:40px}
 @media(max-height:770px){.tripStats{margin-top:4px;padding-block:8px}.sideBottom{padding:10px 16px}.sideScroll{padding-top:10px}}
-@media(max-width:780px){#mobileRoute:has(small){flex-direction:column;gap:1px}.multi .sheetBar button{font-size:10px;padding:3px}.multi .sheetBar .icon{display:none}.surveyHint{bottom:116px}}
+@media(max-width:780px){#mobileRoute:has(small){flex-direction:column;gap:1px}.multi .sheetBar button{font-size:10px;padding:3px}.multi .sheetBar button:first-child .icon{display:none}.surveyHint{bottom:116px}}
 
 .surveyHint{z-index:3;pointer-events:none}
 #viewport.split.multi~.surveyHint{bottom:14px;left:8px;font-size:10px;padding:4px 6px}

@@ -69,14 +69,15 @@ export function initPanelResize(root){
 
 export function sheetResize(viewport,m,refresh){
   const input=document.querySelector('#sheetColumns')
-  const n=m.floors.length
+  let n
+  const columnKey=()=>'columns-'+m.id+portrait()+(n===m.floors.length?'':'-'+n)
   const portrait=()=>matchMedia('(max-width:690px) and (orientation:portrait)').matches
   let current='',handles=[],size,cols,rows,area,key
   const init=()=>{
-    const preferred=portrait()?n>4?2:1:m.id==='icebreaker'?3:n<=3?n:Math.ceil(Math.sqrt(n))
-    cols=clamp(Number(get('columns-'+m.id+portrait(),preferred)),1,n)
+    const preferred=portrait()?n>4?2:1:n<=3?n:m.id==='icebreaker'?3:Math.ceil(Math.sqrt(n))
+    cols=clamp(Number(get(columnKey(),preferred)),1,n)
     rows=Math.ceil(n/cols)
-    key='split-'+m.id+'-'+cols
+    key='split-'+m.id+'-'+cols+(n===m.floors.length?'':'-'+n)
     const saved=get(key,{})
     size={}
     for(const [axis,count] of [['x',cols],['y',rows]]){
@@ -107,7 +108,8 @@ export function sheetResize(viewport,m,refresh){
       h.style.cssText=x?`left:${left+offset}px;top:${top}px;bottom:${bottom}px`:`top:${top+offset}px;left:${left}px;right:${right}px`
     }
   }
-  function layout(){
+  function layout(count){
+    if(n!==count){n=count;current=''}
     const id=[viewport.clientWidth,viewport.clientHeight,portrait()].join()
     if(current===id)return
     if(!current||current.split(',').pop()!==String(portrait()))init()
@@ -115,7 +117,7 @@ export function sheetResize(viewport,m,refresh){
     apply()
   }
   if(input)input.onchange=()=>{
-    set('columns-'+m.id+portrait(),Number(input.value));current='';refresh()
+    set(columnKey(),Number(input.value));current='';refresh()
   }
   const destroy=listen(viewport,handle=>{
     const i=Number(handle.dataset.index),axis=handle.classList.contains('x')?'x':'y'

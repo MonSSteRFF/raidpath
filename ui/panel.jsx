@@ -1,15 +1,16 @@
 import {visibleExit,exitGroup,spawnLayer} from './layers.js'
 import {Fragment,useState} from 'react'
-import {Button,Checkbox,UnstyledButton as Plain,NativeSelect,Tabs,Switch,Tooltip} from '@mantine/core'
+import {Button,Checkbox,UnstyledButton as Plain,NativeSelect,Tabs,Switch,Tooltip,Popover} from '@mantine/core'
 import {floorLabel,goals} from './shared.js'
 import {duration} from './pace.js'
-import {Icon,Small,Search,Choices,filterQuests,Selected,Objective,Counter} from './quests.jsx'
+import {Icon,Small,Search,Choices,filterQuests,Selected,Objective,Counter,RouteToggle} from './quests.jsx'
 
-export function Floors({map,action,route}){
+export function Floors({map,action,route,hiddenSheets}){
   if(map.floors.length===1)return null
   const floors=['Все этажи',...map.floors].map((s,i)=>({value:i?String(i-1):'all',label:i===1&&map.id==='interchange'?'Паркинг':s}))
   if(map.id==='icebreaker')floors.shift()
   const many=map.floors.length>5
+  const count=map.floors.length-(hiddenSheets?.size||0)
   return <div id="floors" className={'tools'+(many?' many':'')} role="group" aria-label="Этажи">
     <NativeSelect id="floorChoice" aria-label="Этаж" data={[...floors,{value:'split',label:'Этажи рядом'}]} onChange={e=>action('floor',e.currentTarget.value)}/>
     {!many&&floors.map(f=><Plain key={f.value} data-action="floor" data-id={f.value}>
@@ -18,13 +19,39 @@ export function Floors({map,action,route}){
     </Plain>)}
     <Plain data-action="floor" data-id="split" title="Показать этажи рядом">Рядом</Plain>
     <select id="sheetColumns" title="Столбцы · потяни границы между картами" aria-label="Столбцы карт">
-      {map.floors.map((_,i)=><option key={i} value={i+1}>{i+1} × {Math.ceil(map.floors.length/(i+1))}</option>)}
+      {Array.from({length:count},(_,i)=><option key={i} value={i+1}>{i+1} × {Math.ceil(count/(i+1))}</option>)}
     </select>
   </div>
 }
-export function Zoom({locked=true}){
+function SheetPicker({map,hiddenSheets}){
+  const [opened,setOpen]=useState(false)
+  const count=map.floors.length-hiddenSheets.size
+  return <Popover position="bottom-end" opened={opened} onChange={setOpen} trapFocus shadow="md" width={252}>
+    <Popover.Target>
+      <Plain className="sheetPicker tool" aria-label="Видимые этажи" title="Выбрать этажи для показа рядом" onClick={()=>setOpen(!opened)}>
+        <Icon name="layers" size={16}/><span>{count}/{map.floors.length}</span>
+      </Plain>
+    </Popover.Target>
+    <Popover.Dropdown className="sheetMenu">
+      <div className="between">
+        <b>Видимые этажи</b>
+        <Plain className="link" data-action="sheet" data-id="all" onClick={()=>setOpen(false)} disabled={!hiddenSheets.size}>Показать все</Plain>
+      </div>
+      {map.floors.map((name,i)=>{
+        const shown=!hiddenSheets.has(String(i))
+        return <Plain className="sheetOption" role="checkbox" key={i} data-action="sheet" data-id={i}
+          aria-checked={shown} disabled={shown&&count===1}>
+          <Checkbox.Indicator size="xs" checked={shown} color="var(--accent)" iconColor="#151a19"/>
+          {name}
+        </Plain>
+      })}
+    </Popover.Dropdown>
+  </Popover>
+}
+export function Zoom({map,locked=true,hiddenSheets}){
   const label=locked?'Этажи двигаются и масштабируются вместе. Нажми, чтобы управлять каждым отдельно.':'Этажи двигаются отдельно. Нажми, чтобы выровнять их по последнему активному этажу.'
   return <>
+    {map.floors.length>1&&hiddenSheets&&<SheetPicker {...{map,hiddenSheets}}/>}
     <Tooltip label={label} position="bottom" multiline w={240} withArrow openDelay={200} events={{hover:true,focus:true,touch:false}}>
       <Plain className="sheetLock tool" data-action="sheetLock" aria-label="Синхронизация этажей" aria-pressed={locked}>
         <Icon name={locked?'lock-keyhole':'lock-keyhole-open'} size={17}/>
@@ -99,7 +126,7 @@ function Filters({groups,openGroups,map:m,on,spawns,mutedKeys}){
     })}
   </div>
 }
-function Route({map,route,chosen,custom,start,finish,pending,counts,skipped,action,graphReady,on,chapter,done,finished}){
+function Route({map,route,chosen,custom,start,finish,pending,counts,skipped,omitted,action,graphReady,on,chapter,done,finished}){
   const guide=chosen.find(q=>q.chapters)
   return <div className="sideScroll routeBody">
     {guide&&<NativeSelect label="Борей · этап прохождения" id="raidChoice" value={String(chapter)} onChange={e=>action('chapter',e.currentTarget.value)}
@@ -117,7 +144,7 @@ function Route({map,route,chosen,custom,start,finish,pending,counts,skipped,acti
       })}
     </NativeSelect>
     {!!route&&<>
-      <div className="caption">{!pending.length?'Все цели выполнены':route.distance===0?'Укажи старт или выход, чтобы рассчитать путь':goals(pending.length)+' · '+(route.guided?(guide?'Борей · этап '+chapter:'Билет · южный обход'):route.exact===false?'Приближённый порядок':map.estimated?'Порядок по расстоянию':'Кратчайший путь по схеме')}</div>
+      <div className="caption">{!pending.length?(omitted.length?'Нет оставшихся целей на пути':'Все цели выполнены'):route.distance===0?'Укажи старт или выход, чтобы рассчитать путь':goals(pending.length)+' · '+(route.guided?(guide?'Борей · этап '+chapter:'Билет · южный обход'):route.exact===false?'Приближённый порядок':map.estimated?'Порядок по расстоянию':'Кратчайший путь по схеме')}</div>
       <div className="stepList" key={chapter}>{route.steps.map((s,i)=>{
         if(!s.stop)return <Plain className={'stairStep'+(finished(s.target)?' completed':'')} key={i} data-action="step" data-id={i}>
           <Icon name={s.to>s.floor?'arrow-up':'arrow-down'} size={16}/> {map.stairs[s.stairs][6]} → {map.floors[s.to]}
@@ -133,16 +160,24 @@ function Route({map,route,chosen,custom,start,finish,pending,counts,skipped,acti
               data-action={p.custom?'togglePoint':'done'} data-id={p.id}>
               <Checkbox.Indicator size="sm" checked={checked} color="var(--completed)" iconColor="#101619"/>
             </Plain>}
+            {(p.q||p.custom)&&<RouteToggle {...{p,skipped}}/>}
           </div>
-          <Counter {...{p,counts,skipped}}/>
+          <Counter {...{p,counts}}/>
         </Fragment>
       })}</div>
       <div className="grip y routeDivider" role="separator" aria-orientation="horizontal" aria-label="Высота списка маршрута" tabIndex={0} title="Высота списка маршрута · Двойной щелчок — сброс"/>
     </>}
-    {chosen.flatMap(q=>q.points).filter(p=>skipped.has(p.id)).map(p=><Plain key={p.id} className="link addStop" data-action="skip" data-id={p.id}>Вернуть · {p.name} ({counts[p.id]}/{p.limit})</Plain>)}
+    {!!omitted.length&&<section className="excludedStops" aria-label="Вне маршрута">
+      <div className="sideHead"><h3>Вне маршрута <span className="count">{omitted.length}</span></h3></div>
+      {omitted.map(p=><Plain key={p.id} className="addStop" data-action="skip" data-id={p.id}
+        aria-label={'Вернуть в маршрут · '+p.name}>
+        <span><s>{p.name}</s>{p.limit?' · '+counts[p.id]+'/'+p.limit:''}</span>
+        Вернуть
+      </Plain>)}
+    </section>}
     <div className="sideHead customHead"><h3>Мои точки <span className="count">{custom.length}</span></h3>
       <Plain className="link" disabled={!graphReady} data-action="pickPoint">Добавить</Plain></div>
-    {custom.map(p=><Objective key={p.id} {...{p,map}}>
+    {custom.map(p=><Objective key={p.id} {...{p,map,skipped}}>
       <Small action="editPoint" id={p.id} icon="sliders-horizontal" label="Изменить точку"/>
       <Small action="deletePoint" id={p.id} icon="trash-2" label="Удалить точку"/>
     </Objective>)}
@@ -169,7 +204,7 @@ export function Panel(props){
         <span className="between"><span className="distance">{meters}</span><strong className="travelTime">≈ {duration(time.seconds)}</strong></span>
         <span className="between"><span>{profile}</span><span>{pace.reserve?'С запасом '+duration(time.budget):'Настроить темп'}</span></span>
       </Plain>}
-      {routing&&map.estimated&&<p className="routeWarning">{route?.direct?'Для части целей показан только ближайший подход. Проверь проходы на месте.':route?.approach?'Путь примерный. Пунктиром отмечен подход к цели.':'Путь примерный. Учитывай закрытые двери и условия переходов.'}</p>}
+      {route&&map.estimated&&<p className="routeWarning">{route.direct?'Для части целей показан только ближайший подход. Проверь проходы на месте.':route.approach?'Путь примерный. Пунктиром отмечен подход к цели.':'Путь примерный. Учитывай закрытые двери и условия переходов.'}</p>}
       {!routing&&!pending.length&&chosen.some(q=>q.points.some(p=>p.unlocated&&!done.has(p.id)))&&<p className="hint">У некоторых целей нет координат. Добавь свои точки на карте.</p>}
       {!routing&&<div className="between"><span>Целей в маршруте</span><strong>{pending.length}</strong></div>}
       {routing&&tab!=='steps'?<Button fullWidth size="md" className="mainAction" data-action="routeTab" data-id="steps">К маршруту · {goals(pending.length)}</Button>:

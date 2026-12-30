@@ -51,7 +51,13 @@ export function Choices({quests,filter,selected,done,counts,compact=false}){
     </details>}
   </>
 }
-export function Counter({p,counts,skipped}){
+export function RouteToggle({p,skipped}){
+  if(!skipped||p.unlocated)return null
+  const excluded=skipped.has(p.id)
+  return <Small action="skip" id={p.id} icon={excluded?'plus':'minus'}
+    label={(excluded?'Вернуть в маршрут · ':'Убрать из маршрута · ')+p.name}/>
+}
+export function Counter({p,counts}){
   if(!p.limit)return null
   const n=counts[p.id]||0
   return <div className="combat"><div className="flex">
@@ -59,24 +65,22 @@ export function Counter({p,counts,skipped}){
     <output>{n} / {p.limit}</output>
     <Small action="plusKill" id={p.id} label="Увеличить счётчик" icon="plus" disabled={n>=p.limit}/>
     {p.oneRaid&&<Small action="resetKill" id={p.id} label="Сбросить счётчик рейда" icon="rotate-ccw" disabled={!n}/>}
-    {skipped&&!p.unlocated&&n<p.limit&&<Plain className="link" data-action="skip" data-id={p.id}>
-      {skipped.has(p.id)?'Вернуть в маршрут':'Пропустить в рейде'}
-    </Plain>}
   </div></div>
 }
 export function Objective({p,map,done,counts,skipped,children}){
   const checked=p.custom?p.finished:done.has(p.id)
   return <>
-    <div className={'objective '+(checked?'complete ':'')+(p.custom?'own':'')}>
+    <div className={'objective '+(checked?'complete ':'')+(p.custom?'own ':'')+(skipped?.has(p.id)?'excluded':'')}>
       <Plain role="checkbox" aria-checked={checked} aria-label={p.name} data-action={p.custom?'togglePoint':'done'} data-id={p.id}>
         <Checkbox.Indicator size="xs" color="var(--completed)" iconColor="#151a19" checked={checked}/>
       </Plain>
       <Plain className="target" data-action={(p.custom||skipped)&&!p.unlocated?'focus':p.limit?'plusKill':'done'} data-id={p.id}>
         <span>{p.name}</span><small>{floorLabel(map,p)}</small>
       </Plain>
+      <RouteToggle {...{p,skipped}}/>
       {children}
     </div>
-    <Counter p={p} counts={counts} skipped={skipped}/>
+    <Counter p={p} counts={counts}/>
   </>
 }
 export function Selected({q,map,done,counts,skipped,hidden,expanded}){

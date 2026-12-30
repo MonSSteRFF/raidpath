@@ -3,26 +3,37 @@ import {icon} from './shared.js'
 import {project,dimensions,routeBounds} from './projection.js'
 
 // All levels use the same world coordinates. Panes may have different sizes.
-export function floorSheets(viewport,map,refresh){
+export function floorSheets(viewport,map,refresh,release,params){
   const grid=sheetResize(viewport,map,refresh)
-  const views=[]
-  let locked=true,active
+  const levels=map.floors.map((_,i)=>String(i))
+  const requested=new Set(params.get('sheets')?.split(','))
+  const hidden=new Set(levels.filter(level=>!requested.has(level)))
+  if(hidden.size===levels.length)hidden.clear()
+  const allViews=[]
+  let views=[],locked=true,active,changed=true
   const mall=map.id==='interchange'
-  function create(art){
-    if(views.length)return
-    if(map.floors.length>3){
-      viewport.classList.add('multi')
-      viewport.style.setProperty('--cols',Math.ceil(Math.sqrt(map.floors.length)))
+  function toggle(level){
+    if(level==='all')hidden.clear()
+    else if(!hidden.delete(level)){
+      if(!levels.includes(level)||hidden.size>=levels.length-1)return
+      hidden.add(level)
     }
+    changed=true
+  }
+  function serialize(params){
+    if(hidden.size)params.set('sheets',levels.filter(level=>!hidden.has(level)).join(','))
+  }
+  function create(art){
+    if(allViews.length)return
     for(let i=0;i<map.floors.length;i++){
       const el=document.createElement('section')
       el.className='sheet'
       el.dataset.level=i
       el.innerHTML=`<div class="art">${art}</div>
-        <div class="sheetBar"><button data-action="floor" data-id="${i}" title="Открыть отдельно">${map.floors[i]} ${icon('expand',14)}</button>
-        <button data-action="fitSheet" data-id="${i}" aria-label="Вписать этаж">${icon('locate-fixed',16)}</button></div>`
-      viewport.append(el)
-      views.push({viewport:el,base:el.querySelector('.art'),path:el.querySelector('.paths'),pins:el.querySelector('.pins'),floor:String(i),zoom:1,tx:0,ty:0})
+        <div class="sheetBar"><button data-action="floor" data-id="${i}" title="Открыть отдельно · ${map.floors[i]}"><span>${map.floors[i]}</span> ${icon('expand',14)}</button>
+        <button data-action="fitSheet" data-id="${i}" title="Вписать этаж" aria-label="Вписать этаж">${icon('locate-fixed',16)}</button>
+        <button data-action="sheet" data-id="${i}" title="Скрыть этаж" aria-label="Скрыть этаж · ${map.floors[i]}">${icon('x',16)}</button></div>`
+      allViews.push({viewport:el,base:el.querySelector('.art'),path:el.querySelector('.paths'),pins:el.querySelector('.pins'),floor:String(i),zoom:1,tx:0,ty:0})
     }
   }
   function bounds(level){
@@ -47,7 +58,7 @@ export function floorSheets(viewport,map,refresh){
   function fit(view,route,all=false){
     const levels=all?views:[view]
     const boxes=levels.map(v=>bounds(Number(v.floor)))
-    const match=p=>all||p.floor===Number(view.floor)
+    const match=p=>all?!hidden.has(String(p.floor)):p.floor===Number(view.floor)
     const pts=route?routeBounds(map,route,match):[]
     const corners=pts.length?pts:boxes.flatMap(([x,y,w,h])=>[[x-w/2,y-h/2],[x+w/2,y+h/2]])
     const xs=corners.map(p=>p[0]),ys=corners.map(p=>p[1])
@@ -63,23 +74,36 @@ export function floorSheets(viewport,map,refresh){
   }
   function layout(art,route,reset=false){
     create(art)
-    grid.layout()
-    let refit=reset
+    if(changed){
+      for(const v of views)if(hidden.has(v.floor)){
+        release(v)
+        v.viewport.remove()
+      }
+      views=allViews.filter(v=>!hidden.has(v.floor))
+      viewport.classList.toggle('multi',views.length>3)
+      for(const v of views){
+        v.viewport.querySelector('[data-action=sheet]').hidden=views.length===1
+        viewport.append(v.viewport)
+      }
+      if(!views.includes(active))active=views[0]
+    }
+    grid.layout(views.length)
+    let refit=reset||changed&&active.auto
     for(const view of views){
       const {clientWidth:w,clientHeight:h}=view.viewport
-      const changed=view.width!==w||view.height!==h
-      if(!changed&&!reset)continue
+      if(view.width===w&&view.height===h&&!reset&&!changed)continue
       const auto=reset||!view.width||view.auto
       if(!auto){
         view.tx+=(w-view.width)/2
         view.ty+=(h-view.height)/2
       }
       view.width=w;view.height=h
-      if(auto&&locked)refit=true
-      else if(auto)fit(view,route)
+      if(auto&&!locked)fit(view,route)
+      else if(auto&&active.auto!==false)refit=true
     }
-    if(locked&&refit)fit(active||views[0],route,true)
-    return views
+    if(locked&&refit)fit(active,route,true)
+    else if(locked&&changed)align(active)
+    changed=false
   }
   function pan(view,dx,dy){
     view.tx+=dx;view.ty+=dy;view.auto=false
@@ -98,7 +122,7 @@ export function floorSheets(viewport,map,refresh){
     align(view)
   }
   function focus(p){
-    const view=views[p.floor]
+    const view=allViews[p.floor]
     view.zoom=Math.max(view.zoom,mall?2.3:1.75)
     const [x,y]=project(map,p.x,p.y)
     view.tx=view.width/2-x*view.zoom
@@ -106,5 +130,6 @@ export function floorSheets(viewport,map,refresh){
     view.auto=false
     align(view)
   }
-  return {views,at,layout,fit,pan,toggleLock,get locked(){return locked},zoomBy,focus,destroy:grid.destroy}
+  return {get views(){return views},byFloor:i=>allViews[i],hidden,toggle,serialize,
+    at,layout,fit,pan,toggleLock,get locked(){return locked},zoomBy,focus,destroy:grid.destroy}
 }

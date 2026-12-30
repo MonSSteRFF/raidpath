@@ -33,6 +33,9 @@ body{background:var(--bg);color:#edf0f2;font:14px Golos,Arial,sans-serif}
 .goalFooter :is(label,input){cursor:pointer}
 .goalFooter .mantine-Checkbox-label{font-size:15px}
 .goalFooter .mantine-Checkbox-root:has(:checked){color:var(--completed)}
+@media(max-width:580px){
+  .goalFooter [data-action=skip]{order:1;width:100%}
+}
 @media(max-width:540px){
   .goalDialog .mantine-Modal-title{font-size:17px}
   .goalPhoto figcaption{font-size:12px}
@@ -103,6 +106,9 @@ footer button.mantine-UnstyledButton-root{color:#909ba1;font-size:12px}
 .sideBottom .routeWarning,.sideBottom .hint{padding:0;margin:0 0 10px}
 .routeStep>button:first-child{min-width:0;overflow-wrap:anywhere}
 .routeStep>.mantine-ActionIcon-root{width:26px}
+.objective .target{min-width:0;overflow-wrap:anywhere}
+.objective [data-action=skip],.routeStep [data-action=skip]{flex:none;color:var(--muted)}
+.objective.excluded [data-action=skip],.objective [data-action=skip]:hover,.routeStep [data-action=skip]:hover{color:var(--accent)}
 .startRow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .layerRow{text-align:left;gap:9px}
 .layerRow .mantine-Switch-root{margin-left:auto;pointer-events:none}
@@ -216,8 +222,17 @@ footer button.mantine-UnstyledButton-root{color:#909ba1;font-size:12px}
 .mapButtons{gap:2px;flex:none}
 .mapButtons .tool,.topTools button{color:#d8dfe2}
 .mapButtons .tool:hover,.topTools button:hover{background:#2b3236}
-.mapButtons .sheetLock{display:none;width:34px;height:34px;align-items:center;justify-content:center;border-radius:6px}
-body:has(#viewport.split) .sheetLock{display:flex}
+.mapButtons :is(.sheetLock,.sheetPicker){display:none;width:34px;height:34px;align-items:center;justify-content:center;border-radius:6px}
+body:has(#viewport.split) :is(.sheetLock,.sheetPicker){display:flex}
+.mapButtons .sheetPicker{width:auto;padding:0 6px;gap:5px;font:12px Mono}
+.sheetMenu.mantine-Popover-dropdown{padding:10px;max-height:min(65dvh,540px);overflow:auto;background:var(--card);border-color:#3a4246}
+.sheetMenu .between{padding:4px 5px 9px;font-size:13px;border-bottom:1px solid var(--line);margin-bottom:5px}
+.sheetMenu .link{color:var(--accent);font-size:12px}
+.sheetMenu .sheetOption{width:100%;display:flex;align-items:center;gap:10px;border-radius:5px;padding:9px 5px;font-size:13px}
+.sheetMenu .sheetOption:enabled:hover{background:#ffffff0b}
+@container toolbar (max-width:900px){
+  .mapButtons .sheetPicker span{display:none}
+}
 .mapButtons .sheetLock[aria-pressed=true]{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
 #floors+.mapButtons{border-left:1px solid #373d40;padding-left:12px}
 #floors{min-width:0;gap:2px}
@@ -244,12 +259,12 @@ body:has(#viewport.split) #sheetColumns{display:block;appearance:auto;padding:0 
   .map #header [data-action=share] .mantine-Button-section{margin:0}
   #floors button{padding-inline:7px}
 }
-@container toolbar (max-width:760px){
+@container toolbar (max-width:820px){
   #floors:has([data-id="3"]) .mantine-NativeSelect-root{display:block}
   #floors:has([data-id="3"]) button:not([data-id=split]),
   #floors:has([data-id="3"]) button[data-id=split][aria-pressed=true]{display:none}
 }
-@container toolbar (max-width:660px){
+@container toolbar (max-width:705px){
   #floors:not(.many) .mantine-NativeSelect-root{display:block}
   #floors button:not([data-id=split]){display:none}
   #floors button[data-id=split][aria-pressed=true]{display:none}
