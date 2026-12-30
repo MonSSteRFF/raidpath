@@ -10,13 +10,14 @@ export function watchCanvas(page){
         return result
       }
     }
-    wrap('clearRect',ctx=>ctx.canvas.sample={bosses:0,tracks:0,longest:0,labels:0})
+    wrap('clearRect',ctx=>ctx.canvas.sample={bosses:0,tracks:0,green:0,longest:0,labels:0})
     wrap('beginPath',ctx=>ctx.vertices=0)
     wrap('lineTo',ctx=>ctx.vertices++)
     wrap('stroke',ctx=>{
       const sample=ctx.canvas.sample
       if(ctx.lineWidth===3.5){
         sample.tracks++
+        if(ctx.strokeStyle==='#54d9a4')sample.green++
         if(ctx.getLineDash().join()!=='6,6')sample.longest=Math.max(sample.longest,ctx.vertices)
       }
       if(ctx.getLineDash().join()==='6,3')sample.bosses++

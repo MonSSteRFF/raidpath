@@ -35,6 +35,11 @@
 .routeStep strong{background:var(--accent);color:#101619;font:13px Mono;display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%}
 .routeStep small{color:var(--muted);display:block;font-size:11px;margin-top:3px}
 .stairStep{color:#81c4f4;font-size:12px;padding:7px 4px;gap:13px}
+:root{--completed:#54d9a4}
+.routeStep.completed strong{background:var(--completed)}
+.routeStep.completed>button:first-child,.routeStep.completed small,.stairStep.completed{color:var(--completed)}
+.routeStep .stepCheck{padding:10px 5px;align-self:stretch;display:grid;place-items:center}
+.stepCheck:hover{background:#ffffff09}
 #mapView{flex:1;overflow:hidden;position:relative;min-width:0;background:#101517;isolation:isolate}
 #viewport{position:absolute;inset:0;cursor:grab;overflow:hidden;touch-action:none;user-select:none;isolation:isolate}
 #viewport:active{cursor:grabbing}
@@ -61,7 +66,8 @@
 .compass,.credit{display:flex;align-items:center;position:absolute}
 #popup,#pick:not(:empty){border-radius:9px;background:#171c1ff7;border:1px solid #3c4447;color:#e3e8ea}
 #mobileRoute{display:none}
-.compass{right:22px;top:19px;gap:3px;font:13px Mono}
+.compass{right:22px;top:19px;flex-direction:column;font:13px Mono}
+.compass svg{transform:rotate(90deg)}
 .credit{bottom:22px;left:22px;gap:20px;color:#c0ccca;text-shadow:0 1px 3px #000;font:11px Mono}
 .credit button{font:11px Golos}
 #scale{border:solid #ced5d3;border-width:0 1px 2px;text-align:center;line-height:.1;padding-bottom:9px;white-space:nowrap}
@@ -71,7 +77,6 @@
 #popup .secondary{padding:9px 12px}
 #popup .flex{flex-wrap:wrap}
 #popup [data-action=dismiss]{float:right;margin:-5px -5px 0 5px}
-#popup [aria-checked=true]{border-color:var(--accent);color:var(--accent)}
 #pinTip,#pointEditor{position:absolute;z-index:6;border:1px solid #454e53;background:#181e22;color:#eef3f6;box-shadow:0 10px 32px #0009;border-radius:11px;width:min(295px,calc(100% - 18px));padding:14px 16px}
 #pinTip{pointer-events:none;border-top:2px solid var(--color,var(--accent))}
 #pinTip .caption{color:var(--color,var(--accent));font-weight:500}
@@ -79,7 +84,6 @@
 #pinTip p{font-size:13px;line-height:1.48;color:#c5cdd1;margin-top:7px}
 #pinTip small{display:block;color:var(--muted);margin:7px 0 0 29px}
 .tipAction{margin-top:12px;border-top:1px solid #354046;padding-top:11px;font-size:12px;font-weight:500;gap:8px;color:var(--accent)}
-.tipAction .check:not(.checked){border-color:#a2c768}
 #pointEditor{padding-top:10px;overflow:auto;max-height:calc(100% - 16px)}
 #pointEditor .minimal{margin-right:-6px}
 #pointEditor label{display:block;color:#aab4bc;font-size:12px;margin:10px 0}

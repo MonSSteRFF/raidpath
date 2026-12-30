@@ -16,6 +16,8 @@ Additional map imagery, quest and item data come from [Tarkov.dev](https://tarko
 
 ## Quest references
 
+Interchange includes [55 screenshots from Escape from Tarkov Wiki](interchange-photos.md) covering 33 objectives. Only the current image loads when the player opens an objective or changes the displayed photo.
+
 - [TarkovQuesting · Interchange](https://www.tarkovquesting.com/wiki/ru/maps/interchange) and [The Lab](https://www.tarkovquesting.com/wiki/ru/maps/the-lab)
 - [Inventory Files](https://v-tarkov.ru/quests/baraholshik/kartoteka-1), [The Key to Success](https://tarkovtactical.ru/quests/the-key-to-success), [TerraGroup Employee](https://v-tarkov.ru/quests/mirotvorec/sotrydnik-terragroup), and [Following the Bread Crumbs](https://tarkov.help/en/quest/following-the-bread-crumbs)
 - [Invitation](https://tarkov.help/ru/quest/na-povodu-priglashenie), [The Ticket](https://www.tarkovhead.com/ru/quest/regular/the-ticket), and [End of the Line objectives](https://tarkovkit.com/en/guides/map-guide/end-of-the-line)

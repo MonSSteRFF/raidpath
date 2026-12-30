@@ -1,3 +1,4 @@
+import {project} from './projection.js'
 const outside=[['ТЭЦ',111,238],['КАРТИНГ',206,648],['СЦЕНА',438,650],['КОНТЕЙНЕРЫ',801,547],['РАМПЫ',641,288],['БАШНЯ OLI',722,695],['БАШНЯ IDEA',91,525],['ЛАГЕРЬ ДИКИХ',470,784],['ШОССЕ',318,758],['СТОЯНКА',591,647]]
 const labels={
   interchange:[
@@ -24,7 +25,8 @@ export function drawLabels(ctx,map,floor,zoom,tx,ty,split){
   ctx.lineWidth=Math.min(1.9*zoom,3)
   function label(name,x,y,size,color,font,angle=0){
     ctx.save()
-    ctx.translate(x*zoom+tx,y*zoom+ty)
+    const [u,v]=project(map,x,y)
+    ctx.translate(u*zoom+tx,v*zoom+ty)
     if(angle)ctx.rotate(angle*Math.PI/180)
     ctx.font=`600 ${Math.min(size*zoom,18)}px ${font},sans-serif`
     if(font==='Oswald'&&size>=10)ctx.letterSpacing='.05em'

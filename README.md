@@ -16,6 +16,8 @@
 ### Plan a raid
 
 - Search quests across **14 locations**. Check off individual objectives or update a kill counter as you go.
+- Click a quest marker for details. [Interchange](https://monssterff.github.io/raidpath/?map=interchange&q=success,minibus,files) includes [wiki screenshots](docs/interchange-photos.md) of 33 objectives.
+- Completed stops and the paths leading to them turn green. Reopen the route to plan around the remaining stops.
 - Right-click to add a stop. Pick a starting point and an extract to see the route, distance, and estimated travel time.
 - Compare 63 floor plans side by side. Keep their views in sync or unlock them to pan and zoom independently.
 - Filter loot, locked doors, boss areas, and transits without leaving a route. Search for `UNTAR` to find season tasks.

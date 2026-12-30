@@ -42,6 +42,11 @@ window.addEventListener('load',async()=>{
     if(document.querySelector('.mapTabs [aria-selected=true]')?.dataset.id!=='filters')throw Error()
     if(document.querySelector('.jumps')||document.querySelectorAll('.filterTitle[aria-expanded=false]').length!==3)throw Error()
     if(!document.querySelector('#header #floors')||!document.querySelector('#header [data-action=fit]'))throw Error()
+    const photo=await embedded('/assets/quest-book1.webp')
+    if(photo.headers.get('Content-Type')!=='image/webp')throw Error()
+    const frame=await createImageBitmap(await photo.blob())
+    if(frame.width<800)throw Error()
+    frame.close()
     const graph=await (await embedded('/assets/interchange.graph.json')).json()
     const {prepare,plan}=await import('/routing.js')
     const m=maps.interchange

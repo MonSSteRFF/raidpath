@@ -37,7 +37,9 @@ fn main() {
                 "json" => "application/json",
                 "svg" => "image/svg+xml",
                 "png" => "image/png",
-                "webp" if path.file_name().unwrap().to_string_lossy().starts_with("preview-") => "image/webp",
+                "webp" if ["preview-", "quest-"].iter().any(|prefix|
+                    path.file_name().unwrap().to_string_lossy().starts_with(prefix)
+                ) => "image/webp",
                 "woff2" => "font/woff2",
                 "txt" => "text/plain; charset=utf-8",
                 _ => continue,

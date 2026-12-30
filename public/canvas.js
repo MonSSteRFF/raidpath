@@ -1,4 +1,5 @@
 import {drawLabels} from './drawing.js'
+import {project} from './projection.js'
 import {floorLabel,notify} from './shared.js'
 
 export const scene='<canvas class="planDrawing" aria-hidden="true"></canvas><canvas class="paths" aria-hidden="true"></canvas><div class="pins"></div>'
@@ -90,9 +91,18 @@ export function renderer(map,refresh,schedule,overlay){
     base.style.transform='translate3d(0,0,0)'
     if(!same||old.ready!==ready||old.zoom!==zoom||old.tx!==tx||old.ty!==ty){
       const canvas=base.querySelector('.planDrawing'),ctx=surface(canvas,frame)
-      if(ready)for(const [i,img] of plans.entries()){
-        ctx.globalAlpha=i===0&&plans.length>1?(map.id==='interchange'?.56:.14):1
-        ctx.drawImage(img,tx,ty,map.width*zoom,map.height*zoom)
+      if(ready){
+        ctx.save()
+        ctx.translate(tx,ty)
+        if(map.id==='interchange'){
+          ctx.translate(map.height*zoom,0)
+          ctx.rotate(Math.PI/2)
+        }
+        for(const [i,img] of plans.entries()){
+          ctx.globalAlpha=i===0&&plans.length>1?(map.id==='interchange'?.56:.14):1
+          ctx.drawImage(img,0,0,map.width*zoom,map.height*zoom)
+        }
+        ctx.restore()
       }
       canvas.dataset.ready=String(ready)
     }
@@ -113,12 +123,15 @@ export function renderer(map,refresh,schedule,overlay){
   return {paint,release,destroy}
 }
 
-export function paintPaths(ctx,m,view,{on,route,selected,graph,accent}){
+export function paintPaths(ctx,m,view,{on,route,selected,graph,accent,finished}){
   const {floor,zoom,tx,ty,enabled,split}=view
   if(on.has('labels'))drawLabels(ctx,m,floor,zoom,tx,ty,split)
   function line(pts){
     ctx.beginPath()
-    for(const [x,y] of pts)ctx.lineTo(x*zoom+tx,y*zoom+ty)
+    for(const [x,y] of pts){
+      const [u,v]=project(m,x,y)
+      ctx.lineTo(u*zoom+tx,v*zoom+ty)
+    }
   }
   function stroke(color,width,dash=[]){
     ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke()
@@ -131,19 +144,23 @@ export function paintPaths(ctx,m,view,{on,route,selected,graph,accent}){
     stroke(tagilla?'#ffa76e':'#ff7786',2,[6,3])
   }
   for(const p of selected)if(p.limit&&p.radius&&enabled(p)){
-    ctx.beginPath();ctx.arc(p.x*zoom+tx,p.y*zoom+ty,p.radius*zoom,0,Math.PI*2)
+    const [u,v]=project(m,p.x,p.y)
+    ctx.beginPath();ctx.arc(u*zoom+tx,v*zoom+ty,p.radius*zoom,0,Math.PI*2)
     ctx.fillStyle='#ffcb491e';ctx.fill();stroke('#ffcd6a',2,[5,4])
   }
-  for(const {floor:f,pts,duplicate,bearing} of route?.segments??[]){
-    if(floor==='all'?duplicate:f!==Number(floor))continue
-    line(pts);stroke('#121712e6',6.5)
-    stroke(accent,3.5,bearing?[6,6]:m.estimated?[]:f===0?[7,6]:f===2?[2,6]:[])
-  }
-  if(floor==='all')for(const s of route?.steps??[])if(s.end){
-    line([[s.x,s.y],s.end]);stroke('#87cfee',2.5,[3,4])
-  }
-  for(const p of route?.stops??[])if(p.custom&&enabled(p)&&p.distance>0){
-    line([graph.nodes[p.node],[p.x,p.y]]);stroke('#b79aff',2,[3,3])
+  // Paint traversed legs last so a return trip cannot cover the green trail.
+  if(route)for(const complete of [false,true]){
+    for(const {target,floor:f,pts,duplicate,bearing} of route.segments){
+      if((floor==='all'?duplicate:f!==Number(floor))||finished(target)!==complete)continue
+      line(pts);stroke('#121712e6',6.5)
+      stroke(complete?colors.mint:accent,3.5,bearing?[6,6]:m.estimated?[]:f===0?[7,6]:f===2?[2,6]:[])
+    }
+    if(floor==='all')for(const s of route.steps)if(s.end&&finished(s.target)===complete){
+      line([[s.x,s.y],s.end]);stroke(complete?colors.mint:'#87cfee',2.5,[3,4])
+    }
+    for(const p of route.stops)if(p.custom&&enabled(p)&&p.distance>0&&finished(p)===complete){
+      line([graph.nodes[p.node],[p.x,p.y]]);stroke(complete?colors.mint:'#b79aff',2,[3,3])
+    }
   }
   ctx.setLineDash([])
 }
@@ -190,17 +207,17 @@ function drawMarker(ctx,m,view,{p,x,y,size,big,checked},state){
   const {accent,counts,skipped}=state
   const {split,floor}=view
   const r=size/2,variant=p.type==='variant',key=p.type==='keySpawn'
-  const color=key?'#82ceff':colors[p.color]||accent
+  const color=checked?colors.mint:key?'#82ceff':colors[p.color]||accent
   ctx.save()
   ctx.translate(x,y)
   ctx.globalAlpha=skipped.has(p.id)?.55:1
   ctx.beginPath()
   ctx.roundRect(-r,-r,size,size,p.custom?11:big||variant||key?r:6)
-  ctx.fillStyle=checked?'#26332d':big||variant||key?color:'#141c20'
-  ctx.strokeStyle=checked?accent:big||variant||key?'#101619':color
+  ctx.fillStyle=big||variant||key?color:'#141c20'
+  ctx.strokeStyle=big||variant||key?'#101619':color
   ctx.lineWidth=big||key?4:variant?2:1
   ctx.stroke();ctx.fill()
-  ctx.fillStyle=checked?accent:big||key?'#101518':color
+  ctx.fillStyle=big||key?'#101518':color
   if(p.number||p.type==='quest'&&!p.icon){
     ctx.font=key?'600 12px Mono':`600 ${p.number?split?12:14:split?16:19}px Golos,sans-serif`
     ctx.fillText(p.number||'?',0,.5)
@@ -216,7 +233,7 @@ function drawMarker(ctx,m,view,{p,x,y,size,big,checked},state){
   }
   if(p.total>1)badge(ctx,p.total,-r+2,color,false)
   if(big&&m.floors.length>1&&floor==='all')badge(ctx,floorLabel(m,p)==='Улица'?'У':m.short[p.floor],-r+2,color,false)
-  if(p.limit)badge(ctx,counts[p.id]+'/'+p.limit,r+7,'#ffcd6a',true)
+  if(p.limit)badge(ctx,counts[p.id]+'/'+p.limit,r+7,checked?color:'#ffcd6a',true)
   ctx.restore()
 }
 
@@ -230,7 +247,8 @@ export function paintPins(ctx,m,view,markers,state){
   ctx.textAlign='center';ctx.textBaseline='middle'
   ctx.strokeStyle=ctx.fillStyle='#dbe5e8';ctx.lineWidth=1
   for(const p of markers){
-    const x=tx+p.x*zoom,y=ty+p.y*zoom
+    const [u,v]=project(m,p.x,p.y)
+    const x=tx+u*zoom,y=ty+v*zoom
     if(x< -padX-80||y< -padY-80||x>width+padX+80||y>height+padY+80)continue
     const big=p.type==='quest'||p.type==='step'||p.custom
     const size=p.type==='variant'?5:big?(split?26:mobile?30:36):split?20:24
@@ -249,8 +267,9 @@ export function paintPins(ctx,m,view,markers,state){
     button.style.cssText=`left:${pos.x}px;top:${pos.y}px;width:${size}px;height:${size}px`
     button.setAttribute('aria-label',p.name+' · '+floorLabel(m,p))
     if(p.q||p.custom){
-      button.setAttribute('role','switch')
-      button.setAttribute('aria-checked',String(checked))
+      button.setAttribute('aria-haspopup','dialog')
+      button.setAttribute('aria-label',p.name+' · '+floorLabel(m,p)+(checked?' · Выполнено':''))
+      button.dataset.finished=String(checked)
       button.dataset.goal=p.id
       if(active===p.id&&!focus)focus=button
     }

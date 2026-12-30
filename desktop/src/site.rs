@@ -133,6 +133,8 @@ mod tests {
             "/layout.css",
             "/wiki.js",
             "/map.js",
+            "/projection.js",
+            "/assets/quest-book1.webp",
             "/pace.js",
             "/sheets.js",
             "/waypoints.js",

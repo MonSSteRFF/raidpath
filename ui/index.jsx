@@ -7,6 +7,7 @@ import {maps} from './catalog.js'
 import {$,get,set,countQuests,plural} from './shared.js'
 import {Icon,Small,Search,filterQuests,Choices,Selected} from './quests.jsx'
 import {Panel,Floors,Zoom} from './panel.jsx'
+import {GoalDialog} from './goal.jsx'
 
 const destinations=Object.values(maps)
 const palette={'Оливковый':'#c8da90','Мятный':'#73dbc3','Голубой':'#82c4ff','Сиреневый':'#b8a4ff','Коралловый':'#ff9b88','Янтарный':'#f6c173'}
@@ -119,6 +120,7 @@ function commit(){
     {shell&&createPortal(<Header {...shell} controls={panel}/>,$('#header'))}
     {shell?.view==='home'&&createPortal(<Planner key={shell.map.id} {...shell}/>,$('#root'))}
     {panel&&createPortal(<Panel {...panel}/>,$('#side'))}
+    {panel?.goal&&<GoalDialog key={panel.goal.id} {...panel}/>}
   </MantineProvider>))
 }
 export function renderShell(props){shell=props;commit()}

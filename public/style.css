@@ -52,8 +52,6 @@ h1{font-size:32px;line-height:1.2;font-weight:600;letter-spacing:-.7px}
 .location:hover{background:#1b1f20;color:white}
 .location[aria-pressed=true]{background:var(--accent-tint);color:var(--accent);font-weight:550}
 .location[aria-pressed=true] small{color:inherit}
-.checked{background:var(--accent);border-color:var(--accent);color:#182012}
-.check svg{stroke-width:3}
 .columns{display:grid;grid-template-columns:clamp(210px,17vw,248px) minmax(0,1fr) clamp(315px,26vw,380px);gap:clamp(20px,2.4vw,36px);align-items:start}
 h2{font-size:19px;font-weight:600;letter-spacing:-.45px}
 .count{font:13px Mono;display:inline-grid;place-items:center;min-width:25px;height:23px;padding:0 7px;border-radius:6px;letter-spacing:0;background:#292d31;color:#c0c6ce}
@@ -84,8 +82,6 @@ kbd{font:12px Mono;background:#23272b;padding:2px 6px;border-radius:4px;border:1
 .finished{color:var(--accent)}
 .gold{--color:#ffbc5f}.violet{--color:#b79aff}.blue{--color:#64baff}.mint{--color:#54d9a4}.rose{--color:#ff868d}.orange{--color:#fa9257}.gray{--color:#b7c0c6}
 :is(.gold,.violet,.blue,.mint,.rose,.orange,.gray){color:var(--color)}
-.check{display:inline-grid;place-items:center;width:20px;height:20px;border:1.5px solid #555e68;border-radius:5px;flex:none}
-.check.checked{border-color:var(--accent)}
 .empty{display:grid;justify-items:center;gap:12px;padding:38px 20px;color:var(--muted);line-height:1.6;text-align:center}
 .summary{padding:23px;position:sticky;top:20px}
 .summary h2{font-size:19px}
@@ -102,12 +98,10 @@ button[aria-expanded=true]>.icon:last-child{transform:rotate(180deg)}
 .objectives{padding:0 0 10px 1px}
 .objective{gap:7px}
 .objective button:first-child{padding:6px 3px 6px 0}
-.objective .check{width:16px;height:16px;border-radius:4px}
-.objective .check .icon{width:12px;height:12px}
 .target{flex:1;text-align:left;display:flex;align-items:center;gap:8px;justify-content:space-between;color:#c6cbd2;padding:7px 0;font-size:13px}
 .target:hover{color:white}
 .target small{color:var(--muted);flex:none;font-size:11px}
-.complete .target span{color:#949da6;text-decoration:line-through}
+.complete .target span{color:var(--completed)}
 .progressHead{font-size:13px;color:#a6adb5}
 .progressHead strong{font:13px Mono;color:#f0f3f5}
 .progressHead strong span{color:var(--muted)}
@@ -127,7 +121,6 @@ dialog b{color:white}
 .summaryRow small{flex:none}
 .target small{max-width:36%;text-align:right}
 .count{background:none;color:var(--muted);padding:0;min-width:0}
-.quest .check{width:18px;height:18px;border-radius:4px}
 .qty{font:12px Mono}
 @media(max-width:960px){
   .locations{position:static;grid-column:1/-1;width:100%;order:-2}

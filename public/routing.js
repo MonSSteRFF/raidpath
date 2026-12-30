@@ -126,6 +126,9 @@ export function routeGoals(points){
   const shared=ticketPairs.filter(([,guide])=>points.some(p=>p.id===guide))
   return points.filter(p=>!p.unlocated&&!shared.some(([base])=>base===p.id))
 }
+export function distanceLeft(route,finished){
+  return route.steps.reduce((sum,s)=>s.stop&&!finished(s.stop)?sum+s.meters:sum,0)
+}
 export function plan(graph, points, start=null, finish=null) {
   points=routeGoals(points)
   if(graph.estimated)return approximate(graph,points,start,finish)
@@ -146,7 +149,7 @@ export function plan(graph, points, start=null, finish=null) {
   const segments=[],steps=[]
   let distance=0
   for(let i=0;i<stops.length;i++){
-    const stop=stops[i]
+    const stop=stops[i],before=distance
     if(i>0){
       const a=node(stops[i-1]),b=node(stop),{prev,dist}=dijkstra(graph,a)
       if(!Number.isFinite(dist[b]))throw Error('Нет связного прохода до цели «'+stop.name+'»')
@@ -160,15 +163,15 @@ export function plan(graph, points, start=null, finish=null) {
         if(!j || line.floor!==floor){
           if(j){
             const u=path[j-1],s=adj[u].find(e=>e[0]===v)[2]
-            steps.push({stairs:s,x:nodes[u][0],y:nodes[u][1],floor:nodes[u][2],to:floor,end:[x,y]})
+            steps.push({target:stop,stairs:s,x:nodes[u][0],y:nodes[u][1],floor:nodes[u][2],to:floor,end:[x,y]})
           }
-          line={floor,pts:[]}
+          line={target:stop,floor,pts:[]}
           segments.push(line)
         }
         line.pts.push([x,y])
       }
     }
-    steps.push({stop,number:i+1})
+    steps.push({stop,number:i+1,meters:distance-before})
   }
   return {stops,segments,steps,distance,exact:points.length<=16}
 }
@@ -286,15 +289,16 @@ function approximate(graph,points,start,finish){
     // Do not suggest walking through walls, water or a map boundary.
     if(offset(p)>18){direct=true;return}
     const to=g.nodes[node(p)].slice(0,2)
-    segments.push({floor:p.floor,pts:first?[from,to]:[to,from],bearing:true})
+    segments.push({target:line.target,floor:p.floor,pts:first?[from,to]:[to,from],bearing:true})
   }
   for(const [i,p] of stops.entries()){
+    const before=distance
     if(i){
       const a=stops[i-1]
       const traced=ticketLeg(a,p)
       const row=!traced&&node(a)>=0?dijkstra(g,node(a)):null
       if(traced){
-        segments.push({floor:0,pts:traced})
+        segments.push({target:p,floor:0,pts:traced})
         for(let j=1;j<traced.length;j++){
           const [x,y]=traced[j-1],[u,v]=traced[j]
           distance+=Math.hypot(u-x,v-y)/graph.units
@@ -306,7 +310,7 @@ function approximate(graph,points,start,finish){
         distance+=node(a)===node(p)?dist(a,p):row.dist[node(p)]+offset(a)+offset(p)
         const path=[]
         for(let v=node(p);v!==-1;v=row.prev[v])path.push(v)
-        let line={floor:a.floor,pts:[]}
+        let line={target:p,floor:a.floor,pts:[]}
         approachLine(a,line,true)
         segments.push(line)
         let last
@@ -315,8 +319,8 @@ function approximate(graph,points,start,finish){
           if(floor!==line.floor){
             const [u,w]=g.nodes[last]
             const stairs=g.adj[last].find(e=>e[0]===v)[2]
-            steps.push({stairs,x:u,y:w,floor:line.floor,to:floor,end:[x,y]})
-            line={floor,pts:[]}
+            steps.push({target:p,stairs,x:u,y:w,floor:line.floor,to:floor,end:[x,y]})
+            line={target:p,floor,pts:[]}
             segments.push(line)
           }
           line.pts.push([x,y]);last=v
@@ -324,7 +328,7 @@ function approximate(graph,points,start,finish){
         approachLine(p,line,false)
       }
     }
-    steps.push({stop:p,number:i+1})
+    steps.push({stop:p,number:i+1,meters:distance-before})
   }
   return {stops,segments,steps,distance,exact:!guide&&points.length<=16,estimated:true,direct,approach,guided:!!guide}
 }

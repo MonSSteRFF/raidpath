@@ -69,7 +69,7 @@ export function Objective({p,map,done,counts,skipped,children}){
   return <>
     <div className={'objective '+(checked?'complete ':'')+(p.custom?'own':'')}>
       <Plain role="checkbox" aria-checked={checked} aria-label={p.name} data-action={p.custom?'togglePoint':'done'} data-id={p.id}>
-        <Checkbox.Indicator size="xs" color="var(--accent)" iconColor="#151a19" checked={checked}/>
+        <Checkbox.Indicator size="xs" color="var(--completed)" iconColor="#151a19" checked={checked}/>
       </Plain>
       <Plain className="target" data-action={(p.custom||skipped)&&!p.unlocated?'focus':p.limit?'plusKill':'done'} data-id={p.id}>
         <span>{p.name}</span><small>{floorLabel(map,p)}</small>

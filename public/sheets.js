@@ -1,5 +1,6 @@
 import {sheetResize} from './resize.js'
 import {icon} from './shared.js'
+import {project,dimensions,routeBounds} from './projection.js'
 
 // All levels use the same world coordinates. Panes may have different sizes.
 export function floorSheets(viewport,map,refresh){
@@ -25,7 +26,9 @@ export function floorSheets(viewport,map,refresh){
     }
   }
   function bounds(level){
-    return mall?[[473,558,947,1128],[425,435,605,379],[423,505,294,173]][level]:map.bounds?.[level]||[...map.center,...map.fit]
+    if(!mall)return map.bounds?.[level]||[...map.center,...map.fit]
+    const [x,y,w,h]=[[473,558,947,1128],[425,435,605,379],[423,505,294,173]][level]
+    return [...project(map,x,y),...dimensions(map,w,h)]
   }
   function align(source){
     active=source
@@ -45,8 +48,7 @@ export function floorSheets(viewport,map,refresh){
     const levels=all?views:[view]
     const boxes=levels.map(v=>bounds(Number(v.floor)))
     const match=p=>all||p.floor===Number(view.floor)
-    const pts=route?route.segments.filter(match).flatMap(s=>s.pts)
-      .concat(route.stops.filter(match).map(p=>[p.x,p.y])):[]
+    const pts=route?routeBounds(map,route,match):[]
     const corners=pts.length?pts:boxes.flatMap(([x,y,w,h])=>[[x-w/2,y-h/2],[x+w/2,y+h/2]])
     const xs=corners.map(p=>p[0]),ys=corners.map(p=>p[1])
     const x=(Math.min(...xs)+Math.max(...xs))/2,y=(Math.min(...ys)+Math.max(...ys))/2
@@ -98,8 +100,9 @@ export function floorSheets(viewport,map,refresh){
   function focus(p){
     const view=views[p.floor]
     view.zoom=Math.max(view.zoom,mall?2.3:1.75)
-    view.tx=view.width/2-p.x*view.zoom
-    view.ty=view.height/2-p.y*view.zoom
+    const [x,y]=project(map,p.x,p.y)
+    view.tx=view.width/2-x*view.zoom
+    view.ty=view.height/2-y*view.zoom
     view.auto=false
     align(view)
   }

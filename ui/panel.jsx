@@ -1,6 +1,6 @@
 import {visibleExit,exitGroup,spawnLayer} from './layers.js'
 import {Fragment,useState} from 'react'
-import {Button,UnstyledButton as Plain,NativeSelect,Tabs,Switch,Tooltip} from '@mantine/core'
+import {Button,Checkbox,UnstyledButton as Plain,NativeSelect,Tabs,Switch,Tooltip} from '@mantine/core'
 import {floorLabel,goals} from './shared.js'
 import {duration} from './pace.js'
 import {Icon,Small,Search,Choices,filterQuests,Selected,Objective,Counter} from './quests.jsx'
@@ -99,7 +99,7 @@ function Filters({groups,openGroups,map:m,on,spawns,mutedKeys}){
     })}
   </div>
 }
-function Route({map,route,chosen,custom,start,finish,pending,counts,skipped,action,graphReady,on,chapter,done}){
+function Route({map,route,chosen,custom,start,finish,pending,counts,skipped,action,graphReady,on,chapter,done,finished}){
   const guide=chosen.find(q=>q.chapters)
   return <div className="sideScroll routeBody">
     {guide&&<NativeSelect label="Борей · этап прохождения" id="raidChoice" value={String(chapter)} onChange={e=>action('chapter',e.currentTarget.value)}
@@ -117,19 +117,22 @@ function Route({map,route,chosen,custom,start,finish,pending,counts,skipped,acti
       })}
     </NativeSelect>
     {!!route&&<>
-      <div className="caption">{route.distance===0?'Укажи старт или выход, чтобы рассчитать путь':goals(pending.length)+' · '+(route.guided?(guide?'Борей · этап '+chapter:'Билет · южный обход'):route.exact===false?'Приближённый порядок':map.estimated?'Порядок по расстоянию':'Кратчайший путь по схеме')}</div>
+      <div className="caption">{!pending.length?'Все цели выполнены':route.distance===0?'Укажи старт или выход, чтобы рассчитать путь':goals(pending.length)+' · '+(route.guided?(guide?'Борей · этап '+chapter:'Билет · южный обход'):route.exact===false?'Приближённый порядок':map.estimated?'Порядок по расстоянию':'Кратчайший путь по схеме')}</div>
       <div className="stepList" key={chapter}>{route.steps.map((s,i)=>{
-        if(!s.stop)return <Plain className="stairStep" key={i} data-action="step" data-id={i}>
+        if(!s.stop)return <Plain className={'stairStep'+(finished(s.target)?' completed':'')} key={i} data-action="step" data-id={i}>
           <Icon name={s.to>s.floor?'arrow-up':'arrow-down'} size={16}/> {map.stairs[s.stairs][6]} → {map.floors[s.to]}
         </Plain>
-        const p=s.stop,q=chosen.find(t=>t.id===p.q)
+        const p=s.stop,q=chosen.find(t=>t.id===p.q),checked=finished(p)
         return <Fragment key={i}>
-          <div className={'routeStep '+(p.custom?'own':'')}>
+          <div className={'routeStep'+(p.custom?' own':'')+(checked?' completed':'')}>
             <Plain data-action="step" data-id={i}><strong>{s.number}</strong>
               <span>{p.name}<small>{p.stage!=null?p.tip:floorLabel(map,p)+(q?' · '+q.name:p.custom?' · Моя точка':'')}</small></span>
             </Plain>
             {p.custom&&<Small action="editPoint" id={p.id} label="Изменить точку" icon="sliders-horizontal"/>}
-            {(p.q||p.custom)&&!p.limit&&<Small action={p.custom?'togglePoint':'done'} id={p.id} label={'Выполнено · '+p.name} icon="circle-check"/>}
+            {(p.q||p.custom)&&<Plain className="stepCheck" role="checkbox" aria-checked={checked} aria-label={'Выполнено · '+p.name}
+              data-action={p.custom?'togglePoint':'done'} data-id={p.id}>
+              <Checkbox.Indicator size="sm" checked={checked} color="var(--completed)" iconColor="#101619"/>
+            </Plain>}
           </div>
           <Counter {...{p,counts,skipped}}/>
         </Fragment>
