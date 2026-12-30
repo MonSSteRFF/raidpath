@@ -24,20 +24,21 @@ for(const m of Object.values(db.maps)){
   const units=mall?1.093:lab?3:['factory','the-labyrinth','icebreaker'].includes(base)?4:!v?2:1
   const [a,b,c,d]=v?.transform||[1,110,1,115]
   const vector=v&&!v.tilePath,[[west,north],[east,south]]=v?.bounds||[[200,-148],[-178,174]]
-  const width=mall?947:lab?720:round(units*(vector||!v?west-east:ship?64/a:256/a))
-  const height=!v?644:mall?1128:lab?586:round(units*(vector||!v?south-north:256/c))
+  const width=ship?round(units*256/c):mall?947:lab?720:round(units*(vector||!v?west-east:256/a))
+  const height=ship?round(units*64/a):!v?644:mall?1128:lab?586:round(units*(vector||!v?south-north:256/c))
   const layers=v?.layers||[]
   const underground=layers.filter(l=>['Technical','Bunkers','Tunnels','Underground','Garage'].includes(l.name)||ship&&l.name.includes('(-'))
   const ordered=[...underground,null,...layers.filter(l=>!underground.includes(l))]
   const main=mall?1:!v?0:underground.length
   const floors=mall?['Паркинг и улица','1 этаж','2 этаж']:ship?decks.map((s,i)=>(i-3)+' · '+s):!v?['Депо','Над депо','TerraGroup','Жилой блок','Медблок','Верхний этаж']:ordered.map(l=>!l?layers.length?'1 этаж':'Основной уровень':levels[l.name]||l.name[0]+' этаж')
   if(slug==='lighthouse')floors.splice(0,1,'1 этаж','2 этаж','3 этаж','4 этаж','5 этаж','Крыши')
-  if(slug==='woods')floors.splice(0,1,'1 этаж','2 этаж')
+  if(slug==='woods')floors.splice(0,floors.length,'Основной уровень')
   const short=floors.map((s,i)=>ship?String(i-3):!v?String(i+1):i<main?'П':String(i-main+1))
   const art=ordered.map(l=>l?path(l.tilePath)||(l.svgLayer&&v.svgPath.split('/').at(-1).slice(0,-4)+'_'+l.svgLayer):path(v?.tilePath)||v?.svgPath?.split('/').at(-1).slice(0,-4)+'_Ground_Level')
   if(mall)art.splice(1)
   if(!v)art.length=0
   function level({x,y,z}){
+    if(slug==='woods')return 0
     if(!v)return [-24,-3,8,14,22].filter(t=>y>=t).length
     for(const l of [...underground,...layers.filter(l=>!underground.includes(l)).reverse()]){
       if(l.extents.some(({height:[min,max],bounds})=>y>=min&&y<max&&(!bounds?.length||bounds.some(r=>inside(x,z,r)))))return ordered.indexOf(l)
@@ -48,6 +49,7 @@ for(const m of Object.values(db.maps)){
     const {x,z}=p
     const [u,w]=!v?[148+z,200+x]:mall?[(z+442)*947/868,(x+433)*1128/1031]:lab?[(z+451)*3,(x+291)*3]:
       vector||!v?[west-x,z-north]:v.coordinateRotation===90?[b/a-z,d/c-x]:v.coordinateRotation===270?[b/a+z,d/c+x]:[b/a-x,d/c+z]
+    if(ship)return [round(w*units),height-round(u*units),level(p)]
     return [round(u*(lab||mall?1:units)),round(w*(lab||mall?1:units)),level(p)]
   }
   const contains=([x,y])=>x>=0&&y>=0&&x<=width&&y<=height
@@ -167,7 +169,7 @@ for(const m of Object.values(db.maps)){
           p.tip+=' Есть другие возможные места. Приблизь карту для просмотра.'
         }
       }else p.unlocated=true
-      if(hunt||o.count>1){p.limit=o.count||1;p.radius=round(units*22);p.area=coords.length?'Зона задания':'Район поиска'}
+      if(hunt||o.count>1){p.limit=o.count||1;p.radius=round(units*(ship?6:22));p.area=coords.length?'Зона задания':'Район поиска'}
       points.push(p)
     }
     if(!points.length)points.push({id:'task-'+t.id,name:clean(tr[t.name]),unlocated:true})
@@ -178,7 +180,7 @@ for(const m of Object.values(db.maps)){
   for(const q of quests)if(q.suffix)q.name+=' · '+q.suffix
   const name=names[slug]||ru[m.name]
   const center=vector||!v||lab||mall?[width/2,height/2]:project({x:(west+east)/2,z:(north+south)/2,y:0}).slice(0,2)
-  const fit=vector||!v||lab||mall?[width,height]:v.coordinateRotation===180?[Math.abs(west-east)*units,Math.abs(south-north)*units]:[Math.abs(south-north)*units,Math.abs(west-east)*units]
+  const fit=vector||!v||lab||mall||ship?[width,height]:v.coordinateRotation===180?[Math.abs(west-east)*units,Math.abs(south-north)*units]:[Math.abs(south-north)*units,Math.abs(west-east)*units]
   atlas[id]={name,en:slug.replaceAll('-',' '),base,art,main,floors,short,width,height,units,center,fit,labels,defaults:[],stairs:[],estimated:!lab&&!mall,quests,keys,keySpawns,padlocks,switches,exits,bosses}
   if(!v)depot(atlas[id],pts)
   console.log(id,quests.length,pointsCount(quests),keys.length,exits.length,bosses.length)

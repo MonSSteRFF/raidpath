@@ -1,4 +1,5 @@
 import { maps, canonicalMapId } from './catalog.js'
+import {ticketPairs} from './ticket.js'
 import { $, notify, showModal, get, set } from './shared.js'
 import { mountMap } from './map.js'
 import { renderShell, clearView } from './ui.js'
@@ -27,6 +28,8 @@ function load(link=false){
   const ids=hasSelection?params.get('q').split(','):get(map.id+'-selection',map.defaults)
   selected=new Set(map.quests.filter(q=>ids.includes(q.id)).map(q=>q.id))
   done=new Set(get(map.id+'-done',[]))
+  const season=get('season-2',{})
+  for(const q of map.quests)for(const p of q.points)if(p.shared&&season[p.id]?.done)done.add(p.id)
   if(link&&params.has('done'))for(let id of params.get('done').split(',')){
     if(map.quests.some(q=>q.points.some(p=>p.id===id)))done.add(id)
   }
@@ -34,8 +37,11 @@ function load(link=false){
   const saved=get(map.id+'-counts',{})
   const shared=new Map((link?params.get('kills')||'':'').split(',').map(s=>s.split(':')))
   for(const p of map.quests.flatMap(q=>q.points))if(p.limit){
-    const n=Number(shared.get(p.id)??saved?.[p.id])
+    const n=Number(shared.get(p.id)??(p.shared?season[p.id]?.count:saved?.[p.id]))
     counts[p.id]=done.has(p.id)?p.limit:Number.isInteger(n)&&n>0&&n<p.limit?n:0
+  }
+  if(map.id==='terminal')for(const [base,guide] of ticketPairs){
+    if(done.has(base)||done.has(guide)){done.add(base);done.add(guide)}
   }
   set('lastMap',map.id)
 }
@@ -48,10 +54,21 @@ function toggleDone(id,delta){
   if(p.limit){
     const n=counts[id]
     counts[id]=delta==null?(n===p.limit?0:p.limit):Math.max(0,Math.min(p.limit,n+delta))
-    set(map.id+'-counts',counts)
+    if(!p.shared)set(map.id+'-counts',counts)
     if(counts[id]===p.limit)done.add(id);else done.delete(id)
   }else if(done.has(id))done.delete(id);else done.add(id)
-  set(map.id+'-done',[...done])
+  if(map.id==='terminal'){
+    const pair=ticketPairs.find(ids=>ids.includes(id))
+    for(const key of pair||[])if(done.has(id))done.add(key);else done.delete(key)
+  }
+  if(p.shared){
+    const season=get('season-2',{})
+    season[id]={done:done.has(id),count:counts[id]}
+    set('season-2',season)
+  }else{
+    const local=map.quests.flatMap(q=>q.points).filter(p=>!p.shared&&done.has(p.id))
+    set(map.id+'-done',local.map(p=>p.id))
+  }
   if(controller)controller.update(id)
   else render()
 }
@@ -132,7 +149,8 @@ document.addEventListener('click',async e=>{
     case 'help':showModal('Как пользоваться',`<p><b>1. Собери план.</b> Выбери локацию и отметь квесты. Раскрой квест в блоке «В рейде», чтобы отметить отдельные цели.</p>
       <p><b>2. Открой карту.</b> Наведи курсор на метку, чтобы прочитать подсказку. Щелчок по цели отмечает её выполненной, повторный возвращает в план. На сенсорном экране коснись цели и используй переключатель в карточке. Колесо и жест двумя пальцами меняют масштаб.</p>
       <p><b>3. Добавь свои точки.</b> Нажми правой кнопкой на место или значок лута. Проверь этаж, задай название и добавь точку. Повторный ПКМ по своей точке открывает редактирование и удаление. На телефоне нажми «Добавить» в разделе «Мои точки».</p>
-      <p><b>4. Построй маршрут.</b> Он учитывает твои точки и видимые цели на всех этажах. Укажи старт, выход или переход на другую локацию. Во вкладке «Квесты» можно менять задания прямо на карте. Вкладка «Фильтры» меняет слои прямо на маршруте. «Рядом» или «Три этажа» показывает уровни вместе, каждый можно двигать и приближать отдельно.</p>
+      <p><b>4. Построй маршрут.</b> Он учитывает твои точки и видимые цели на всех этажах. Укажи старт, выход или переход на другую локацию. Во вкладке «Квесты» можно менять задания прямо на карте. Вкладка «Фильтры» меняет слои прямо на маршруте.</p>
+      <p><b>5. Сравни этажи.</b> В режиме «Рядом» все планы двигаются вместе. Открой замок рядом с масштабом для раздельного управления. Закрой его, чтобы выровнять виды по последнему активному этажу.</p>
       <p><b>5. Отметь прогресс.</b> В боевых заданиях меняй счётчик кнопками «+» и «−». «Пропустить в рейде» убирает остановку до возврата цели в маршрут. Прогресс сохраняется. Круг обозначает район поиска, цветная область с черепом показывает примерную зону появления босса.</p>
       <p>Путь рассчитан по схеме. Препятствия, противники, ключи и доступность эвакуации в конкретном рейде не проверяются. Цели без точки остаются в списке. На новых картах путь приблизительный. Пунктир показывает направление по прямой там, где неизвестен проход. Нажми на время маршрута, чтобы задать свой темп.</p>
       <button class="link" data-action="about">Данные и авторы карт</button>`);break

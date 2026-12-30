@@ -2,10 +2,10 @@ import {visibleExit,spawnGroups,spawnLayer,filterGroups,setGroup} from './layers
 import {initPanelResize} from './resize.js'
 import { renderPanelUI } from './ui.js'
 import { wikiLink } from './wiki.js'
-import { prepare,plan } from './routing.js'
+import { prepare,plan,routeGoals } from './routing.js'
 import { icon,$,notify,floorLabel,check,get,set,counter,showModal } from './shared.js'
 import { defaultPace,paceFields,validPace,travelTime,duration } from './pace.js'
-import { nearestPassage,defaultFloor,encodePoint,decodePoints,maxWaypoints,escapeText } from './waypoints.js'
+import { nearestPassage,defaultFloor,savedFloor,encodePoint,decodePoints,maxWaypoints,escapeText } from './waypoints.js'
 import {scene,renderer,paintPaths,paintPins,markerOf} from './canvas.js'
 import { locations } from './poi.js'
 import { floorSheets } from './sheets.js'
@@ -15,8 +15,9 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
   const spawns=spawnGroups(m)
   const poi=locations[m.id],groups=filterGroups(m,poi),openGroups=new Set()
   const layers=groups.flatMap(group=>group.rows)
-  const defaultLayers='pmc,scav,transits,labels,finished'+(spawns.length?',keySpawns':'')+(m.id==='lab'||m.id==='end-of-the-line'||m.id==='terminal'?',keys':'')
-  let floor=[...m.floors.map((_,i)=>String(i)),'split'].includes(params.get('floor'))?params.get('floor'):'all'
+  const ship=m.id==='icebreaker',homeFloor=ship?String(m.main):'all'
+  const defaultLayers='pmc,scav,transits,labels,finished'+(spawns.length?',keySpawns':'')+(ship||m.id==='lab'||m.id==='end-of-the-line'||m.id==='terminal'?',keys':'')
+  let floor=m.floors.length>1&&[...m.floors.map((_,i)=>String(i)),'split'].includes(params.get('floor'))?params.get('floor'):homeFloor
   const split=()=>floor==='split'
   let hidden=new Set((params.get('hide')||'').split(',').filter(q=>chosen().some(t=>t.id===q)))
   const on=new Set((params.get('layers')??defaultLayers).split(',').flatMap(k=>k==='exits'?['pmc','scav']:[k]).filter(k=>layers.some(row=>row.key===k)))
@@ -31,10 +32,20 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
   let routing=params.get('route')==='1',picking=false,popup=null
   let zoom=1,tx=0,ty=0,initial=true,frame,zoomTimer,revision=0,dirty=true,resetSheets=true
   const storageKey=m.id+'-waypoints'
-  const savedPoints=params.has('via')?params.getAll('via'):get(storageKey,[])
+  // Old ship coordinates were measured from the stern in portrait orientation.
+  const restoreShip=value=>value.replace(/^(\d+),(\d+),/,(_,x,y)=>y+','+(m.height-x)+',')
+  if(ship&&!get('landscapeDecks',false)){
+    set(storageKey,get(storageKey,[]).map(restoreShip))
+    set('landscapeDecks',true)
+  }
+  const legacy=ship&&!params.has('decks')
+  const savedPoints=params.has('via')?params.getAll('via').map(v=>legacy?restoreShip(v):v):get(storageKey,[])
   let custom=[],nextId=0
   const finished=p=>p.custom?p.finished:done.has(p.id)
-  const visibleGoals=()=>points().filter(p=>!p.unlocated&&!hidden.has(p.q)).concat(custom)
+  const guide=m.quests.find(q=>q.chapters)
+  const initialChapter=Number(params.get('raid'))
+  let chapter=guide?.chapters[initialChapter-1]?initialChapter:guide?.points.find(p=>!finished(p))?.chapter||1
+  const visibleGoals=()=>routeGoals(points().filter(p=>!hidden.has(p.q)&&(!p.chapter||p.chapter===chapter))).concat(custom)
   const selectedPoints=()=>visibleGoals().filter(p=>!finished(p)&&!skipped.has(p.id))
   const saveCustom=()=>set(storageKey,custom.map(encodePoint))
   const mobile=()=>window.innerWidth<=780
@@ -88,7 +99,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
     if(split()){
       const target=sheets.at(x,y)
       if(target)sheets.zoomBy(target,factor,x,y)
-      else if(x==null)for(const view of sheets.views)sheets.zoomBy(view,factor)
+      else if(x==null)for(const view of sheets.locked?sheets.views.slice(0,1):sheets.views)sheets.zoomBy(view,factor)
       zoomChanged();return
     }
     x??=viewport.clientWidth/2;y??=viewport.clientHeight/2
@@ -149,7 +160,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
     $('#mobileRoute').dataset.action=routing?'panel':'route'
     $('#mobileRoute').disabled=!pending.length&&!routing
     renderPanelUI({map:m,tab,chosen:chosen(),pending,expanded,hidden,done,counts,skipped,groups,openGroups,on,spawns,mutedKeys,start,finish,
-      route,routing,custom,time,profile,meters,pace,action,graphReady:!!graph})
+      locked:sheets.locked,chapter,route,routing,custom,time,profile,meters,pace,action,graphReady:!!graph})
   }
   function fitRoute(){
     if(!route?.stops.length)return
@@ -166,7 +177,11 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
       catch(err){notify(err.message);routing=false}
     }
     if(!routing)route=null
-    if(refit){if(split())resetSheets=true;else{floor='all';fitRoute()}}
+    if(refit){
+      if(split())resetSheets=true
+      else if(ship){floor=String(route?.stops[0]?.floor??m.main);fit()}
+      else{floor='all';fitRoute()}
+    }
     renderPanel();refresh();sync()
   }
   function getMarkers({zoom,tx,ty,floor,width,height,padX,padY,enabled}){
@@ -189,8 +204,9 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
         if(!isGoal(s.stop))list.push({...s.stop,type:'step',number:s.number,color:'lime'})
       }else{
         const from=enabled(s)
-        list.push({type:'transition',x:from?s.x:s.end[0],y:from?s.y:s.end[1],floor:from?s.floor:s.to,
-          name:m.stairs[s.stairs][6]+' → '+m.floors[s.to],color:'blue',icon:s.to>s.floor?'arrow-up':'arrow-down',to:s.to})
+        const to=from?s.to:s.floor,here=from?s.floor:s.to
+        list.push({type:'transition',x:from?s.x:s.end[0],y:from?s.y:s.end[1],floor:here,
+          name:m.stairs[s.stairs][6]+' → '+m.floors[to],color:'blue',icon:to>here?'arrow-up':'arrow-down',to})
       }
     }
     for(const p of points())if(p.variants&&!hidden.has(p.q)&&!done.has(p.id)&&zoom>2.3){
@@ -327,6 +343,16 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
     if(done.has(id))skipped.delete(id)
     const current=popup?.id===id?custom.find(p=>p.id===id)??popup:null
     dismiss()
+    if(guide&&done.has(id)&&guide.points.some(p=>p.chapter===chapter&&p.id===id)
+      &&guide.points.every(p=>p.chapter!==chapter||finished(p))){
+      const next=guide.points.find(p=>p.chapter>chapter&&!finished(p))
+      if(next){
+        chapter=next.chapter
+        notify('Этап завершён. Дальше — '+guide.chapters[chapter-1])
+        rebuild(true)
+        return
+      }
+    }
     rebuild()
     if(current)show(current)
   }
@@ -345,7 +371,9 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
         const door={name,x,y,floor,tip,type:'minor',color:'gold'}
         focus(door);show(door);break
       }
-      case 'floor':dismiss();floor=id==='split'&&split()?'all':id;if(m.bounds&&!split())fit();else refresh();sync();break
+      case 'floor':dismiss();floor=id==='split'&&split()?homeFloor:id;if(m.bounds&&!split())fit();else refresh();sync();break
+      case 'chapter':dismiss();chapter=Number(id);rebuild(true);break
+      case 'sheetLock':sheets.toggleLock();renderPanel();refresh();break
       case 'fitSheet':dismiss();sheets.fit(sheets.views[id]);refresh();break
       case 'details':if(expanded.has(id))expanded.delete(id);else expanded.add(id);renderPanel();break
       case 'hideAll':hidden=hidden.size?new Set():new Set(chosen().map(q=>q.id));dismiss();rebuild();break
@@ -404,6 +432,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
         dismiss();saveCustom();rebuild();break
       case 'focus':{
         const p=points().concat(custom).find(p=>p.id===id)
+        if(p.chapter&&p.chapter!==chapter){chapter=p.chapter;rebuild()}
         hidden.delete(p.q);if(finished(p))on.add('finished')
         renderPanel();focus(p);show(p);break
       }
@@ -417,7 +446,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
       case 'escape':picking=false;dismiss();refresh();break
       case 'finish':finish=m.exits.find(e=>e.id===popup.id);dismiss();routing=true;tab='steps';rebuild(true);break
       case 'route':routing=!routing;tab=routing?'steps':'filters';picking=false;dismiss();rebuild(routing)
-        if(!routing){if(!split())floor='all';else resetSheets=true;fit();sync()}
+        if(!routing){if(!split())floor=homeFloor;else resetSheets=true;fit();sync()}
         else if(mobile())root.classList.add('closed')
         break
       case 'start':picking='start';dismiss();if(split())refresh();else if(m.id==='interchange'&&(floor==='1'||floor==='2'))fit();else fit(true);if(mobile())root.classList.add('closed');break
@@ -529,7 +558,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
     if(pointers.size===2){
       const v=pinch(),[[a,b],[c,d]]=pointers.values()
       changeZoom(v/dist,(a+c)/2,(b+d)/2);dist=v
-    }else if(dragView){dragView.tx+=dx;dragView.ty+=dy;dragView.auto=false;schedule()}
+    }else if(dragView){sheets.pan(dragView,dx,dy);schedule()}
     else{tx+=dx;ty+=dy;schedule()}
   }
   viewport.onpointercancel=e=>pointers.delete(e.pointerId)
@@ -562,15 +591,18 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
     custom=decodePoints(savedPoints,m,graph)
     nextId=custom.length
     if(graph.estimated&&params.has('start')){
-      const [x,y,f]=params.get('start').split(',').map(Number)
+      const startValue=params.get('start')
+      const [x,y,f]=(legacy?restoreShip(startValue):startValue).split(',').map(Number)
       if([x,y,f].every(Number.isFinite)){
-        const snap=nearestPassage(graph,x,y,f)
+        const snap=nearestPassage(graph,x,y,savedFloor(m,f))
         if(snap)start=makeStart(snap.node)
       }
     }else if(params.has('start')&&graph.nodes[+params.get('start')])start=makeStart(+params.get('start'))
-    const savedFloor=floor
+    const requestedFloor=floor
     rebuild(routing)
-    floor=savedFloor;refresh();sync()
+    if(!ship||params.has('floor'))floor=requestedFloor
+    if(ship&&!split())fit()
+    refresh();sync()
   }).catch(()=>notify('Не удалось загрузить граф проходов'))
   return {
     action,
@@ -586,6 +618,8 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
     update:statusChanged,
     destroy(){paused=true;clearTimeout(zoomTimer);theme.disconnect();canvas.destroy();disposeResize();sheets.destroy();observer.disconnect();cancelAnimationFrame(frame);root.onpointerdown=null;root.className=''},
     serialize(p){
+      if(ship)p.set('decks','2')
+      if(guide&&chosen().includes(guide))p.set('raid',chapter)
       if(mutedKeys.size)p.set('muteKeys',[...mutedKeys].join(','))
       if(floor!=='all')p.set('floor',floor)
       if(hidden.size)p.set('hide',[...hidden].join(','))

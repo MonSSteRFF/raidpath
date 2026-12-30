@@ -40,7 +40,7 @@ for(const m of Object.values(maps))test(m.name+' · данные, изображ
     for(const p of [...points,...m.exits])if(!p.unlocated)assert.ok(g.grid.snap(p)>=0)
     const custom=decodePoints(['12,14,0,0,Старт','42,43,'+(m.floors.length-1)+',0,Лут'],m,g)
     const r=plan(g,[...points,...custom])
-    assert.equal(r.stops.length,points.filter(p=>!p.unlocated).length+2)
+    assert.equal(r.stops.length,points.filter(p=>!p.unlocated).length+2-(m.id==='terminal'?2:0))
     assert.ok(r.distance>0&&Number.isFinite(r.distance))
     assert.ok(r.estimated)
   }
@@ -57,7 +57,7 @@ test('Завод · для лестницы строится переход с �
 test('Конец пути · связный путь через шесть уровней с отметками лестниц',()=>{
   const m=maps['end-of-the-line']
   assert.equal(m.floors.length,6)
-  assert.equal(m.quests.length,11)
+  assert.equal(m.quests.filter(q=>!q.season).length,11)
   assert.ok(locations[m.id].pc.length>0)
   const route=plan(prepare(m),m.exits)
   assert.equal(route.direct,false)

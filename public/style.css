@@ -43,6 +43,7 @@ h1{font-size:32px;line-height:1.2;font-weight:600;letter-spacing:-.7px}
 .locationImage span{font-size:13px;color:#d4d8d8}
 .locationImage:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0e1214de,transparent 95%),linear-gradient(0deg,#10141691,transparent 80%),var(--art,none) center 44%/cover}
 .locationImage:before{background-position:center}
+.locationImage.reserve:before,.locationImage.icebreaker:before{background-position:center 25%}
 .locations{position:sticky;top:20px;min-width:0}
 .locations h2{padding:4px 12px 16px}
 .locList{overflow:auto;max-height:calc(100dvh - 88px);position:relative}

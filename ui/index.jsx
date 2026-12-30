@@ -5,7 +5,7 @@ import {createPortal,flushSync} from 'react-dom'
 import {MantineProvider,createTheme,NativeSelect,Button,UnstyledButton as Plain,Progress,ColorSwatch,Modal,Switch} from '@mantine/core'
 import {maps} from './catalog.js'
 import {$,get,set,countQuests,plural} from './shared.js'
-import {Icon,Small,Search,filterQuests,QuestChoice,Selected} from './quests.jsx'
+import {Icon,Small,Search,filterQuests,Choices,Selected} from './quests.jsx'
 import {Panel,Floors,Zoom} from './panel.jsx'
 
 const destinations=Object.values(maps)
@@ -50,7 +50,7 @@ function Header({view,map,changeMap,controls}){
       onChange={e=>changeMap(e.currentTarget.value)} data={destinations.map(m=>({value:m.id,label:m.name}))}/>}
     {inMap&&<div className="mapControls">
       <Floors map={map} action={controls?.action} route={controls?.route}/>
-      <div className="mapButtons" role="group" aria-label="Масштаб и вид карты"><Zoom/></div>
+      <div className="mapButtons" role="group" aria-label="Масштаб и вид карты"><Zoom locked={controls?.locked}/></div>
     </div>}
     <div className="rightActions flex">
       <Small action="help" label="Как пользоваться" icon="circle-help" size={34}/>
@@ -80,7 +80,7 @@ function Planner({map,selected,done,counts}){
         </Plain>)}</div>
       </aside>
       <section className="list">
-        <header className={'locationImage '+map.id} style={map.estimated?{'--art':'url(./assets/plan-'+map.id+'-'+map.main+'.svg)'}:undefined}>
+        <header className={'locationImage '+map.id} style={map.estimated?{'--art':'url(./assets/preview-'+map.id+'.webp)'}:undefined}>
           <h1>{map.name}</h1>
           <span>{map.reference?'Схема ориентиров':plural(map.floors.length,'уровень','уровня','уровней')} · {countQuests(map.quests.length)}</span>
         </header>
@@ -90,7 +90,7 @@ function Planner({map,selected,done,counts}){
         </div>
         <Search value={filter} change={search} placeholder="Поиск квеста или цели"/>
         <div id="quests">
-          {quests.map(q=><QuestChoice key={q.id} selected={selected.has(q.id)} {...{q,done,counts}}/>)}
+          <Choices {...{quests,filter,selected,done,counts}}/>
           {!quests.length&&<div className="empty">Ничего не найдено</div>}
         </div>
       </section>

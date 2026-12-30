@@ -1,4 +1,5 @@
 import {surveys} from './surveys.js'
+import {ticketPairs,ticketLeg} from './ticket.js'
 export function prepare(m,graph) {
   if(m.estimated)return {grid:makeGrid(m),estimated:true,nodes:[],width:m.width,height:m.height,units:m.units,floors:m.floors}
   const {nodes,edges,ids}=graph
@@ -121,8 +122,12 @@ export function orderStops(matrix, initial, terminal) {
   }
   return out
 }
+export function routeGoals(points){
+  const shared=ticketPairs.filter(([,guide])=>points.some(p=>p.id===guide))
+  return points.filter(p=>!p.unlocated&&!shared.some(([base])=>base===p.id))
+}
 export function plan(graph, points, start=null, finish=null) {
-  points=points.filter(p=>!p.unlocated)
+  points=routeGoals(points)
   if(graph.estimated)return approximate(graph,points,start,finish)
   const {ids,nodes,adj}=graph
   const choice=points.find(p=>p.alternative)
@@ -233,8 +238,7 @@ function guideOrder(points,cost){
   if(!seq.length)return null
   for(const [i,p] of points.entries()){
     if(p.stage!=null)continue
-    // The base quest can also be selected. Keep its pier and boat objectives
-    // at their matching guide stages instead of revisiting the pier early.
+    // Keep an explicit user stop at the corresponding stage.
     const same=seq.findIndex(j=>points[j].x===p.x&&points[j].y===p.y&&points[j].floor===p.floor)
     if(same>=0){seq.splice(same,0,i);continue}
     let best=Infinity,index=0
@@ -256,14 +260,15 @@ function approximate(graph,points,start,finish){
   const dist=(a,b)=>Math.hypot((a.x-b.x)/graph.units,(a.y-b.y)/graph.units,(a.floor-b.floor)*4)
   const offset=p=>node(p)<0?0:Math.hypot(p.x-g.nodes[node(p)][0],p.y-g.nodes[node(p)][1])/graph.units
   const lengths=new Map()
-  for(const a of all){
+  const scripted=points.length>0&&points.every(p=>p.stage!=null)
+  if(!scripted)for(const a of all){
     const row=node(a)>=0?dijkstra(g,node(a)).dist:null
     lengths.set(a,new Map(all.map(b=>{
       const length=row?.[node(b)]
       return [b,node(a)===node(b)||!Number.isFinite(length)?dist(a,b):length+offset(a)+offset(b)]
     })))
   }
-  const distanceTo=(a,b)=>lengths.get(a).get(b)
+  const distanceTo=(a,b)=>lengths.get(a)?.get(b)??dist(a,b)
   const guide=guideOrder(points,distanceTo)
   const order=guide??orderStops(points.map(a=>points.map(b=>distanceTo(a,b))),
     points.map(a=>start?distanceTo(start,a):0),points.map(a=>finish?distanceTo(a,finish):0))
@@ -286,11 +291,19 @@ function approximate(graph,points,start,finish){
   for(const [i,p] of stops.entries()){
     if(i){
       const a=stops[i-1]
-      distance+=distanceTo(a,p)
-      const row=node(a)>=0?dijkstra(g,node(a)):null
-      if(!Number.isFinite(row?.dist[node(p)])){
+      const traced=ticketLeg(a,p)
+      const row=!traced&&node(a)>=0?dijkstra(g,node(a)):null
+      if(traced){
+        segments.push({floor:0,pts:traced})
+        for(let j=1;j<traced.length;j++){
+          const [x,y]=traced[j-1],[u,v]=traced[j]
+          distance+=Math.hypot(u-x,v-y)/graph.units
+        }
+      }else if(!Number.isFinite(row?.dist[node(p)])){
+        distance+=dist(a,p)
         direct=true
       }else{
+        distance+=node(a)===node(p)?dist(a,p):row.dist[node(p)]+offset(a)+offset(p)
         const path=[]
         for(let v=node(p);v!==-1;v=row.prev[v])path.push(v)
         let line={floor:a.floor,pts:[]}

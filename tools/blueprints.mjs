@@ -16,13 +16,15 @@ const decks={
 // Scale and origin are medians over matching landmark pairs. Interchange's
 // local indoor groups also carry a separate 40-unit offset before rotation.
 function projection(m){
+  // Lay the ship out horizontally, stern on the left. Match project() in import.mjs.
+  if(m.id==='icebreaker')return [0,-2,2,0,2,m.height-7.6]
   if(m.id==='interchange')return [0,-1.00029,.99748,0,1.18,1128.01]
   const [k,x,y]={
     lab:[3/.575,-86.73,17.61],factory:[4.033,24.57,34.36],customs:[1.00707,7.64,266.15],
     woods:[.95453,-36.515,-9.148],lighthouse:[1,.31,0],shoreline:[1.00027,16,279.48],
     reserve:[.71559,19.864,75.141],'streets-of-tarkov':[.9945,.504,0],
     'ground-zero':[.99735,70.28,.656],terminal:[1.0102,-43,-30],
-    'the-labyrinth':[4/2.115,13.71,33.58],icebreaker:[2,7.6,2],'end-of-the-line':[1,0,0]
+    'the-labyrinth':[4/2.115,13.71,33.58],'end-of-the-line':[1,0,0]
   }[m.id]
   return [k,0,0,k,x,y]
 }
@@ -71,6 +73,8 @@ function extract(s,m){
   for(const tag of s.matchAll(/<path\b[^>]*>/g)){
     const c=tag[0].includes('id="the_ground"')?'ground':tag[0].match(/class="tm-(?:p tm-p-)?([^" ]+)/)?.[1]
     if(!Object.hasOwn(inks,c))continue
+    // On Boreas this is a background rectangle spanning the sea, not a building.
+    if(m.id==='icebreaker'&&c==='gbuilding')continue
     const d=tag[0].match(/\sd="([^"]+)"/)?.[1]
     if(!d||/[^MmLlHhVvCcSsQqTtAaZz0-9., +\-e\n\r]/.test(d))continue
     // A compact canopy symbol for each surveyed tree, scaled by radius.

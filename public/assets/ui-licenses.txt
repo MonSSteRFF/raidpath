@@ -1,4 +1,4 @@
-@floating-ui/react
+@floating-ui/core, @floating-ui/dom, @floating-ui/react, @floating-ui/react-dom, @floating-ui/utils
 
 MIT License
 

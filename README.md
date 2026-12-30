@@ -17,8 +17,10 @@
 
 - Search quests across **14 locations**. Check off individual objectives or update a kill counter as you go.
 - Right-click to add a stop. Pick a starting point and an extract to see the route, distance, and estimated travel time.
-- Compare 64 floor plans in resizable views. Toggle loot, locked doors, boss areas, and transits while the route stays visible.
+- Compare 63 floor plans side by side. Keep their views in sync or unlock them to pan and zoom independently.
+- Filter loot, locked doors, boss areas, and transits without leaving a route. Search for `UNTAR` to find season tasks.
 - Follow [The Ticket on Terminal](https://monssterff.github.io/raidpath/?map=terminal&q=ticket-route&route=1) in story order, or track the base quest separately.
+- Explore all 13 decks of [Icebreaker](https://monssterff.github.io/raidpath/?map=icebreaker&q=boreas-route&raid=1&route=1) with a five-part Boreas walkthrough.
 - Share your plan with a link. Progress and preferences stay on your device.
 
 | Quest planner | The Lab · Three floors |

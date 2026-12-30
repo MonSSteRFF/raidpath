@@ -39,7 +39,7 @@ export function drawLabels(ctx,map,floor,zoom,tx,ty,split){
       if(!split||n===0)label(name,x,y,10,'#aeb9ad','Oswald')
     }else if(zoom>2.25||i%2===0)label(name,x,y,7,'#d6dfe0','Golos')
   }
-  const size=map.id==='end-of-the-line'?(n===0?10:3.3):list.length?3.5:Math.max(4,Math.min(...(map.bounds?.[n]?.slice(2)||[map.width,map.height]))/56)
+  const size=map.id==='icebreaker'?Math.max(4,Math.min(9,12/zoom)):map.id==='end-of-the-line'?(n===0?10:3.3):list.length?3.5:Math.max(4,Math.min(...(map.bounds?.[n]?.slice(2)||[map.width,map.height]))/56)
   if(!list.length||zoom>2.25)for(const [name,x,y,,,rotation] of extras)
     label(name,x,y,size,list.length?'#d1dbd7':'#f4f3df',list.length?'Oswald':'Golos',rotation)
   ctx.restore()

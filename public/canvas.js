@@ -68,7 +68,7 @@ export function renderer(map,refresh,schedule,overlay){
     if(!width||!height)return
     const old=frames.get(base),dpr=window.devicePixelRatio
     const visible=floor==='all'?map.main:Number(floor)
-    const plans=visible===ground?[image(ground)]:[image(ground),image(visible)]
+    const plans=visible===ground||map.id==='icebreaker'?[image(visible)]:[image(ground),image(visible)]
     const ready=plans.every(img=>img.complete&&img.naturalWidth)
     const same=old&&old.floor===floor&&old.width===width&&old.height===height&&old.dpr===dpr
     if(same&&old.ready===ready&&old.revision===revision&&old.x===tx&&old.y===ty&&old.z===zoom&&(zooming||old.zoom===zoom))return
@@ -130,7 +130,7 @@ export function paintPaths(ctx,m,view,{on,route,selected,graph,accent}){
     ctx.fillStyle=tagilla?'#ff864a44':'#ff53663d';ctx.fill()
     stroke(tagilla?'#ffa76e':'#ff7786',2,[6,3])
   }
-  for(const p of selected)if(p.limit&&enabled(p)){
+  for(const p of selected)if(p.limit&&p.radius&&enabled(p)){
     ctx.beginPath();ctx.arc(p.x*zoom+tx,p.y*zoom+ty,p.radius*zoom,0,Math.PI*2)
     ctx.fillStyle='#ffcb491e';ctx.fill();stroke('#ffcd6a',2,[5,4])
   }

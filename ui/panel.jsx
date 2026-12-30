@@ -1,13 +1,14 @@
 import {visibleExit,exitGroup,spawnLayer} from './layers.js'
 import {Fragment,useState} from 'react'
-import {Button,UnstyledButton as Plain,NativeSelect,Tabs,Switch} from '@mantine/core'
+import {Button,UnstyledButton as Plain,NativeSelect,Tabs,Switch,Tooltip} from '@mantine/core'
 import {floorLabel,goals} from './shared.js'
 import {duration} from './pace.js'
-import {Icon,Small,Search,QuestChoice,filterQuests,Selected,Objective,Counter} from './quests.jsx'
+import {Icon,Small,Search,Choices,filterQuests,Selected,Objective,Counter} from './quests.jsx'
 
 export function Floors({map,action,route}){
   if(map.floors.length===1)return null
   const floors=['Все этажи',...map.floors].map((s,i)=>({value:i?String(i-1):'all',label:i===1&&map.id==='interchange'?'Паркинг':s}))
+  if(map.id==='icebreaker')floors.shift()
   const many=map.floors.length>5
   return <div id="floors" className={'tools'+(many?' many':'')} role="group" aria-label="Этажи">
     <NativeSelect id="floorChoice" aria-label="Этаж" data={[...floors,{value:'split',label:'Этажи рядом'}]} onChange={e=>action('floor',e.currentTarget.value)}/>
@@ -21,9 +22,17 @@ export function Floors({map,action,route}){
     </select>
   </div>
 }
-export function Zoom(){
-  return [['minus','minus','Отдалить'],['plus','plus','Приблизить'],['fit','locate-fixed','Вписать карту'],['full','maximize','На весь экран']]
-    .map(([action,icon,label])=><Small className="tool" key={action} {...{action,icon,label}} size={34}/>)
+export function Zoom({locked=true}){
+  const label=locked?'Этажи двигаются и масштабируются вместе. Нажми, чтобы управлять каждым отдельно.':'Этажи двигаются отдельно. Нажми, чтобы выровнять их по последнему активному этажу.'
+  return <>
+    <Tooltip label={label} position="bottom" multiline w={240} withArrow openDelay={200} events={{hover:true,focus:true,touch:false}}>
+      <Plain className="sheetLock tool" data-action="sheetLock" aria-label="Синхронизация этажей" aria-pressed={locked}>
+        <Icon name={locked?'lock-keyhole':'lock-keyhole-open'} size={17}/>
+      </Plain>
+    </Tooltip>
+    {[['minus','minus','Отдалить'],['plus','plus','Приблизить'],['fit','locate-fixed','Вписать карту'],['full','maximize','На весь экран']]
+      .map(([action,icon,label])=><Small className="tool" key={action} {...{action,icon,label}} size={34}/>)}
+  </>
 }
 function Quests({map,chosen,done,counts,expanded,hidden,skipped}){
   const [filter,search]=useState('')
@@ -32,7 +41,7 @@ function Quests({map,chosen,done,counts,expanded,hidden,skipped}){
     <div className="questBrowse">
       <Search value={filter} change={search} placeholder="Поиск среди доступных"/>
       <div className="available" aria-label="Доступные квесты">
-        {remaining.map(q=><QuestChoice key={q.id} compact selected={false} {...{q,done,counts}}/>)}
+        <Choices compact quests={remaining} {...{filter,done,counts}}/>
         {!remaining.length&&<p className="caption">{filter?'Квесты не найдены':'Все квесты выбраны'}</p>}
       </div>
     </div>
@@ -90,8 +99,11 @@ function Filters({groups,openGroups,map:m,on,spawns,mutedKeys}){
     })}
   </div>
 }
-function Route({map,route,chosen,custom,start,finish,pending,counts,skipped,action,graphReady,on}){
+function Route({map,route,chosen,custom,start,finish,pending,counts,skipped,action,graphReady,on,chapter,done}){
+  const guide=chosen.find(q=>q.chapters)
   return <div className="sideScroll routeBody">
+    {guide&&<NativeSelect label="Борей · этап прохождения" id="raidChoice" value={String(chapter)} onChange={e=>action('chapter',e.currentTarget.value)}
+      data={guide.chapters.map((name,i)=>({value:String(i+1),label:(i+1)+'. '+name+(guide.points.every(p=>p.chapter!==i+1||done.has(p.id))?' · готово':'')}))}/>}
     <div className="sideHead"><h3>Старт и выход</h3></div>
     <div className="startRow">
       <Button variant="default" fullWidth disabled={!graphReady} data-action="start">{start?'Изменить старт':'Указать старт'}</Button>
@@ -105,8 +117,8 @@ function Route({map,route,chosen,custom,start,finish,pending,counts,skipped,acti
       })}
     </NativeSelect>
     {!!route&&<>
-      <div className="caption">{route.distance===0?'Укажи старт или выход, чтобы рассчитать путь':goals(pending.length)+' · '+(route.guided?'По этапам «Билета»':route.exact===false?'Приближённый порядок':map.estimated?'Порядок по расстоянию':'Кратчайший путь по схеме')}</div>
-      <div className="stepList">{route.steps.map((s,i)=>{
+      <div className="caption">{route.distance===0?'Укажи старт или выход, чтобы рассчитать путь':goals(pending.length)+' · '+(route.guided?(guide?'Борей · этап '+chapter:'Билет · южный обход'):route.exact===false?'Приближённый порядок':map.estimated?'Порядок по расстоянию':'Кратчайший путь по схеме')}</div>
+      <div className="stepList" key={chapter}>{route.steps.map((s,i)=>{
         if(!s.stop)return <Plain className="stairStep" key={i} data-action="step" data-id={i}>
           <Icon name={s.to>s.floor?'arrow-up':'arrow-down'} size={16}/> {map.stairs[s.stairs][6]} → {map.floors[s.to]}
         </Plain>

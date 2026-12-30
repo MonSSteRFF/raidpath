@@ -1,6 +1,9 @@
 // Coordinates belong to the map, never to the screen or a particular graph build.
 export const maxWaypoints=48
 
+// Old Woods links may refer to the former watchtower overlay.
+export const savedFloor=(map,floor)=>map.id==='woods'&&floor===1?0:floor
+
 export function nearestPassage(graph,x,y,floor){
   if(graph.estimated){
     if(x<0||y<0||x>graph.width||y>graph.height||!graph.floors[floor])return null
@@ -31,7 +34,7 @@ export function decodePoints(data,map,graph){
     const match=/^(\d{1,4}),(\d{1,4}),(\d{1,2}),([01]),(.{1,48})$/u.exec(entry)
     if(!match)continue
     const [,u,v,z,completed,label]=match
-    const x=Number(u),y=Number(v),floor=Number(z),name=label.trim()
+    const x=Number(u),y=Number(v),floor=savedFloor(map,Number(z)),name=label.trim()
     if(!name||!map.floors[floor]||x>map.width||y>map.height)continue
     const snap=nearestPassage(graph,x,y,floor)
     if(!snap)continue

@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {Fragment,useState} from 'react'
 import {ActionIcon,UnstyledButton as Plain,TextInput,Checkbox,Anchor} from '@mantine/core'
 import {normalize} from './catalog.js'
 import {floorLabel,questProgress,goals} from './shared.js'
@@ -25,19 +25,31 @@ export function Search({value,change,placeholder}){
 }
 export function filterQuests(quests,text){
   const search=normalize(text)
-  return quests.filter(q=>normalize([q.name,q.trader,...q.points.map(p=>p.name)].join(' ')).includes(search)||
+  return quests.filter(q=>normalize([q.name,q.trader,q.season&&'Сезон 2 '+q.season,...q.points.map(p=>p.name)].join(' ')).includes(search)||
+    q.season&&q.aliases.some(alias=>normalize(alias).includes(search))||
     q.aliases.some(alias=>normalize(alias)===search||(!/[а-я]/i.test(alias)&&normalize(alias).includes(search))))
 }
 export function QuestChoice({q,selected,done,counts,compact=false}){
   const [complete,total]=questProgress(q,done,counts)
   return <div className="choice">
     <Plain className="quest" data-action="select" data-id={q.id} role="checkbox" aria-checked={selected}>
-      <span className="qname">{q.name}<small>{q.trader}{q.points.every(p=>p.unlocated)&&' · Без точки на карте'}</small></span>
+      <span className="qname">{q.name}<small>{q.season&&q.season+' · '}{q.unconfirmed?'Условия уточняются':q.trader}{q.points.every(p=>p.unlocated)&&' · Без точки на карте'}</small></span>
       {!compact&&<span className={'qty '+(complete===total?'finished':'')}>{q.points[0]?.limit||complete?complete+' / '+total:goals(total)}</span>}
       {compact?<Icon name="plus" size={16}/>:<Checkbox.Indicator checked={selected} size="sm" color="var(--accent)" iconColor="#172019"/>}
     </Plain>
     <Wiki q={q}/>
   </div>
+}
+export function Choices({quests,filter,selected,done,counts,compact=false}){
+  const render=q=><QuestChoice key={q.id} selected={!!selected?.has(q.id)} {...{q,done,counts,compact}}/>
+  const pending=quests.filter(q=>q.unconfirmed)
+  return <>
+    {quests.filter(q=>!q.unconfirmed).map(render)}
+    {!!pending.length&&<details className="unconfirmed" open={!!filter}>
+      <summary>Сезон 2 · без подтверждённых условий ({pending.length})</summary>
+      {pending.map(render)}
+    </details>}
+  </>
 }
 export function Counter({p,counts,skipped}){
   if(!p.limit)return null
@@ -80,7 +92,10 @@ export function Selected({q,map,done,counts,skipped,hidden,expanded}){
       {hidden&&<Small action="hide" id={q.id} icon={invisible?'eye-off':'eye'} label={(invisible?'Показать ':'Скрыть ')+q.name}/>}
       <Small action="select" id={q.id} icon="x" label={'Убрать '+q.name}/>
     </div>
-    {show&&<div className="objectives">{q.points.map(p=><Objective key={p.id} {...{p,map,done,counts,skipped}}/>)}</div>}
+    {show&&<div className="objectives">{q.points.map(p=><Fragment key={p.id}>
+      {p.chapter&&p.stage===0&&<h4>{p.chapter}. {q.chapters[p.chapter-1]}</h4>}
+      <Objective {...{p,map,done,counts,skipped}}/>
+    </Fragment>)}</div>}
   </div>
 }
 

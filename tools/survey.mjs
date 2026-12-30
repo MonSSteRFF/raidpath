@@ -58,7 +58,7 @@ function sample(m,f,w,h){
 }
 for(const m of Object.values(maps)){
   if(!m.estimated||subset.length&&!subset.includes(m.id))continue
-  const step=Math.max(m.units*.55,Math.max(m.width,m.height)/({lighthouse:870,customs:515,'streets-of-tarkov':505,terminal:525}[m.id]||370))
+  const step=m.id==='icebreaker'?1.5:Math.max(m.units*.55,Math.max(m.width,m.height)/({lighthouse:870,customs:515,'streets-of-tarkov':505,terminal:525}[m.id]||370))
   const w=Math.ceil(m.width/step),h=Math.ceil(m.height/step),dx=m.width/w,dy=m.height/h
   const pos=i=>[(i%w+.5)*dx,(Math.floor(i/w)+.5)*dy].map(v=>Math.round(v*100)/100)
   const dist=(i,j)=>Math.hypot((i%w-j%w)*dx,(Math.floor(i/w)-Math.floor(j/w))*dy)
@@ -130,7 +130,7 @@ for(const m of Object.values(maps)){
       // approach explicitly as an estimate rather than naming a staircase.
       const relevant=part.length>=18||[...m.exits,...m.quests.flatMap(q=>q.points)].some(p=>
         p.floor===f&&upper.ids[Math.floor(p.y/dy)*w+Math.floor(p.x/dx)]===id)
-      if(!used.length&&(relevant||m.id==='lighthouse'||m.id==='woods'||upper.components.every(a=>a.length<18))){
+      if(!used.length&&(relevant||m.id==='lighthouse'||upper.components.every(a=>a.length<18))){
         let near=-1,below=-1,score=Infinity
         for(const i of part){
           const j=nearby(i,minStep*2,k=>lower.walk[k])

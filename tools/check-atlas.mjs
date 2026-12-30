@@ -24,6 +24,15 @@ try{
   assert.equal(await page.locator('.location').count(),14)
   for(const m of Object.values(maps)){
     await click('location',m.id)
+    const preview=await page.locator('.locationImage').evaluate(async el=>{
+      const url=getComputedStyle(el,'::before').backgroundImage.match(/url\("([^"]+)"\)/)[1]
+      const image=new Image()
+      image.src=url
+      await image.decode()
+      return image.naturalWidth
+    })
+    assert.ok(preview>=1200,m.id+' preview')
+    if(m.id==='icebreaker')await shot('boreas-planner')
     assert.equal(await page.locator('.quest').count(),m.quests.length)
     assert.equal(await page.locator('.quest .badge').count(),0)
     if(!m.defaults.length)for(const q of m.quests.filter(q=>q.points.some(p=>!p.unlocated)).slice(0,2))await click('select',q.id)

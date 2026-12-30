@@ -19,6 +19,12 @@ window.addEventListener('load',async()=>{
     if(!document.querySelector('#mapView'))throw Error()
 
     const {maps}=await import('/catalog.js')
+    if(maps.woods.floors.length!==1||maps.icebreaker.width<=maps.icebreaker.height)throw Error()
+    for(const m of Object.values(maps))if(m.estimated){
+      const img=new Image()
+      img.src='/assets/preview-'+m.id+'.webp'
+      await img.decode()
+    }
     for(const m of Object.values(maps))for(const f of m.floors.keys()){
       const img=new Image()
       img.src='/assets/plan-'+m.id+'-'+f+'.svg'
@@ -34,6 +40,7 @@ window.addEventListener('load',async()=>{
     }
     if(!document.querySelector('#base canvas[data-ready=true]')?.width||!document.querySelector('canvas#path')?.width)throw Error()
     if(document.querySelector('.mapTabs [aria-selected=true]')?.dataset.id!=='filters')throw Error()
+    if(document.querySelector('.jumps')||document.querySelectorAll('.filterTitle[aria-expanded=false]').length!==3)throw Error()
     if(!document.querySelector('#header #floors')||!document.querySelector('#header [data-action=fit]'))throw Error()
     const graph=await (await embedded('/assets/interchange.graph.json')).json()
     const {prepare,plan}=await import('/routing.js')

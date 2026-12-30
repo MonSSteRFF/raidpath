@@ -1,4 +1,6 @@
 import {ticketRoute,terminalLabels} from './ticket.js'
+import {boreas,shipLabels} from './boreas.js'
+import {addSeason} from './season.js'
 import {surveys} from './surveys.js'
 import {atlas} from './atlas.js'
 const point = (id, name, floor, x, y, tip, variants) => ({ id, name, floor, x, y, tip, variants })
@@ -229,6 +231,11 @@ maps.terminal.quests.push(fieldQuest('ticket','Билет','Сюжет',[
   point('zubr','Эвакуироваться на «Зубре»',0,719,623,'Зона эвакуации в конце пирса.')
 ],['The Ticket']),fieldQuest('ticket-route','Билет (маршрут)','Сюжет',ticketRoute,['The Ticket','Terminal walkthrough']))
 maps.terminal.labels.push(...terminalLabels)
+maps.terminal.defaults=['ticket-route']
+maps.icebreaker.quests.unshift(boreas)
+maps.icebreaker.defaults=[boreas.id]
+maps.icebreaker.labels.push(...shipLabels)
+maps.icebreaker.exits[0][5]='Зелёный РСП-30 в центре площадки и оплата пилоту. Возьми 2 500 € с запасом.'
 maps['end-of-the-line'].quests.push(
   fieldQuest('invitation','На поводу. Приглашение','Егерь',[
     unused('boris','Пройти по знакам и найти Бориса'),
@@ -258,6 +265,7 @@ maps['end-of-the-line'].quests.push(
   fieldQuest('break-leash','Порвать повод','Егерь',[area('povodyr','Нейтрализовать Поводыря',4,329,428,1,50)]),
   fieldQuest('no-knock','Вход без стука','Егерь',[point('secret','Выйти по маршруту Поводыря',5,333,414,'Забери схему маршрута у Поводыря.')])
 )
+addSeason(maps)
 const sharedExits=new Set(['rail','emer','coop','pipeline'])
 export const allMaps = Object.keys(maps)
 for (const [id,m] of Object.entries(maps)) {
