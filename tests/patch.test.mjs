@@ -4,6 +4,14 @@ import {maps,findMap} from '../public/catalog.js'
 import {visibleExit,spawnGroups} from '../public/layers.js'
 import {prepare,plan} from '../public/routing.js'
 
+test('На Эпицентре нет чужих дверей и совместного выхода из Pinewood',()=>{
+  const ground=maps['ground-zero']
+  assert.ok(!ground.exits.some(e=>/Pinewood/i.test(e.name)))
+  assert.ok(!ground.keys.some(([key])=>key.includes('выхода с Завода')))
+  assert.ok(ground.keys.some(([key])=>key.includes('TerraGroup')))
+  assert.ok(maps['streets-of-tarkov'].exits.some(e=>e.side==='shared'&&/Pinewood/i.test(e.name)))
+})
+
 test('Завод объединяет смены и принимает старые ссылки',()=>{
   assert.equal(findMap('night-factory'),maps.factory)
   assert.equal(findMap('Завод · ночь'),maps.factory)

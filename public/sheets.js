@@ -16,7 +16,7 @@ export function floorSheets(viewport,map,refresh){
       const el=document.createElement('section')
       el.className='sheet'
       el.dataset.level=i
-      el.innerHTML=`<div class="art">${art}</div><svg class="paths" aria-hidden="true"></svg><div class="pins"></div>
+      el.innerHTML=`<div class="art">${art}</div>
         <div class="sheetBar"><button data-action="floor" data-id="${i}" title="Открыть отдельно">${map.floors[i]} ${icon('expand',14)}</button>
         <button data-action="fitSheet" data-id="${i}" aria-label="Вписать этаж">${icon('locate-fixed',16)}</button></div>`
       viewport.append(el)

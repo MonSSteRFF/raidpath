@@ -29,6 +29,12 @@ window.addEventListener('load',async()=>{
       await new Promise(resolve=>setTimeout(resolve,30))
     }
     if(!location.search.includes('done=test'))throw Error()
+    for(let i=0;i<100&&!document.querySelector('#base canvas[data-ready=true]');i++){
+      await new Promise(resolve=>setTimeout(resolve,30))
+    }
+    if(!document.querySelector('#base canvas[data-ready=true]')?.width||!document.querySelector('canvas#path')?.width)throw Error()
+    if(document.querySelector('.mapTabs [aria-selected=true]')?.dataset.id!=='filters')throw Error()
+    if(!document.querySelector('#header #floors')||!document.querySelector('#header [data-action=fit]'))throw Error()
     const graph=await (await embedded('/assets/interchange.graph.json')).json()
     const {prepare,plan}=await import('/routing.js')
     const m=maps.interchange

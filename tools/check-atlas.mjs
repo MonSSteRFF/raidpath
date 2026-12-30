@@ -1,3 +1,4 @@
+import {watchCanvas,painted} from './canvas-check.mjs'
 import {chromium} from 'playwright-core'
 import {ensureSite} from '../server.mjs'
 import {maps} from '../public/catalog.js'
@@ -9,12 +10,16 @@ const browser=await chromium.launch({channel:'msedge',headless:true})
 const errors=[]
 try{
   const page=await browser.newPage({viewport:{width:1380,height:890}})
+  await watchCanvas(page)
   page.setDefaultTimeout(6000)
   page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text().slice(0,200))})
   page.on('pageerror',e=>{errors.push(e.message);console.error(e)})
   page.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
   await page.goto(url)
-  const click=(a,id='')=>page.locator('[data-action="'+a+'"]'+(id?'[data-id="'+id+'"]':'')).first().click()
+  const click=async(a,id='')=>{
+    if(a==='floor'&&id!=='split'&&await page.locator('#floorChoice').isVisible())return page.selectOption('#floorChoice',id)
+    return page.locator('[data-action="'+a+'"]'+(id?'[data-id="'+id+'"]':'')).first().click()
+  }
   const shot=async n=>{await page.waitForTimeout(280);await page.screenshot({path:'tmp/atlas-'+n+'.png'})}
   assert.equal(await page.locator('.location').count(),14)
   for(const m of Object.values(maps)){
@@ -25,7 +30,8 @@ try{
     await click('map')
     await page.waitForSelector('#base .planDrawing')
     await page.waitForTimeout(100)
-    if(m.art.length)assert.ok(await page.locator('#base image:visible').count())
+    assert.ok(await painted(page,'#base canvas.planDrawing'),m.id)
+    assert.equal(await page.locator('.mapTabs [aria-selected=true]').getAttribute('data-id'),'filters')
     if(m.id==='lab'){
       await click('floor','1')
       await page.waitForSelector('.pin[aria-label*=тест-зоны]')
@@ -38,17 +44,16 @@ try{
       await click('fit')
     }
     if(m.id==='end-of-the-line'){
-      assert.ok(await page.locator('#base .labels text').count()>=6)
-      assert.ok(await page.locator('#base .labels text').first().evaluate(e=>e.getBoundingClientRect().width>10))
+      assert.ok(await page.locator('#path').evaluate(c=>c.sample.labels>=6))
     }
     await shot(m.id)
     if(m.floors.length>1){
       await click('floor','split')
       await page.waitForSelector('.sheet')
       assert.equal(await page.locator('.sheet').count(),m.floors.length)
+      assert.ok(await painted(page,'.sheet canvas.planDrawing'),m.id+' floors')
       await shot(m.id+'-split')
-      if(m.floors.length>5)await page.selectOption('#floorChoice','1')
-      else await click('floor','1')
+      await click('floor','1')
     }
     if(await page.locator('#side [data-action=route]').isEnabled()){
       await page.locator('#side [data-action=route]').click()

@@ -5,20 +5,25 @@ import {floorLabel,goals} from './shared.js'
 import {duration} from './pace.js'
 import {Icon,Small,Search,QuestChoice,filterQuests,Selected,Objective,Counter} from './quests.jsx'
 
-export function Floors({map,action}){
+export function Floors({map,action,route}){
+  if(map.floors.length===1)return null
   const floors=['Все этажи',...map.floors].map((s,i)=>({value:i?String(i-1):'all',label:i===1&&map.id==='interchange'?'Паркинг':s}))
-  return <>
-    <Small className="tool" action="panel" label="Показать или скрыть панель" icon="panel-left-open" size={40}/>
-    <div id="floors" className="tools">
-      {map.floors.length>5?<NativeSelect id="floorChoice" aria-label="Этаж" data={floors} onChange={e=>action('floor',e.currentTarget.value)}/>:
-        floors.map(f=><Plain key={f.value} data-action="floor" data-id={f.value}>{f.label}</Plain>)}
-      {map.floors.length>1&&<Plain data-action="floor" data-id="split" title="Показать этажи рядом">{map.floors.length===3?'Три этажа':'Рядом'}</Plain>}
-    </div>
-  </>
+  const many=map.floors.length>5
+  return <div id="floors" className={'tools'+(many?' many':'')} role="group" aria-label="Этажи">
+    <NativeSelect id="floorChoice" aria-label="Этаж" data={[...floors,{value:'split',label:'Этажи рядом'}]} onChange={e=>action('floor',e.currentTarget.value)}/>
+    {!many&&floors.map(f=><Plain key={f.value} data-action="floor" data-id={f.value}>
+      {!map.estimated&&route?.segments.some(seg=>seg.floor===Number(f.value))&&<i className={'line'+f.value}/>}
+      {f.label}
+    </Plain>)}
+    <Plain data-action="floor" data-id="split" title="Показать этажи рядом">Рядом</Plain>
+    <select id="sheetColumns" title="Столбцы · потяни границы между картами" aria-label="Столбцы карт">
+      {map.floors.map((_,i)=><option key={i} value={i+1}>{i+1} × {Math.ceil(map.floors.length/(i+1))}</option>)}
+    </select>
+  </div>
 }
 export function Zoom(){
-  return [['fit','locate-fixed','Вписать карту'],['full','maximize','На весь экран'],['plus','plus','Приблизить'],['minus','minus','Отдалить']]
-    .map(([action,icon,label])=><Small className="tool" key={action} {...{action,icon,label}} size={40}/>)
+  return [['minus','minus','Отдалить'],['plus','plus','Приблизить'],['fit','locate-fixed','Вписать карту'],['full','maximize','На весь экран']]
+    .map(([action,icon,label])=><Small className="tool" key={action} {...{action,icon,label}} size={34}/>)
 }
 function Quests({map,chosen,done,counts,expanded,hidden,skipped}){
   const [filter,search]=useState('')
@@ -123,7 +128,7 @@ export function Panel(props){
   return <>
     <Tabs value={tab} color="var(--accent)" keepMounted={false} className="mapTabs">
       <Tabs.List grow>
-        {[['quests','Квесты'],['filters','Фильтры'],['steps','Маршрут']].map(([value,label])=>
+        {[['filters','Фильтры'],['quests','Квесты'],['steps','Маршрут']].map(([value,label])=>
           <Tabs.Tab key={value} value={value} data-action="routeTab" data-id={value}>{label}</Tabs.Tab>)}
         <Small action="panel" label="Скрыть панель" className="panelClose" icon="panel-left-close"/>
       </Tabs.List>

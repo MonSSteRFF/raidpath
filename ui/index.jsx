@@ -33,7 +33,7 @@ function Settings({opened,close}){
   </Modal>
 }
 
-function Header({view,map,changeMap}){
+function Header({view,map,changeMap,controls}){
   const [settings,show]=useState(false)
   const inMap=view==='map'
   return <div className="top wrap">
@@ -45,8 +45,13 @@ function Header({view,map,changeMap}){
       <Plain data-action="home" className={!inMap?'current':''}>Планировщик</Plain>
       <Plain data-action="map" className={inMap?'current':''}>Карта</Plain>
     </nav>
+    {inMap&&<div className="topTools"><Small action="panel" label="Показать или скрыть панель" icon="panel-left-open" size={34}/></div>}
     {inMap&&<NativeSelect className="mapPicker" id="locationSelect" aria-label="Локация" value={map.id}
       onChange={e=>changeMap(e.currentTarget.value)} data={destinations.map(m=>({value:m.id,label:m.name}))}/>}
+    {inMap&&<div className="mapControls">
+      <Floors map={map} action={controls?.action} route={controls?.route}/>
+      <div className="mapButtons" role="group" aria-label="Масштаб и вид карты"><Zoom/></div>
+    </div>}
     <div className="rightActions flex">
       <Small action="help" label="Как пользоваться" icon="circle-help" size={34}/>
       {inMap&&<Button variant="default" data-action="share" aria-label="Поделиться" leftSection={<Icon name="share-2" size={16}/>}>Поделиться</Button>}
@@ -111,11 +116,9 @@ const root=createRoot($('#uiHost'))
 let shell=null,panel=null
 function commit(){
   flushSync(()=>root.render(<MantineProvider theme={theme} forceColorScheme="dark">
-    {shell&&createPortal(<Header {...shell}/>,$('#header'))}
+    {shell&&createPortal(<Header {...shell} controls={panel}/>,$('#header'))}
     {shell?.view==='home'&&createPortal(<Planner key={shell.map.id} {...shell}/>,$('#root'))}
     {panel&&createPortal(<Panel {...panel}/>,$('#side'))}
-    {panel&&createPortal(<Floors {...panel}/>,$('.topTools'))}
-    {panel&&createPortal(<Zoom/>,$('.mapButtons'))}
   </MantineProvider>))
 }
 export function renderShell(props){shell=props;commit()}

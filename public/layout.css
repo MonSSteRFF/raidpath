@@ -91,12 +91,7 @@ footer button.mantine-UnstyledButton-root{color:#909ba1;font-size:12px}
 .jumps{margin-top:14px;gap:5px}
 .jumps button{font-size:12px}
 .panelClose.mantine-ActionIcon-root{display:none}
-.topTools .tool span{display:inline-flex}
-.topTools .tool,.mapButtons .tool{color:#e1e6e9}
 #popup [aria-checked=true]{border-color:var(--accent)}
-.pin[aria-checked=true]{background:var(--accent-tint);box-shadow:0 0 0 2px #14201b,0 0 0 3px var(--accent)}
-#floors .mantine-NativeSelect-root{min-width:0}
-#floors .mantine-Input-input{font-size:13px}
 @media(max-width:1050px){
   #side{width:324px}
   #header .top{gap:16px}
@@ -132,9 +127,6 @@ footer button.mantine-UnstyledButton-root{color:#909ba1;font-size:12px}
   .choice{gap:2px;padding-right:6px}
   .choice .quest{padding-inline:6px}
   .summary{padding:15px}
-  .tools .mantine-NativeSelect-root{max-width:60%}
-  #floors button{flex:1 1 auto}
-  #floors{overflow-x:auto}
   .map #header .rightActions [data-action=share] .mantine-Button-section{margin-inline:0}
 }
 @media(max-height:650px){
@@ -149,7 +141,6 @@ footer button.mantine-UnstyledButton-root{color:#909ba1;font-size:12px}
 /* Adjustable work areas */
 #side{width:clamp(298px,var(--rp-width,25vw),max(300px,100vw - 320px));height:var(--rp-height,100%);min-height:min(420px,100%);border-bottom:1px solid var(--line)}
 #root:has(#side[style*="--rp-height"]) #side{position:absolute;left:0;top:0}
-#root:not(.closed):has(#side[style*="--rp-height"]) .topTools{margin-left:clamp(298px,var(--rp-width,25vw),max(300px,100vw - 320px))}
 #side .panelClose{display:inline-flex}
 #side .mapTabs .mantine-Tabs-tab{padding-inline:6px}
 .mapTabs .mantine-Tabs-list{padding-inline:6px}
@@ -169,7 +160,6 @@ footer button.mantine-UnstyledButton-root{color:#909ba1;font-size:12px}
 #viewport.split{display:grid;grid-auto-rows:minmax(0,1fr);gap:8px}
 #viewport.split .sheet{min-height:0}
 #viewport:not(.split)>.grip,#sheetColumns{display:none}
-#viewport.split~#sheetColumns{position:absolute;display:block;bottom:15px;left:15px;z-index:2;appearance:auto;padding:7px 10px;color:#e3e7e8}
 #viewport.split~.credit{display:none}
 .spawnList{padding:0 0 8px 25px}
 .spawnList button{width:100%;display:flex;align-items:center;gap:8px;padding:6px;font-size:12px;color:var(--muted)}
@@ -178,11 +168,8 @@ footer button.mantine-UnstyledButton-root{color:#909ba1;font-size:12px}
 .spawnList button[aria-checked=true]:before{background:currentColor}
 .spawnList button:hover{background:#242d32}
 .spawnList small{margin-left:auto;font:11px Mono}
-.pin.keySpawn{background:#82ceff;color:#0e1e2a;font:600 12px Mono;box-shadow:0 0 0 2px #12191e;border-radius:50%}
-@media(min-width:781px){#root:not(.closed) .topTools>.tool{display:none}}
 @media(max-width:780px){
   #side{width:min(94vw,var(--rp-width,360px))}
-  #viewport.split~#sheetColumns{bottom:68px;left:8px}
   .grip.x.panelWidth{right:0}
 }
 
@@ -190,4 +177,80 @@ footer button.mantine-UnstyledButton-root{color:#909ba1;font-size:12px}
 #viewport.split>.grip.x:after{top:calc(25% - 20px);bottom:auto;height:40px}
 #viewport.split>.grip.y:after{left:calc(25% - 20px);right:auto;width:40px}
 .routeStep small{line-height:1.42}
+
+
+.map #header .top{padding-inline:18px;gap:14px}
+.map #header nav{margin-left:4px;gap:16px}
+.mapPicker{width:clamp(170px,14vw,220px)}
+.mapControls,.mapButtons,.topTools,#floors,#floors button{display:flex;align-items:center}
+.mapControls{flex:1;min-width:0;gap:14px;justify-content:center;container:toolbar / inline-size}
+.map #header .rightActions{margin-left:0}
+.mapButtons{gap:2px;flex:none}
+.mapButtons .tool,.topTools button{color:#d8dfe2}
+.mapButtons .tool:hover,.topTools button:hover{background:#2b3236}
+#floors+.mapButtons{border-left:1px solid #373d40;padding-left:12px}
+#floors{min-width:0;gap:2px}
+#floors button{height:32px;padding:0 9px;border-radius:6px;gap:5px;color:#c5cccf;font-size:13px;font-weight:500;white-space:nowrap;justify-content:center;flex:none}
+#floors button:hover{background:#2d3539}
+#floors button[aria-pressed=true]{background:var(--accent);color:#172017}
+#floors i{width:14px;border-top:3px solid var(--accent)}
+#floors [aria-pressed=true] i{border-color:currentColor}
+#floors .line0{border-top-style:dashed}
+#floors .line2{border-top-style:dotted}
+#floors .mantine-NativeSelect-root{min-width:0;max-width:220px}
+#floors:not(.many) .mantine-NativeSelect-root{display:none}
+#floorChoice{font-size:13px;height:34px;min-height:0}
+body:has(#viewport.split) #sheetColumns{display:block;appearance:auto;padding:0 4px;margin-left:4px;height:32px;min-width:65px;font-size:12px}
+@media(min-width:781px){
+  body:has(#root:not(.closed)) .topTools{display:none}
+}
+@media(max-width:1560px){
+  .map #header .top{gap:10px;padding-inline:12px}
+  .map #header nav [data-action=map]{display:none}
+  .map #header .rightActions{gap:4px}
+  .map #header [data-action=share]{width:34px;padding:0}
+  .map #header [data-action=share] .mantine-Button-label{display:none}
+  .map #header [data-action=share] .mantine-Button-section{margin:0}
+  #floors button{padding-inline:7px}
+}
+@container toolbar (max-width:760px){
+  #floors:has([data-id="3"]) .mantine-NativeSelect-root{display:block}
+  #floors:has([data-id="3"]) button:not([data-id=split]),
+  #floors:has([data-id="3"]) button[data-id=split][aria-pressed=true]{display:none}
+}
+@container toolbar (max-width:660px){
+  #floors:not(.many) .mantine-NativeSelect-root{display:block}
+  #floors button:not([data-id=split]){display:none}
+  #floors button[data-id=split][aria-pressed=true]{display:none}
+  #floors+.mapButtons{padding-left:6px}
+}
+#floors.many button[data-id=split][aria-pressed=true]{display:none}
+@media(max-width:1050px){
+  .map #header .brand b{display:none}
+  .map #header .top{gap:7px;padding-inline:9px}
+}
+@media(max-width:930px){
+  .map #header nav{display:none}
+}
+@media(max-width:780px){
+  body.map{--header:96px}
+  .map #header .top{flex-wrap:wrap;align-content:center;gap:6px;padding-inline:8px}
+  .mapControls{order:5;flex:0 0 100%;justify-content:space-between;gap:7px}
+  .map #header .rightActions{margin-left:auto}
+  #floors{flex:1}
+  #floors .mantine-NativeSelect-root{flex:1}
+  #floors+.mapButtons{border:0;padding:0}
+  .mapButtons .tool{width:31px;height:32px}
+  .mapButtons{margin-left:auto}
+}
+@media(max-width:390px){
+  .mapButtons .tool{width:27px}
+  #floors button{font-size:12px;padding-inline:5px}
+  #floorChoice{padding-inline:6px 18px;font-size:12px}
+  #floors .mantine-Input-section{width:19px}
+  body:has(#viewport.split) #sheetColumns{min-width:53px;padding:0;margin:0}
+}
+@media(max-width:365px){
+  #floors button[data-id=split]{display:none}
+}
 

@@ -1,3 +1,4 @@
+import {watchCanvas,tracks} from './canvas-check.mjs'
 import {chromium} from 'playwright-core'
 import {ensureSite} from '../server.mjs'
 import assert from 'node:assert/strict'
@@ -8,6 +9,7 @@ const browser=await chromium.launch({channel:'msedge',headless:true})
 try{
   const page=await browser.newPage({viewport:{width:1540,height:940}})
   const errors=[]
+  await watchCanvas(page)
   page.setDefaultTimeout(7500)
   page.on('pageerror',e=>errors.push(e.message))
   page.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
@@ -34,6 +36,7 @@ try{
     return end
   }
   await open('interchange&q=files,success,minibus')
+  await action('routeTab','quests')
   const width=await move('.panelWidth','#side','width',88)
   await move('.questDivider','.available','height',70)
   await move('.panelHeight','#side','height',-90)
@@ -60,7 +63,7 @@ try{
   await action('layer','pmc')
   await action('layer','scav')
   await page.waitForSelector('.sheet .pin[aria-label^="КПП МЧС"]',{state:'detached'})
-  assert.ok(await page.locator('.sheet .track').count())
+  assert.ok(await tracks(page.locator('.sheet')))
   await action('layer','scav')
   await page.waitForSelector('.sheet .pin[aria-label^="КПП МЧС"]')
   await open('the-labyrinth')
@@ -73,6 +76,7 @@ try{
   assert.ok(await page.locator('.pin.keySpawn').count()<27)
   await shot('keys')
   await open('terminal&q=ticket-route&route=1')
+  await action('routeTab','steps')
   await page.waitForSelector('.routeStep')
   assert.equal(await page.locator('.routeStep').count(),22)
   assert.match(await page.locator('.routeStep').last().innerText(),/Зубре/)
@@ -81,15 +85,32 @@ try{
   assert.equal(await page.locator('.routeStep').count(),21)
   assert.match(await page.locator('.routeStep').nth(1).innerText(),/Ключ от арсенала/)
   await open('streets-of-tarkov&via=256,201,1,0,A&via=423,531,1,0,B&route=1')
-  await page.waitForSelector('#path .track')
-  assert.ok(await page.locator('#path .track:not(.estimated)').first().evaluate(s=>s.points.length>20))
+  await page.waitForFunction(()=>document.querySelector('#path').sample.longest>20)
   await shot('streets-route')
   await open('customs&floor=2')
-  const door=await page.locator('#base svg').evaluate(s=>{const r=s.getBoundingClientRect();return {x:r.x+r.width*512/1071,y:r.y+r.height*745/1071}})
+  const door=await page.locator('#base').evaluate(s=>{
+    const r=s.getBoundingClientRect(),{tx,ty,zoom}=s.dataset
+    return {x:r.x+Number(tx)+zoom*512,y:r.y+Number(ty)+zoom*745}
+  })
   await page.mouse.move(door.x,door.y)
   for(let i=0;i<10;i++)await page.mouse.wheel(0,-100)
   await shot('customs-detail')
-  assert.ok(await page.locator('#base svg').evaluate(s=>s.getBoundingClientRect().width>5000))
+  assert.ok(await page.locator('#base').evaluate(s=>s.dataset.zoom*1071>5000&&s.querySelector('canvas').width<3000))
+  await action('floor','split')
+  await page.waitForSelector('#sheetColumns:visible')
+  for(const width of [1920,1510,1451,1366,1251,1024,800,780,390,320]){
+    await page.setViewportSize({width,height:820})
+    const fits=await page.evaluate(()=>{
+      const buttons=[...document.querySelectorAll('#header button,#header select,#header .brand')]
+        .map(e=>e.getBoundingClientRect()).filter(r=>r.width>0)
+      const top=document.querySelector('#root').getBoundingClientRect().top
+      return buttons.every(r=>r.x>=0&&r.right<=innerWidth&&r.y>=0&&r.bottom<=top&&
+        buttons.every(s=>r===s||r.right<=s.x+1||s.right<=r.x+1||r.bottom<=s.y+1||s.bottom<=r.y+1))
+    })
+    assert.ok(fits,'map header at '+width+'px')
+  }
+  await page.selectOption('#floorChoice','all')
+  await page.waitForSelector('#base:visible')
   assert.deepEqual(errors,[])
   console.log('Controls, key spawns, Terminal and Streets OK')
 }finally{await browser.close()}

@@ -11,7 +11,7 @@ test('Эпицентр объединяет оба пула заданий и и
   assert.ok(ground.quests.some(q=>q.id==='night-sweep'))
   assert.ok(ground.quests.some(q=>q.id==='information-source'))
   assert.ok(ground.bosses.length)
-  assert.equal(ground.keys.length,6)
+  assert.equal(ground.keys.length,4)
   for(const id of ['ground-zero-21','ground-zero-tutorial','the-lab-dark']){
     assert.ok(!maps[id]&&!locations[id])
     assert.ok(maps[canonicalMapId(id)])

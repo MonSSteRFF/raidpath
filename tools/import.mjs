@@ -98,6 +98,8 @@ for(const m of Object.values(db.maps)){
   }
   const exits=[]
   for(const s of m.extracts){
+    // Pinewood is a Streets extraction included in the Ground Zero feed.
+    if(base==='ground-zero'&&s.id.startsWith('b8427fbbff'))continue
     if(!contains(project(s.position)))continue
     const [x,y,z]=project(s.position)
     const side=s.faction||'shared'
@@ -111,7 +113,8 @@ for(const m of Object.values(db.maps)){
     const [x,y,z]=project(s.position)
     exits.push(['transit-'+s.id,clean(ru[s.description]||('Переход · '+ru[db.maps[s.map]?.name])),z,x,y,'Переход на другую локацию',null,true])
   }
-  const keys=m.locks.map(s=>{
+  // The old 21+ variant also contains two unrelated Factory locks.
+  const keys=m.locks.filter(s=>base!=='ground-zero'||s.key!=='5448ba0b4bdc2d02308b456c').map(s=>{
     const key=clean(items[s.key+' Name']||'Запертая дверь')
     return [(/тест-зоны/i.test(key)?'Оружейная тест-зона · ':'')+key,...project(s.position),s.needsPower?'Понадобятся ключ и питание.':'Для доступа нужен указанный ключ или карта.']
   })

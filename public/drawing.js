@@ -11,19 +11,36 @@ const labels={
     [['Конференц-зал',323,172],['ОХРАНА',384,114,1],['Кафетерий',451,187],['Диспетчерская',501,359],['Офис управляющего',322,358],['Стерильная зона',239,481],['Санитар',345,466],['Серверная',431,459],['Администрация',258,84]]
   ]
 }
-export function drawLabels(map,floor){
+export function drawLabels(ctx,map,floor,zoom,tx,ty,split){
   const n=floor==='all'?map.main:Number(floor)
   const list=(labels[map.base==='the-lab'?'lab':map.id]?.[n]||[]).slice()
   if(map.id==='interchange')list.push(...outside)
   const extras=map.labels.filter(([name,x,y,f])=>(f===n||f==null&&(n===map.main||map.id==='shoreline'&&/крыло|Админкорпус/.test(name)))&&!list.some(([s,u,v])=>s.toLowerCase()===name.toLowerCase()||Math.hypot(u-x,v-y)<11))
-  return list.map(([name,x,y,large])=>`<text class="${large?'store':outside.some(p=>p[0]===name)?'outside':'room'}" x="${x}" y="${y}">${name}</text>`).join('')+
-    extras.map(([name,x,y,,,rotation=0])=>`<text class="${list.length?'extra':'region'}" transform="translate(${x} ${y}) rotate(${rotation})" style="font-size:min(var(--label-size),${map.id==='end-of-the-line'?(n===0?10:3.3):list.length?3.5:Math.max(4,Math.min(...(map.bounds?.[n]?.slice(2)||[map.width,map.height]))/56)}px)">${name}</text>`).join('')
-}
-export async function drawing(m){
-  const outside=m.id==='interchange'?0:m.main
-  const size=`width="${m.width}" height="${m.height}"`
-  return `<svg class="planDrawing ${m.id}" ${size} viewBox="0 0 ${m.width} ${m.height}">
-    <image data-ground="${outside}" href="./assets/plan-${m.id}-${outside}.svg" ${size}/>
-    <image data-floor-image="" ${size} style="display:none"/>
-    <g class="labels"></g></svg>`
+  ctx.save()
+  ctx.lineJoin='round'
+  ctx.textAlign='center'
+  ctx.textBaseline='middle'
+  ctx.strokeStyle='#1b2225'
+  ctx.lineWidth=Math.min(1.9*zoom,3)
+  function label(name,x,y,size,color,font,angle=0){
+    ctx.save()
+    ctx.translate(x*zoom+tx,y*zoom+ty)
+    if(angle)ctx.rotate(angle*Math.PI/180)
+    ctx.font=`600 ${Math.min(size*zoom,18)}px ${font},sans-serif`
+    if(font==='Oswald'&&size>=10)ctx.letterSpacing='.05em'
+    ctx.fillStyle=color
+    ctx.strokeText(name,0,0)
+    ctx.fillText(name,0,0)
+    ctx.restore()
+  }
+  for(const [i,[name,x,y,large]] of list.entries()){
+    if(large)label(name,x,y,map.id==='lab'?10:14,'#e2ebeb','Oswald')
+    else if(outside.some(p=>p[0]===name)){
+      if(!split||n===0)label(name,x,y,10,'#aeb9ad','Oswald')
+    }else if(zoom>2.25||i%2===0)label(name,x,y,7,'#d6dfe0','Golos')
+  }
+  const size=map.id==='end-of-the-line'?(n===0?10:3.3):list.length?3.5:Math.max(4,Math.min(...(map.bounds?.[n]?.slice(2)||[map.width,map.height]))/56)
+  if(!list.length||zoom>2.25)for(const [name,x,y,,,rotation] of extras)
+    label(name,x,y,size,list.length?'#d1dbd7':'#f4f3df',list.length?'Oswald':'Golos',rotation)
+  ctx.restore()
 }
