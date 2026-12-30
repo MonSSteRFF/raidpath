@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 // Emulate a case-sensitive project site. The same test can also run against a live deployment.
 const live=process.argv.includes('--live')
 const site=live?'https://monssterff.github.io/raidpath/':'https://example.test/raidpath/'
+const bugForm='https://github.com/MonSSteRFF/raidpath/issues/new?template=bug_report.yml'
 const browser=await chromium.launch({channel:'msedge',headless:true})
 try{
   const context=await browser.newContext({viewport:{width:1480,height:940}})
@@ -17,6 +18,7 @@ try{
   await context.route('**/*',async r=>{
     const url=new URL(r.request().url())
     if(url.origin==='https://escapefromtarkov.fandom.com')return r.fulfill({body:'Wiki link test',contentType:'text/html'})
+    if(url.href===bugForm)return r.fulfill({body:'Bug report link test',contentType:'text/html'})
     const file=url.pathname.slice('/raidpath/'.length)||'index.html'
     if(!url.href.startsWith(site)||!files.has(file)){
       errors.push(url.href)
@@ -35,6 +37,11 @@ try{
   await mkdir('tmp',{recursive:true})
   await page.goto(site)
   await page.waitForSelector('.planner')
+  const report=page.getByRole('link',{name:'Сообщить об ошибке'})
+  const [form]=await Promise.all([context.waitForEvent('page'),report.click()])
+  await form.waitForLoadState()
+  assert.equal(form.url(),bugForm)
+  await form.close()
   assert.equal(await page.locator('.location').count(),14)
   assert.equal(await page.locator('#quests .wiki').count(),await page.locator('#quests .quest').count())
   await click('expand','files')
@@ -73,10 +80,22 @@ try{
   assert.equal(await page.locator('.selectedRow').count(),3)
   await click('map')
   await page.waitForSelector('.pin.quest')
+  assert.ok(await report.isVisible())
+  const panel=page.locator('.topTools [data-action=panel]')
+  const position=await panel.boundingBox()
+  assert.ok(position.x<25)
+  await panel.click()
+  await page.waitForSelector('#side',{state:'hidden'})
+  assert.equal(await panel.getAttribute('aria-expanded'),'false')
+  assert.deepEqual(await panel.boundingBox(),position)
+  await panel.click()
+  await page.waitForSelector('#side')
+  assert.equal(await panel.getAttribute('aria-expanded'),'true')
+  assert.deepEqual(await panel.boundingBox(),position)
   assert.deepEqual(await page.locator('.mapTabs [role=tab]').allTextContents(),['Фильтры','Квесты','Маршрут'])
   assert.equal(await page.locator('.mapTabs [aria-selected=true]').getAttribute('data-id'),'filters')
   assert.equal(await page.locator('.jumps').count(),0)
-  assert.equal(await page.locator('.filterTitle[aria-expanded=false]').count(),3)
+  assert.equal(await page.locator('.filterTitle[aria-expanded=false]').count(),4)
   await tab('quests')
   assert.equal(await page.locator('.mapQuest .objectives').count(),3)
   assert.equal(await page.locator('.available [data-id=files]').count(),0)
@@ -97,7 +116,7 @@ try{
   const length=()=>page.locator('.routeStep').count()
   assert.equal(await length(),8)
   await page.locator('.pin[data-goal=book1]').click()
-  await page.locator('.goalDialog img').evaluate(img=>img.decode())
+  await page.locator('.goalDialog img').first().evaluate(img=>img.decode())
   await page.locator('.goalDialog input[type=checkbox]').check()
   await page.keyboard.press('Escape')
   await page.waitForSelector('.routeStep.completed')
@@ -253,6 +272,7 @@ try{
   await page.getByText('Капитан · карта С-1',{exact:false}).first().click()
   assert.equal(await page.locator('#floorChoice').inputValue(),'11')
   await shot('boreas-bridge')
+  await page.locator('.goalThumb').first().click()
   await page.locator('.goalDialog img').evaluate(img=>img.decode())
   assert.match(await page.locator('.goalPhoto figcaption').textContent(),/Капитан/)
   await page.locator('[aria-label="Закрыть цель"]').click()

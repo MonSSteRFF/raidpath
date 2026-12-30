@@ -1,131 +1,145 @@
 import fs from 'node:fs'
-import { Resvg } from '@resvg/resvg-js'
-import { maps } from '../public/catalog.js'
+import {maps} from '../public/catalog.js'
+import {sight} from '../public/passages.js'
+import {planMask} from './plan-mask.mjs'
 
-// Rasterize the community's floor polygons, excluding labels, arrows and drop shadows.
-// All horizontal links below require line of sight on one walkable component.
-function mask(m, floor, scale) {
-  const lab=m.id==='lab'
-  let svg=fs.readFileSync('public/assets/'+(lab?'Labs':'Interchange')+'.svg','utf8')
-  const layer=(id)=>svg.split('<g id="'+id+'"')[1].split('\n  </g>')[0].replace(/^[^>]+>/,'')
-  if(lab){
-    const paths=layer(['Technical_Level','First_Level','Second_Level'][floor])
-    svg=paths.replace(/<g id="(Arrows|Details)"[^>]*>[\s\S]*?<\/g>/g,'')
-  }else{
-    const paths=layer(['Ground_Level','First_Floor','Second_Floor'][floor])
-    svg='<g transform="translate(0 1128) rotate(-90)">'+paths
-      .replace(/<g id="(Ramps|Ramps-1|Ramps-2|Powerlines|Powerline_Towers|Train_Tracks|Roads|Gravel|Rocks)" /g,'<g display="none" ')
-      .replace(/class="shadow building"/g,'class="building"')+'</g>'
-    svg='<style>.land,.cement,.floor{fill:white}.fence,.map_border{fill:none;stroke:black;stroke-width:1.55}</style>'+svg
-  }
-  // Bridge the 1–2px outlines across door symbols on the original diagram.
-  if(lab&&floor===2) svg+='<path stroke="white" stroke-width="5" d="M322 300v11 M322 444v11 M329 478h11 M515 497v25 M448 446v10 M376 446v10 M478 345h17 M478 370h17 M190 444v10 M225 258v12 M420 258v12"/>'
-  const w=m.width*scale,h=m.height*scale
-  const pixels=new Resvg('<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+m.width+' '+m.height+'">'+svg+'</svg>',{background:'black'}).render().pixels
-  const walk=new Uint8Array(w*h)
-  for(let i=0;i<walk.length;i++) walk[i]=Number((lab?Math.max(pixels[i*4],pixels[i*4+2])>54:pixels[i*4]>134) && i>w && i<w*(h-1) && i%w>1 && i%w<w-2)
-  // Ignore dust and isolated rooms. Several separate lab basement corridors have their own stairs.
-  const queue=new Int32Array(w*h)
-  for(let i=0;i<walk.length;i++)if(walk[i]===1){
-    let n=1
-    queue[0]=i
-    walk[i]=2
-    for(let j=0;j<n;j++){
-      const v=queue[j]
-      for(const z of [v-1,v+1,v-w,v+w])if(walk[z]===1){walk[z]=2;queue[n++]=z}
-    }
-    if(n<(lab?1100:900*scale**2))for(let j=0;j<n;j++)walk[queue[j]]=0
-  }
-  return {walk,w,h}
-}
-function build(m) {
-  const nodes=[], edges=[], ids={}, landings=[]
-  for(let f=0;f<=2;f++){
-    const scale=m.id==='interchange' && f?2:1
-    const {w,h,walk}=mask(m,f,scale)
-    const start=nodes.length
-    const used=new Map()
-    const add=(x,y)=>{
-      if(!used.has(x+y*w)){
-        used.set(x+y*w,nodes.length)
-        nodes.push([x/scale,y/scale,f])
+function build(m){
+  const nodes=[],edges=[],masks=[],ids={},anchors=[]
+  const parents=[]
+  const find=i=>parents[i]===i?i:parents[i]=find(parents[i])
+  for(let f=0;f<3;f++){
+    const begin=edges.length
+    const {w,h,walk,scale}=planMask(m,f)
+    const clear=sight(w,walk)
+    const step=m.id==='lab'?12:f?8:12
+    const bits=Buffer.alloc(Math.ceil(w*h/8))
+    for(let i=0;i<walk.length;i++)if(walk[i])bits[i>>3]|=1<<(i&7)
+    masks.push({scale,bits:bits.toString('base64')})
+    const used=new Map(),buckets=new Map(),width=Math.ceil(w/step)+10
+    function add(x,y){
+      if(used.has(x+y*w))return used.get(x+y*w)
+      const id=nodes.length
+      used.set(x+y*w,id)
+      nodes.push([x/scale,y/scale,f]);parents[id]=id
+      const tile=Math.floor(x/step)+width*Math.floor(y/step)
+      for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){
+        const neighbours=buckets.get(tile+i+width*j)
+        if(!neighbours)continue
+        for(const other of neighbours){
+          const a=nodes[other][0]*scale,b=nodes[other][1]*scale
+          if((a-x)**2+(b-y)**2<=(step*3.1)**2&&clear(x,y,a,b))edges.push([other,id])
+        }
       }
-      return used.get(x+y*w)
+      if(!buckets.has(tile))buckets.set(tile,[])
+      buckets.get(tile).push(id)
+      return id
     }
-    function snap(x,y,tag){
-      x*=scale;y*=scale
-      let nearest,dist=Infinity
-      for(let d=0;d<=85*scale&&d<=dist;d++){
-        for(let i=-d;i<=d;i++)for(let [u,v] of [[x+i,y-d],[x+i,y+d],[x-d,y+i],[x+d,y+i]]){
-          if(walk[u+v*w]&&u>=0&&u<w&&Math.hypot(u-x,v-y)<dist){
-            nearest=[u,v];dist=Math.hypot(u-x,v-y)
+    function snap(x,y,r=step){
+      x=Math.round(x*scale);y=Math.round(y*scale)
+      let best=-1,score=Infinity
+      for(let j=Math.max(0,y-r);j<=Math.min(y+r,h-1);j++)for(let i=Math.max(0,x-r);i<=Math.min(x+r,w-1);i++){
+        const d=(i-x)**2+(j-y)**2
+        if(walk[j*w+i]&&d<score){score=d;best=j*w+i}
+      }
+      if(best>=0)return add(best%w,Math.floor(best/w))
+    }
+    // A regular lattice keeps straight corridors aligned. At obstacles,
+    // also sample the centre of each opening along a tile boundary.
+    for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){
+      const k=x+w*y
+      if(walk[k])add(x,y)
+      for(const dir of [1,w]){
+        let start=-1
+        for(let i=0;i<=step;i++){
+          const open=(dir===1?x+i<w:y+i<h)&&walk[k+i*dir]
+          if(open&&start<0)start=i
+          if(start>=0&&(!open||i===step)){
+            if(start>0||!open){
+              const j=Math.floor((start+i-Number(!open))/2)
+              add(x+(dir===1?j:0),y+(dir===1?0:j))
+            }
+            start=-1
           }
         }
       }
-      if(!nearest)throw new Error(tag+' outside')
-      if(dist>3*scale)console.log('snap',m.id,f,tag,x/scale,y/scale,nearest.map(a=>a/scale),Math.round(dist/scale))
-      return add(...nearest)
     }
-    for(let p of [...m.quests.flatMap(q=>q.points),...m.exits])if(p.floor===f&&!p.id.startsWith('obj-')&&!p.id.startsWith('exit-')){
-      // Reuse existing passage nodes for new stops so old start links stay valid.
-      if(p.transit||p.limit&&p.id!=='camp')continue
-      ids[p.id]=snap(p.x,p.y,p.id)
-      if(p.alternative)ids[p.id+'-alt']=snap(...p.alternative,p.id+'-alt')
+    for(const [a,x,y,b,u,v] of m.stairs){
+      if(a===f)snap(x,y,40*scale)
+      if(b===f)snap(u,v,40*scale)
     }
-    m.stairs.forEach(([a,x,y,b,u,v],i)=>{
-      const pair=landings[i]??=[]
-      if(a===f)pair[0]=snap(x,y,'up '+i)
-      if(b===f)pair[1]=snap(u,v,'down '+i)
-    })
-    // Corners and intermediate waypoints for long hallways and open ground.
-    const spacing=(f===0&&m.id==='interchange'?30:22)*scale
-    const sampled=new Set()
-    for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
-      const i=x+y*w
-      if(!walk[i]||!walk[i+1]||!walk[i-1]||!walk[i-w]||!walk[i+w])continue
-      if(x%spacing===0&&y%spacing===0)add(x,y)
-      if(!walk[i+w+1]||!walk[i+w-1]||!walk[i-w-1]||!walk[i-w+1]){
-        const granularity=f===0&&m.id==='interchange'?5:2
-        const bucket=(x/ granularity|0)+(y/granularity|0)*w
-        if(!sampled.has(bucket)){add(x,y);sampled.add(bucket)}
-      }
+    const addStop=(id,x,y)=>{anchors.push([id,x,y,f,snap(x,y,20*scale)])}
+    for(const p of [...m.exits,...m.quests.flatMap(q=>q.points)])if(p.floor===f&&!p.unlocated){
+      addStop(p.id,p.x,p.y)
+      if(p.alternative)addStop(p.id+'-alt',...p.alternative)
     }
-    const clear=(x,y,dx,dy)=>{
-      const n=Math.max(Math.abs(dx),Math.abs(dy))
-      let a=x,b=y
-      for(let i=1;i<=n;i++){
-        const c=x+Math.round(i*dx/n),d=y+Math.round(i*dy/n)
-        if(!walk[c+w*d]||(!walk[c+w*b]&&!walk[a+w*d]))return false
-        a=c;b=d
-      }
-      return true
+    for(const [,x,y,z] of m.keys)if(z===f)snap(x,y)
+    // Flood from all samples simultaneously to find narrow doorways that
+    // fell between lattice lines. Keep only links with a walkable pixel trail.
+    for(let i=begin;i<edges.length;i++){
+      const [a,b]=edges[i]
+      parents[find(b)]=find(a)
     }
-    for(let i=start;i<nodes.length;i++){
-      const [x,y]=nodes[i]
-      for(let j=start;j<i;j++){
-        const dx=nodes[j][0]-x,dy=nodes[j][1]-y
-        if(dx*dx+dy*dy<=145**2 && clear(x*scale,y*scale,dx*scale,dy*scale))edges.push([j,i])
+    const owner=new Int32Array(w*h).fill(-1),prev=new Int32Array(w*h).fill(-1)
+    const queue=new Int32Array(w*h)
+    let n=0
+    for(const [k,id] of used){owner[k]=id;queue[n++]=k}
+    const chain=k=>{
+      const path=[]
+      for(let j=k;j>=0;j=prev[j])path.push(j)
+      return path
+    }
+    for(let i=0;i<n;i++){
+      const a=queue[i]
+      for(const b of [a-1,a+1,a-w,a+w]){
+        if(!walk[b])continue
+        if(owner[b]<0){owner[b]=owner[a];prev[b]=a;queue[n++]=b;continue}
+        if(find(owner[b])===find(owner[a]))continue
+        const trail=chain(a).reverse().concat(chain(b))
+        for(let j=0;j<trail.length-1;){
+          let k=trail.length-1
+          const p=trail[j]
+          while(k>j+1&&!clear(p%w,Math.floor(p/w),trail[k]%w,Math.floor(trail[k]/w)))k--
+          const u=add(p%w,Math.floor(p/w)),v=add(trail[k]%w,Math.floor(trail[k]/w))
+          edges.push([u,v])
+          parents[find(u)]=find(v)
+          j=k
+        }
       }
     }
   }
-  for(const [i,[a,b]] of landings.entries())edges.push([a,b,i])
-  const visited=new Set([Object.values(ids)[0]])
-  for(let count=0;count!==visited.size;){
-    count=visited.size
-    for(const [a,b] of edges)if(visited.has(a)||visited.has(b)){visited.add(a);visited.add(b)}
+  const sizes=new Map()
+  for(let i=0;i<nodes.length;i++)sizes.set(find(i),(sizes.get(find(i))||0)+1)
+  const keep=new Set()
+  for(let f=0;f<3;f++){
+    const parts=[...sizes].filter(([i])=>nodes[i][2]===f).sort((a,b)=>b[1]-a[1])
+    console.log(m.id,f,parts.slice(0,6).map(([id,n])=>n+'@'+nodes[id].slice(0,2)).join(' '))
+    keep.add(parts[0][0])
   }
-  for(const p of [...m.quests.flatMap(q=>q.points),...m.exits])if(!p.unlocated&&!p.id.startsWith('obj-')&&!p.id.startsWith('exit-')&&!(p.id in ids)){
-    ids[p.id]=nodes.findIndex(([x,y,f])=>x===p.x&&y===p.y&&f===p.floor)
+  // Reject isolated patches, even if they are closer to a marker.
+  const available=nodes.map((_,i)=>keep.has(find(i)))
+  function nearest(x,y,f,id){
+    let best=null,dist=Infinity
+    for(let i=0;i<nodes.length;i++)if(available[i]&&nodes[i][2]===f){
+      const d=(nodes[i][0]-x)**2+(nodes[i][1]-y)**2
+      if(d<dist){best=i;dist=d}
+    }
+    if(id&&dist>=16)console.log(id,[x,y,f].join(','),'->',nodes[best].join(','),Math.sqrt(dist).toFixed(1))
+    return best
   }
-  const missing=Object.entries(ids).filter(([,n])=>!visited.has(n))
-  if(missing.length)throw Error('Disconnected points on '+m.name+' '+JSON.stringify(missing))
-  console.log(m.name,nodes.length,'nodes,',edges.length,'edges')
-  for(const [i,pair] of landings.entries())if(!visited.has(pair[0]))console.log('Missing stairs',i)
-  const map=new Map([...visited].sort((a,b)=>a-b).map((id,i)=>[id,i]))
+  for(const [i,[f,x,y,z,u,v]] of m.stairs.entries()){
+    const a=nearest(x,y,f,'up'+i),b=nearest(u,v,z,'down'+i)
+    edges.push([a,b,i])
+  }
+  for(const [id,x,y,f,n] of anchors)ids[id]=available[n]?n:nearest(x,y,f,id)
+  const map=new Map(nodes.map((_,i)=>i).filter(i=>available[i]).map((id,i)=>[id,i]))
+  // Legacy shared URLs identified their start by index into the 2026 graph.
+  const legacy=JSON.parse(fs.readFileSync('tools/starts-'+m.id+'.json'))
+    .map(([x,y,f])=>map.get(nearest(x,y,f)))
+  console.log(nodes.length,edges.length)
   fs.writeFileSync('public/assets/'+m.id+'.graph.json',JSON.stringify({
     nodes:[...map.keys()].map(id=>nodes[id]),
-    edges:edges.filter(([a])=>map.has(a)).map(([a,b,s])=>s===undefined?[map.get(a),map.get(b)]:[map.get(a),map.get(b),s]),
-    ids:Object.fromEntries(Object.entries(ids).map(([k,v])=>[k,map.get(v)]))
+    edges:edges.filter(([a,b])=>map.has(a)&&map.has(b)).map(([a,b,s])=>s===undefined?[map.get(a),map.get(b)]:[map.get(a),map.get(b),s]),
+    ids:Object.fromEntries(Object.entries(ids).map(([k,v])=>[k,map.get(v)])),masks,legacy
   }))
 }
 for(const m of [maps.lab,maps.interchange])build(m)

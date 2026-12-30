@@ -1,7 +1,7 @@
 import {chromium} from 'playwright-core'
 import {ensureSite} from '../server.mjs'
 import {maps} from '../public/catalog.js'
-import {photosFor} from '../ui/photos.js'
+import {photosFor,questGallery} from '../ui/photos.js'
 import assert from 'node:assert/strict'
 
 const live=process.argv.includes('--live')
@@ -14,7 +14,8 @@ try{
   page.on('request',r=>{if(r.url().includes('assets/quest-'))requested.add(r.url())})
   page.setDefaultTimeout(live?25000:9000)
   const dialog=page.locator('.goalDialog')
-  const photo=dialog.locator('img')
+  const photo=dialog.locator('img').first()
+  const thumbnails=dialog.locator('.goalThumb')
   for(const m of Object.values(maps)){
     const goals=m.quests.flatMap(q=>q.points)
     for(const p of goals)for(const [id] of photosFor(m,p))files.add('assets/quest-'+id+'.webp')
@@ -28,13 +29,31 @@ try{
     const open=async point=>{
       await page.locator('.picked [data-action=focus][data-id="'+point.id+'"]').click()
       await photo.evaluate(img=>img.decode())
-      assert.equal(await photo.getAttribute('src'),'./assets/quest-'+photosFor(m,point)[0][0]+'.webp')
+      const source=m.quests.find(q=>q.id===point.q)
+      const gallery=questGallery(m,source,point)
+      assert.equal(await photo.getAttribute('src'),'./assets/quest-'+gallery[0][0]+'.webp')
+      return gallery.map(([id])=>'./assets/quest-'+id+'.webp')
     }
-    await open(p)
-    assert.equal(requested.size,1)
+    const filesForQuest=await open(p)
+    assert.equal(new Set(filesForQuest).size,filesForQuest.length)
+    const gridUrls=()=>thumbnails.locator('img').evaluateAll(imgs=>imgs.map(img=>img.getAttribute('src')))
+    assert.deepEqual(await gridUrls(),filesForQuest.slice(0,6))
+    assert.ok(requested.size>0&&requested.size<=6)
+    await thumbnails.first().click()
     await dialog.locator('[aria-label="Следующий снимок"]').click()
     await photo.evaluate(img=>img.decode())
-    assert.equal(requested.size,2)
+    assert.equal(await photo.getAttribute('src'),filesForQuest[1])
+    await dialog.getByText('К галерее',{exact:true}).click()
+    if(filesForQuest.length>6){
+      await dialog.locator('[aria-label="Следующая страница"]').click()
+      assert.deepEqual(await gridUrls(),filesForQuest.slice(6,12))
+      await thumbnails.first().click()
+      assert.equal(await photo.getAttribute('src'),filesForQuest[6])
+      await dialog.getByText('К галерее',{exact:true}).click()
+      assert.deepEqual(await gridUrls(),filesForQuest.slice(6,12))
+      await dialog.locator('[aria-label="Предыдущая страница"]').click()
+      assert.deepEqual(await gridUrls(),filesForQuest.slice(0,6))
+    }
     if(route){
       const atms=m.quests.find(q=>q.id==='pyramid-scheme')
       for(const p of atms.points.filter(p=>p.floor===0||p.floor===2))await open(p)

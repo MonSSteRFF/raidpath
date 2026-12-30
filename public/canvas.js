@@ -50,6 +50,11 @@ function surface(canvas,{width,height,padX,padY,ratio}){
 // compositor transform changes until the viewport reaches the cached edge.
 export function renderer(map,refresh,schedule,overlay){
   const images=new Map(),frames=new WeakMap()
+  // Only the hovered floor needs an outline. Reuse this surface without
+  // invalidating the cached map, route, or pin positions.
+  const glow=document.createElement('canvas')
+  glow.className='zoneHighlight'
+  glow.setAttribute('aria-hidden','true')
   const ground=map.id==='interchange'?0:map.main
   let destroyed=false
   function image(f){
@@ -108,11 +113,12 @@ export function renderer(map,refresh,schedule,overlay){
     }
     if(!same||old.revision!==revision||old.zoom!==zoom||old.tx!==tx||old.ty!==ty){
       overlay(surface(view.path,frame),frame)
-    }
+    }else frame.regions=old.regions
     frames.set(base,frame)
   }
   function release({base,pins}){
     if(!frames.delete(base))return
+    if(glow.parentNode===base)glow.remove()
     pins.replaceChildren()
     for(const canvas of base.querySelectorAll('canvas'))canvas.width=0
   }
@@ -120,12 +126,72 @@ export function renderer(map,refresh,schedule,overlay){
     destroyed=true
     for(const img of images.values())img.onload=img.onerror=null
   }
-  return {paint,release,destroy}
+  function hit(view,x,y){
+    const frame=view&&frames.get(view.base)
+    if(!frame?.regions?.length)return []
+    // Account for overscan, DPI and the compositor transform during pan/zoom.
+    const el=frame.path,rect=el.getBoundingClientRect(),ctx=el.getContext('2d')
+    const px=(x-rect.left)*el.width/rect.width,py=(y-rect.top)*el.height/rect.height
+    return frame.regions.filter(r=>ctx.isPointInPath(r.path,px,py,'evenodd'))
+  }
+  function highlight(regions){
+    glow.remove()
+    if(!regions.length)return
+    const {view}=regions[0]
+    const ctx=surface(glow,view)
+    ctx.fillStyle='#ffffff20'
+    ctx.strokeStyle='#fff'
+    ctx.lineWidth=2
+    for(const {path} of regions){
+      ctx.fill(path,'evenodd')
+      ctx.stroke(path)
+    }
+    view.pins.before(glow)
+  }
+  return {paint,release,destroy,hit,highlight}
 }
 
-export function paintPaths(ctx,m,view,{on,route,selected,graph,accent,finished}){
+// Cache a small, georeferenced raster. Panning reuses the map compositor.
+function paintHeat(ctx,m,view,model){
+  const {tx,ty,zoom,floor}=view
+  const f=floor==='all'?m.main:Number(floor)
+  function texture(level){
+    const data=model.field(level)
+    if(data.texture)return data.texture
+    const {w,h,values}=data
+    const layer=document.createElement('canvas')
+    layer.width=w;layer.height=h
+    const c=layer.getContext('2d'),image=c.createImageData(w,h)
+    for(let i=0;i<values.length;i++){
+      const r=values[i]
+      if(!r)continue
+      const k=4*i
+      image.data[k]=26+238*Math.min(1,r*2)
+      image.data[k+1]=211-175*Math.max(0,2*r-1)
+      image.data[k+2]=137-85*Math.min(1,2*r)
+      image.data[k+3]=66+94*r
+    }
+    c.putImageData(image,0,0)
+    data.texture=layer
+    return layer
+  }
+  ctx.save()
+  ctx.translate(tx,ty)
+  if(m.id==='interchange'){
+    ctx.translate(m.height*zoom,0)
+    ctx.rotate(Math.PI/2)
+  }
+  const draw=z=>ctx.drawImage(texture(z),0,0,m.width*zoom,m.height*zoom)
+  if(m.id==='interchange'&&floor==='all')draw(0)
+  draw(f)
+  ctx.restore()
+}
+
+export function paintPaths(ctx,m,view,{route,bosses,heat,selected,graph,accent,finished}){
   const {floor,zoom,tx,ty,enabled,split}=view
-  if(on.has('labels'))drawLabels(ctx,m,floor,zoom,tx,ty,split)
+  const model=graph?.grid?.danger||graph?.danger
+  if(heat&&model)paintHeat(ctx,m,view,model)
+  drawLabels(ctx,m,floor,zoom,tx,ty,split)
   function line(pts){
     ctx.beginPath()
     for(const [x,y] of pts){
@@ -136,30 +202,45 @@ export function paintPaths(ctx,m,view,{on,route,selected,graph,accent,finished})
   function stroke(color,width,dash=[]){
     ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke()
   }
-  if(on.has('bosses'))for(const [boss,,level,,,polygon] of m.bosses||[]){
-    if(!enabled({floor:level}))continue
-    line(polygon);ctx.closePath()
-    const tagilla=boss==='Тагилла'
-    ctx.fillStyle=tagilla?'#ff864a44':'#ff53663d';ctx.fill()
-    stroke(tagilla?'#ffa76e':'#ff7786',2,[6,3])
+  view.regions=[]
+  function region(p,path,fill,color,dash){
+    view.regions.push({view,p,path})
+    ctx.fillStyle=fill;ctx.fill(path,'evenodd')
+    ctx.strokeStyle=color;ctx.lineWidth=2;ctx.setLineDash(dash);ctx.stroke(path)
+  }
+  for(const p of bosses){
+    const path=new Path2D()
+    if(p.bot){
+      const [x,y]=project(m,p.x,p.y)
+      path.arc(x*zoom+tx,y*zoom+ty,p.radius*zoom,0,Math.PI*2)
+      region(p,path,'#b58aff36','#c39afb',[5,3])
+      continue
+    }
+    for(const ring of p.rings){
+      for(const [x,y] of ring){
+        const [u,v]=project(m,x,y)
+        path.lineTo(u*zoom+tx,v*zoom+ty)
+      }
+      path.closePath()
+    }
+    const tagilla=p.boss==='Тагилла'
+    region(p,path,tagilla?'#ff864a44':'#ff53663d',tagilla?'#ffa76e':'#ff7786',[6,3])
   }
   for(const p of selected)if(p.limit&&p.radius&&enabled(p)){
     const [u,v]=project(m,p.x,p.y)
-    ctx.beginPath();ctx.arc(u*zoom+tx,v*zoom+ty,p.radius*zoom,0,Math.PI*2)
-    ctx.fillStyle='#ffcb491e';ctx.fill();stroke('#ffcd6a',2,[5,4])
+    const path=new Path2D()
+    path.arc(u*zoom+tx,v*zoom+ty,p.radius*zoom,0,Math.PI*2)
+    region(p,path,'#ffcb491e','#ffcd6a',[5,4])
   }
   // Paint traversed legs last so a return trip cannot cover the green trail.
   if(route)for(const complete of [false,true]){
-    for(const {target,floor:f,pts,duplicate,bearing} of route.segments){
+    for(const {target,floor:f,pts,displayPts,duplicate,bearing} of route.segments){
       if((floor==='all'?duplicate:f!==Number(floor))||finished(target)!==complete)continue
-      line(pts);stroke('#121712e6',6.5)
+      line(displayPts??pts);stroke('#121712e6',6.5)
       stroke(complete?colors.mint:accent,3.5,bearing?[6,6]:m.estimated?[]:f===0?[7,6]:f===2?[2,6]:[])
     }
     if(floor==='all')for(const s of route.steps)if(s.end&&finished(s.target)===complete){
       line([[s.x,s.y],s.end]);stroke(complete?colors.mint:'#87cfee',2.5,[3,4])
-    }
-    for(const p of route.stops)if(p.custom&&enabled(p)&&p.distance>0&&finished(p)===complete){
-      line([graph.nodes[p.node],[p.x,p.y]]);stroke(complete?colors.mint:'#b79aff',2,[3,3])
     }
   }
   ctx.setLineDash([])
@@ -238,6 +319,7 @@ function drawMarker(ctx,m,view,{p,x,y,size,big,checked},state){
 }
 
 export const markerOf=new WeakMap()
+export const regionOf=new WeakMap()
 export function paintPins(ctx,m,view,markers,state){
   const {pins,zoom,tx,ty,width,height,padX,padY,split}=view
   const {finished,skipped,mobile}=state
@@ -274,6 +356,13 @@ export function paintPins(ctx,m,view,markers,state){
       if(active===p.id&&!focus)focus=button
     }
     button.dataset.action='pin'
+    if(p.boss||p.bot||big&&p.limit){
+      const region=view.regions.find(r=>r.p===p||p.q&&r.p.id===p.id)
+      if(region){
+        region.pin=button
+        regionOf.set(button,region)
+      }
+    }
     markerOf.set(button,p)
     content.append(button)
   }

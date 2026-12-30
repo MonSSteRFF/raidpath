@@ -1,0 +1,46 @@
+name: Bug report
+description: Report a broken route, a misplaced marker or a problem using RaidPath.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a map issue, a screenshot with the problem circled is especially helpful.
+        Reports are public. Remove personal information from screenshots and shared links.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where did you see the problem?
+      options:
+        - Website
+        - Windows app
+        - Both
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Map, floor and quest
+      placeholder: "The Lab, technical level, route to Sewage Conduit"
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened and what did you expect?
+      description: You can paste screenshots here.
+      placeholder: The route crosses a wall next to the stairs. It should follow the corridor to the right.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce it?
+      description: Paste a RaidPath share link or describe the steps. Include your route mode if relevant.
+      placeholder: "Open The Lab, choose the shortest route, then select Sewage Conduit as the exit."
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser or Windows version
+      placeholder: "Edge on Windows 11"

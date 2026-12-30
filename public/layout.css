@@ -30,7 +30,16 @@ body{background:var(--bg);color:#edf0f2;font:14px Golos,Arial,sans-serif}
 .goalBody{overflow:auto;overscroll-behavior:contain;padding:0 16px 14px}
 .goalMeta,.goalPhoto figcaption{color:var(--muted);gap:10px;font-size:13px;min-height:28px}
 .goalDialog .goalMeta .wiki{color:var(--accent);font-size:13px}
-.goalPhoto{margin:12px 0}
+.goalPhoto{margin:12px 0;outline:none}
+.goalGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.goalGrid.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.goalThumb{min-width:0;text-align:left;background:none;border:0;color:#d4d9d9;padding:0;cursor:zoom-in}
+.goalThumb span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;margin-top:4px}
+.goalThumb:hover,.goalThumb:focus-visible{color:var(--accent)}
+.goalThumb:hover img,.goalThumb:focus-visible img{outline:2px solid var(--accent)}
+.goalPhoto .goalThumb img{aspect-ratio:16/9;object-fit:cover}
+@media(max-width:520px){.goalGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sideBottom .routeStyle{margin-bottom:10px}
 .goalPhoto img{display:block;width:100%;max-height:53dvh;object-fit:contain;background:#101315;border-radius:6px}
 .goalPhoto figcaption{margin-top:5px}
 .goalPhoto .flex{gap:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -125,7 +134,7 @@ footer button.mantine-UnstyledButton-root{color:#909ba1;font-size:12px}
 .mapQuest.hiddenQ .objectives{opacity:.6}
 .sideBottom{padding:13px 17px 17px;flex:none}
 .sideBottom .tripStats{margin:0 0 12px;width:100%;padding:0;gap:5px;border:none}
-.sideBottom .tripStats .between{margin-bottom:0;font-size:12px}
+.sideBottom .tripStats .between{margin-bottom:0;font-size:12px;gap:3px 6px;flex-wrap:wrap}
 .sideBottom .tripStats .travelTime{color:var(--accent)}
 .sideBottom .routeWarning,.sideBottom .hint{padding:0;margin:0 0 10px}
 .routeStep>button:first-child{min-width:0;overflow-wrap:anywhere}
@@ -150,7 +159,6 @@ footer button.mantine-UnstyledButton-root{color:#909ba1;font-size:12px}
 .filterToggle [data-action=groupOn][aria-pressed=true]{color:var(--accent);background:var(--accent-tint)}
 .filterToggle [data-action=groupOff][aria-pressed=true]{color:#edf0f2;background:#32393d}
 .filterGroup>div:not(.filterHeading){padding-bottom:10px}
-.panelClose.mantine-ActionIcon-root{display:none}
 #popup [aria-checked=true]{border-color:var(--accent)}
 @media(max-width:1050px){
   #side{width:324px}
@@ -166,7 +174,6 @@ footer button.mantine-UnstyledButton-root{color:#909ba1;font-size:12px}
 }
 @media(max-width:780px){
   #side{width:min(360px,94vw)}
-  .panelClose.mantine-ActionIcon-root{display:inline-flex}
   #header .top{gap:10px;padding-inline:12px;width:100%}
   #header nav button{font-size:13px}
   #header .brand{gap:4px}
@@ -201,7 +208,6 @@ footer button.mantine-UnstyledButton-root{color:#909ba1;font-size:12px}
 /* Adjustable work areas */
 #side{width:clamp(298px,var(--rp-width,25vw),max(300px,100vw - 320px));height:var(--rp-height,100%);min-height:min(420px,100%);border-bottom:1px solid var(--line)}
 #root:has(#side[style*="--rp-height"]) #side{position:absolute;left:0;top:0}
-#side .panelClose{display:inline-flex}
 #side .mapTabs .mantine-Tabs-tab{padding-inline:6px}
 .mapTabs .mantine-Tabs-list{padding-inline:6px}
 .grip{position:absolute;z-index:5;touch-action:none;user-select:none;outline-offset:-2px}
@@ -226,9 +232,13 @@ footer button.mantine-UnstyledButton-root{color:#909ba1;font-size:12px}
 .spawnList button[aria-checked=true]:before{background:currentColor}
 .spawnList button:hover{background:#242d32}
 .spawnList small{margin-left:auto;font:11px Mono}
+.bossList button[aria-checked=true]{color:#ff929b}
+.bossList button span{font-size:13px;text-align:left}
+.bossList button small{display:block;color:var(--muted);font:11px Golos;margin-top:2px}
 @media(max-width:780px){
   #side{width:min(94vw,var(--rp-width,360px))}
   .grip.x.panelWidth{right:0}
+  #root:not(.closed) #mobileRoute{display:none}
 }
 
 
@@ -246,7 +256,8 @@ footer button.mantine-UnstyledButton-root{color:#909ba1;font-size:12px}
 .mapButtons{gap:2px;flex:none}
 .mapButtons .tool,.topTools button{color:#d8dfe2}
 .mapButtons .tool:hover,.topTools button:hover{background:#2b3236}
-.mapButtons :is(.sheetLock,.sheetPicker){display:none;width:34px;height:34px;align-items:center;justify-content:center;border-radius:6px}
+.mapButtons :is(.sheetLock,.sheetPicker,.heatToggle){display:none;width:34px;height:34px;align-items:center;justify-content:center;border-radius:6px}
+.mapButtons .heatToggle{display:flex}
 body:has(#viewport.split) :is(.sheetLock,.sheetPicker){display:flex}
 .mapButtons .sheetPicker{width:auto;padding:0 6px;gap:5px;font:12px Mono}
 .sheetMenu.mantine-Popover-dropdown{padding:10px;max-height:min(65dvh,540px);overflow:auto;background:var(--card);border-color:#3a4246}
@@ -257,7 +268,7 @@ body:has(#viewport.split) :is(.sheetLock,.sheetPicker){display:flex}
 @container toolbar (max-width:900px){
   .mapButtons .sheetPicker span{display:none}
 }
-.mapButtons .sheetLock[aria-pressed=true]{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.mapButtons :is(.sheetLock,.heatToggle)[aria-pressed=true]{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
 #floors+.mapButtons{border-left:1px solid #373d40;padding-left:12px}
 #floors{min-width:0;gap:2px}
 #floors button{height:32px;padding:0 9px;border-radius:6px;gap:5px;color:#c5cccf;font-size:13px;font-weight:500;white-space:nowrap;justify-content:center;flex:none}
@@ -271,9 +282,6 @@ body:has(#viewport.split) :is(.sheetLock,.sheetPicker){display:flex}
 #floors:not(.many) .mantine-NativeSelect-root{display:none}
 #floorChoice{font-size:13px;height:34px;min-height:0}
 body:has(#viewport.split) #sheetColumns{display:block;appearance:auto;padding:0 4px;margin-left:4px;height:32px;min-width:65px;font-size:12px}
-@media(min-width:781px){
-  body:has(#root:not(.closed)) .topTools{display:none}
-}
 @media(max-width:1560px){
   .map #header .top{gap:10px;padding-inline:12px}
   .map #header nav [data-action=map]{display:none}
@@ -295,14 +303,14 @@ body:has(#viewport.split) #sheetColumns{display:block;appearance:auto;padding:0 
   #floors+.mapButtons{padding-left:6px}
 }
 #floors.many button[data-id=split][aria-pressed=true]{display:none}
-@media(max-width:1050px){
+@media(max-width:1190px){
   .map #header .brand b{display:none}
   .map #header .top{gap:7px;padding-inline:9px}
 }
-@media(max-width:930px){
+@media(max-width:1060px){
   .map #header nav{display:none}
 }
-@media(max-width:780px){
+@media(max-width:890px){
   body.map{--header:96px}
   .map #header .top{flex-wrap:wrap;align-content:center;gap:6px;padding-inline:8px}
   .mapControls{order:5;flex:0 0 100%;justify-content:space-between;gap:7px}
@@ -310,17 +318,38 @@ body:has(#viewport.split) #sheetColumns{display:block;appearance:auto;padding:0 
   #floors{flex:1}
   #floors .mantine-NativeSelect-root{flex:1}
   #floors+.mapButtons{border:0;padding:0}
-  .mapButtons .tool{width:31px;height:32px}
+  .mapButtons .tool{width:31px;min-width:0;height:32px;min-height:0}
   .mapButtons{margin-left:auto}
 }
-@media(max-width:390px){
-  .mapButtons .tool{width:27px}
+@media(max-width:430px){
+  .map #header .rightActions{gap:2px}
+  .map #header .rightActions :is(.mantine-ActionIcon-root,[data-action=share]){width:30px;min-width:0}
+  .mapControls{gap:4px}
+  .mapButtons{gap:0}
+  .mapButtons .tool{width:29px}
   #floors button{font-size:12px;padding-inline:5px}
   #floorChoice{padding-inline:6px 18px;font-size:12px}
   #floors .mantine-Input-section{width:19px}
   body:has(#viewport.split) #sheetColumns{min-width:53px;padding:0;margin:0}
 }
 @media(max-width:365px){
+  .map #header .top{padding-inline:5px}
+  .mapPicker select{padding-inline:6px 20px}
+  .mapPicker .mantine-Input-section{width:19px}
+  .mapButtons .tool{width:27px}
   #floors button[data-id=split]{display:none}
+  .sideBottom{padding-inline:12px}
+  .sideBottom .tripStats .between{font-size:11px}
+}
+@media(max-height:500px){
+  .sideBottom{max-height:49%;overflow:auto}
+  #side[data-mode=steps] .sideBottom{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px}
+  #side[data-mode=steps] .sideBottom :is(.routeStyle,.tripStats){margin:0}
+  #side[data-mode=steps] .sideBottom :is(.routeWarning,.hint,button[data-action=route],.between){grid-column:1/-1}
+  .sideBottom .tripStats .between:last-child{display:none}
+  .sideBottom .tripStats .between{flex-direction:column;align-items:flex-end;gap:0}
+  .sideBottom .tripStats :is(.distance,.travelTime){font-size:13px}
+  .sideBottom .routeWarning{margin-bottom:0;font-size:11px}
+  .sideBottom button[data-action=route]{height:34px}
 }
 

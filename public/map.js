@@ -1,12 +1,13 @@
+import {botZones} from './pve.js'
 import {visibleExit,spawnGroups,spawnLayer,filterGroups,setGroup} from './layers.js'
 import {initPanelResize} from './resize.js'
-import { renderPanelUI } from './ui.js'
+import { bossZones,renderPanelUI } from './ui.js'
 import { prepare,plan,routeGoals,distanceLeft } from './routing.js'
 import {ticketPairs} from './ticket.js'
 import { icon,$,notify,floorLabel,get,set,showModal } from './shared.js'
 import { defaultPace,paceFields,validPace,travelTime,duration } from './pace.js'
 import { nearestPassage,defaultFloor,savedFloor,encodePoint,decodePoints,maxWaypoints,escapeText } from './waypoints.js'
-import {scene,renderer,paintPaths,paintPins,markerOf} from './canvas.js'
+import {scene,renderer,paintPaths,paintPins,markerOf,regionOf} from './canvas.js'
 import { locations } from './poi.js'
 import {project,unproject,dimensions,routeBounds} from './projection.js'
 import { floorSheets } from './sheets.js'
@@ -14,18 +15,27 @@ import { floorSheets } from './sheets.js'
 const isGoal=p=>p?.q||p?.custom
 export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleDone,sync,params}){
   const spawns=spawnGroups(m)
-  const poi=locations[m.id],groups=filterGroups(m,poi),openGroups=new Set()
+  const poi=locations[m.id],groups=filterGroups(m,poi,bossZones(m).length),openGroups=new Set()
   const layers=groups.flatMap(group=>group.rows)
   const ship=m.id==='icebreaker',homeFloor=ship?String(m.main):'all'
-  const defaultLayers='pmc,scav,transits,labels,finished'+(spawns.length?',keySpawns':'')+(ship||m.id==='lab'||m.id==='end-of-the-line'||m.id==='terminal'?',keys':'')
+  const defaultLayers='pmc,scav,transits'+(spawns.length?',keySpawns':'')+(ship||m.id==='lab'||m.id==='end-of-the-line'||m.id==='terminal'?',keys':'')
   let floor=m.floors.length>1&&[...m.floors.map((_,i)=>String(i)),'split'].includes(params.get('floor'))?params.get('floor'):homeFloor
   const split=()=>floor==='split'
   let hidden=new Set((params.get('hide')||'').split(',').filter(q=>chosen().some(t=>t.id===q)))
   const on=new Set((params.get('layers')??defaultLayers).split(',').flatMap(k=>k==='exits'?['pmc','scav']:[k]).filter(k=>layers.some(row=>row.key===k)))
   const expanded=new Set(chosen().map(q=>q.id))
   if(params.get('layers')?.split(',').includes('enemy'))on.add(m.bosses?'bosses':'raiders')
+  const bossNames=[...new Set(bossZones(m).map(zone=>zone.boss))]
+  const requestedBosses=params.get('bosses')?.split(',').filter(name=>bossNames.includes(name))
+  const shownBosses=new Set(on.has('bosses')?(requestedBosses?.length?requestedBosses:bossNames):[])
+  function allBosses(enabled){
+    shownBosses.clear()
+    if(enabled)for(const boss of bossNames)shownBosses.add(boss)
+  }
   const skipped=new Set((params.get('skip')||'').split(',').filter(Boolean))
   const mutedKeys=new Set((params.get('muteKeys')||'').split(',').filter(k=>spawns.some((_,i)=>spawnLayer(i)===k)))
+  const areas=botZones(m)
+  let mode=params.get('mode')==='safe'?'safe':'short',heat=params.get('heat')==='1'
   let tab='filters'
   const savedPace=get('pace',null)
   let pace=validPace(savedPace)?savedPace:defaultPace
@@ -79,6 +89,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
   root.innerHTML=`<aside id="side"></aside><div id="mapView">
     <div id="viewport"><div id="base" class="art">${scene}</div></div>
     ${m.id==='interchange'?'<div class="compass"><b>С</b><svg width="48" height="48" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" stroke="#99a29f" stroke-dasharray="1 4.24" stroke-width="4" fill="#12161999"/><path fill="#d7e2de" d="M5 24 28 18 23 24 28 30Z"/><path fill="#89958f" d="M23 24 36 22 36 26Z"/></svg></div>':''}
+    <div id="riskScale" hidden><b>Риск PvE</b> Низкий <i></i> Высокий</div>
     <div class="credit"><span id="scale"></span><button data-action="about">Tarkov Map Pro · Tarkov.dev</button></div>
     <button id="mobileRoute" class="primary" data-action="route"></button>
     <div id="pick"></div><div id="popup" hidden></div>
@@ -95,8 +106,10 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
   })
   theme.observe(document.documentElement,{attributes:true,attributeFilter:['style']})
   const canvas=renderer(m,refresh,schedule,(ctx,view)=>{
-    paintPaths(ctx,m,view,{on,route,selected:selectedPoints(),graph,accent,finished})
-    paintPins(ctx,m,view,getMarkers(view),{accent,counts,skipped,finished,mobile:mobile()})
+    const bosses=on.has('bosses')?bossZones(m,view.floor).filter(p=>shownBosses.has(p.boss)):[]
+    if(on.has('bots'))bosses.push(...areas.filter(view.enabled))
+    paintPaths(ctx,m,view,{route,bosses,heat,selected:selectedPoints(),graph,accent,finished})
+    paintPins(ctx,m,view,getMarkers(view,bosses),{accent,counts,skipped,finished,mobile:mobile()})
   })
   const sheets=floorSheets(viewport,m,refresh,canvas.release,params)
   const disposeResize=initPanelResize(root,m)
@@ -197,8 +210,8 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
     $('#mobileRoute').dataset.action=routing?'panel':'route'
     $('#mobileRoute').disabled=!pending.length&&!routing
     renderPanelUI({map:m,tab,chosen:chosen(),pending,expanded,hidden,done,counts,completed,skipped,groups,openGroups,on,spawns,mutedKeys,start,finish,
-      omitted:visibleGoals().filter(p=>skipped.has(p.id)),locked:sheets.locked,hiddenSheets:sheets.hidden,
-      chapter,route,routing,custom,time,profile,meters,pace,action,finished,goal,toggleDone,graphReady:!!graph})
+      omitted:visibleGoals().filter(p=>skipped.has(p.id)),locked:sheets.locked,hiddenSheets:sheets.hidden,bossNames,shownBosses,
+      chapter,route,routing,mode,heat,custom,time,profile,meters,pace,action,finished,goal,toggleDone,graphReady:!!graph})
   }
   function fitRoute(){
     if(!route?.stops.length)return
@@ -225,7 +238,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
           notify('В маршруте не осталось целей')
         }
       }else{
-        try{route=plan(graph,stops,start,finish)}
+        try{route=plan(graph,stops,start,finish,mode)}
         catch(err){notify(err.message);routing=false}
       }
     }
@@ -240,11 +253,10 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
     }
     renderPanel();refresh();sync()
   }
-  function getMarkers({zoom,tx,ty,floor,width,height,padX,padY,enabled}){
+  function getMarkers({zoom,tx,ty,floor,width,height,padX,padY,enabled},bosses){
     const list=[]
     // Keep collision offsets stable while marking stops.
     for(const p of visibleGoals()){
-      if(finished(p)&&!on.has('finished'))continue
       const step=route?.steps.find(s=>s.stop?.id===p.id)
       if(step){
         list.push({...step.stop,type:'step',number:step.number,color:finished(p)?'mint':p.custom?'violet':'lime'})
@@ -274,9 +286,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
         number:['01','02','03','04'][index]||null,icon:'key-round',tip:`Возможная точка ${i+1} из ${places.length}. ${random?'Здесь могут появиться и другие предметы. ':''}ПКМ — добавить в маршрут.`}))
     })
     for(const p of m.exits)if(visibleExit(p,on)&&(!route||p!==finish))list.push({...p,type:'minor',icon:p.transit?'signpost':'log-out',color:p.transit?'violet':p.side==='scav'?'gold':p.side==='shared'?'blue':'mint'})
-    if(on.has('bosses'))for(const [boss,area,floor,x,y] of m.bosses||[]){
-      list.push({type:'minor',icon:'skull',color:'rose',x,y,floor,name:boss+' · '+area,tip:'Приблизительная зона возможного появления. Босс может уйти за её пределы.'})
-    }
+    list.push(...bosses)
     for(const k of ['keys','padlocks'])if(on.has(k))for(const [name,x,y,floor,tip] of m[k])list.push({type:'minor',color:'gold',icon:'key-round',name,x,y,floor,tip})
     if(on.has('stairs'))for(const [a,x,y,b,u,v,name] of m.stairs){
       const down=floor===String(b)
@@ -318,7 +328,9 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
     const update=dirty
     dirty=false
     if(update){
+      hideTip()
       revision++
+      $('#riskScale').hidden=!heat
       viewport.classList.toggle('split',split())
       if(split()){
         canvas.release(main)
@@ -361,11 +373,37 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
     return `<span class="caption">${kind?kind+' · ':''}${floorLabel(m,p)}</span>
       <h3>${escapeText(p.name)}</h3>${p.limit?'<span class="caption">'+p.area+' · '+counts[p.id]+' / '+p.limit+'</span>':''}${info?'<p>'+info+'</p>':''}`
   }
-  let hovered=null
+  let hovered=null,activeRegions=[]
   function hideTip(){
     hovered?.removeAttribute('aria-describedby')
+    if(activeRegions.length){
+      for(const r of activeRegions)r.pin?.classList.remove('inZone')
+      activeRegions=[]
+      canvas.highlight([])
+    }
     hovered=null
     tip.hidden=true
+  }
+  function highlight(regions){
+    activeRegions=regions
+    for(const r of regions)r.pin?.classList.add('inZone')
+    canvas.highlight(regions)
+  }
+  function zoneTip(e){
+    if(e.pointerType==='touch'||picking||!editor.hidden||e.target.closest('.pin'))return
+    if(e.target.closest('button,.grip,.sheetBar'))return hideTip()
+    const view=split()?sheets.at(...local(e)):main
+    const hits=canvas.hit(view,e.clientX,e.clientY)
+    if(!hovered&&hits.length===activeRegions.length&&hits.every((r,i)=>r===activeRegions[i]))return
+    hideTip()
+    if(!hits.length)return
+    highlight(hits)
+    const first=hits[0].p
+    tip.className=first.color||'gold'
+    tip.innerHTML=hits.length===1?describe(first):hits.map(({p})=>
+      `<span class="caption">${floorLabel(m,p)}</span><h3>${escapeText(p.name)}</h3>`).join('')
+    tip.hidden=false
+    placeNear(tip,...local(e),18)
   }
   function showTip(pin){
     if(!pin||pin===hovered||picking||!editor.hidden)return
@@ -373,6 +411,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
     if(!p)return
     hideTip()
     hovered=pin
+    if(regionOf.has(pin))highlight([regionOf.get(pin)])
     pin.setAttribute('aria-describedby','pinTip')
     tip.className=p.color
     const action=isGoal(p)?'<div class="tipAction">'+(skipped.has(p.id)?'Вне маршрута · ':'')+(finished(p)?'Выполнено · ':'')+'Нажми, чтобы открыть цель</div>':''
@@ -381,8 +420,9 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
     const box=pin.getBoundingClientRect(),rect=viewport.getBoundingClientRect()
     placeNear(tip,box.left-rect.left+box.width/2,box.top-rect.top+box.height/2,pin.offsetWidth/2+14)
   }
-  viewport.onpointerover=e=>{if(e.pointerType!=='touch')showTip(e.target.closest('.pin'))}
+  viewport.onpointerover=e=>{if(!pointers.size&&e.pointerType!=='touch')showTip(e.target.closest('.pin'))}
   viewport.onpointerout=e=>{if(hovered&&!hovered.contains(e.relatedTarget))hideTip()}
+  viewport.onpointerleave=hideTip
   viewport.onfocusin=e=>{if(e.target.matches('.pin:focus-visible'))showTip(e.target)}
   viewport.onfocusout=hideTip
   function show(p){
@@ -446,6 +486,8 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
       case 'hide':if(hidden.has(id))hidden.delete(id);else hidden.add(id);dismiss();rebuild();break
       case 'routeTab':tab=id;renderPanel();break
       case 'exit':finish=m.exits.find(p=>p.id===id);rebuild(routing);break
+      case 'heat':heat=!heat;renderPanel();refresh();sync();break
+      case 'mode':mode=id==='safe'?'safe':'short';rebuild();break
       case 'pace':paceDialog();break
       case 'section':
         if(openGroups.has(id))openGroups.delete(id);else openGroups.add(id)
@@ -454,6 +496,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
         const group=groups.find(g=>g.id===id)
         if(!group?.keys.length)return
         setGroup(group,a==='groupOn',on,mutedKeys)
+        if(group.keys.includes('bosses'))allBosses(a==='groupOn')
         dismiss();renderPanel();refresh();sync();break
       }
       case 'transit':{
@@ -462,7 +505,15 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
       }
       case 'skip':toggleSkip(id);break
       case 'keySpawn':if(mutedKeys.has(id))mutedKeys.delete(id);else mutedKeys.add(id);dismiss();renderPanel();refresh();sync();break
-      case 'layer':if(on.has(id))on.delete(id);else on.add(id);dismiss();renderPanel();refresh();sync();break
+      case 'boss':
+        if(!bossNames.includes(id))break
+        if(shownBosses.has(id))shownBosses.delete(id);else shownBosses.add(id)
+        if(shownBosses.size)on.add('bosses');else on.delete('bosses')
+        dismiss();renderPanel();refresh();sync();break
+      case 'layer':
+        if(on.has(id))on.delete(id);else on.add(id)
+        if(id==='bosses')allBosses(on.has(id))
+        dismiss();renderPanel();refresh();sync();break
       case 'fit':dismiss();fit(true);break
       case 'full':
         if(document.fullscreenElement)document.exitFullscreen()
@@ -500,7 +551,6 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
         }
         const changed=hidden.delete(p.q)
         if(changed||p.chapter&&p.chapter!==chapter){chapter=p.chapter??chapter;rebuild()}
-        if(finished(p))on.add('finished')
         renderPanel();focus(p);show(p);break
       }
       case 'goto':{
@@ -532,7 +582,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
 
   function closeEditor(){editor.hidden=true;draft.hidden=true}
   function passageText(p){
-    if(m.estimated)return 'Приблизительное положение на схеме.'
+    if(m.estimated&&!p.distance)return 'Приблизительное положение на схеме.'
     const meters=Math.round(p.distance/m.units)
     return meters?'До ближайшего прохода ≈ '+meters+' м. Путь рассчитан до прохода.':'Точка на пути движения.'
   }
@@ -618,7 +668,10 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
   }
   viewport.onpointermove=e=>{
     const last=pointers.get(e.pointerId)
-    if(!last)return
+    if(!last){
+      if(!pointers.size)zoneTip(e)
+      return
+    }
     const [x,y]=local(e),dx=x-last[0],dy=y-last[1]
     if(!moved&&Math.hypot(dx,dy)<4)return
     if(!moved){
@@ -662,14 +715,17 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
     custom=decodePoints(savedPoints,m,graph)
     reconcileSkipped()
     nextId=custom.length
-    if(graph.estimated&&params.has('start')){
+    if(params.get('start')?.includes(',')){
       const startValue=params.get('start')
       const [x,y,f]=(legacy?restoreShip(startValue):startValue).split(',').map(Number)
       if([x,y,f].every(Number.isFinite)){
         const snap=nearestPassage(graph,x,y,savedFloor(m,f))
         if(snap)start=makeStart(snap.node)
       }
-    }else if(params.has('start')&&graph.nodes[+params.get('start')])start=makeStart(+params.get('start'))
+    }else if(params.has('start')){
+      const legacyId=Number(params.get('start')),id=graph.legacy?.[legacyId]??legacyId
+      if(graph.nodes[id])start=makeStart(id)
+    }
     const requestedFloor=floor
     rebuild(routing)
     if(!ship||params.has('floor'))floor=requestedFloor
@@ -699,15 +755,18 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
       if(ship)p.set('decks','2')
       if(guide&&chosen().includes(guide))p.set('raid',chapter)
       if(mutedKeys.size)p.set('muteKeys',[...mutedKeys].join(','))
+      if(shownBosses.size&&shownBosses.size<bossNames.length)p.set('bosses',[...shownBosses].join(','))
       if(floor!=='all')p.set('floor',floor)
       sheets.serialize(p)
       if(hidden.size)p.set('hide',[...hidden].join(','))
       if(skipped.size)p.set('skip',linkIds(skipped))
       if([...on].join(',')!==defaultLayers)p.set('layers',[...on].join(','))
       for(const value of graph?custom.map(encodePoint):savedPoints)p.append('via',value)
+      if(mode==='safe')p.set('mode','safe')
+      if(heat)p.set('heat','1')
       if(routing)p.set('route','1')
       if(routing&&trail.size)p.set('trail',linkIds(trail))
-      if(start)p.set('start',graph.estimated?graph.nodes[start.node].join(','):start.node)
+      if(start)p.set('start',graph.estimated||graph.legacy?graph.nodes[start.node].join(','):start.node)
       if(finish)p.set('exit',finish.id)
     }
   }

@@ -9,6 +9,8 @@ for(const [pkg,name,w] of [['@fontsource-variable/golos-text','golos-text','wght
 copy('lucide-static/LICENSE','lucide-license.txt')
 const names=new Set(('clipboard-list map circle-help map-pin search chevron-down chevron-right chevron-left chevron-up x check plus minus crosshair list-filter route layers share-2 link-2 arrow-up-right arrow-right arrow-left arrow-down arrow-up arrow-down-up panel-left-close panel-left-open panel-left expand maximize minimize rotate-ccw eye eye-off menu mouse-pointer-click info list-checks log-out flag locate-fixed square-dashed zap skull archive briefcase-medical monitor wrench vault door-open navigation compass scan target signpost triangle-alert footprints pin mouse mouse-pointer-2 copy trash-2 check-check settings-2 list sliders-horizontal circle-check circle-dashed external-link stairs-arrow-up-right move-vertical map-pinned shield-check backpack radar circle-dot navigation-2 list-restart funnel corner-down-right undo-2 globe lock-keyhole').split(' '))
 names.add('clock')
+names.add('bug')
+names.add('flame')
 names.add('lock-keyhole-open')
 for(const m of Object.values(maps))for(const q of m.quests)if(q.icon)names.add(q.icon)
 let icons=''

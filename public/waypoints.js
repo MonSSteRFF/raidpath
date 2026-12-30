@@ -7,14 +7,19 @@ export const savedFloor=(map,floor)=>map.id==='woods'&&floor===1?0:floor
 export function nearestPassage(graph,x,y,floor){
   if(graph.estimated){
     if(x<0||y<0||x>graph.width||y>graph.height||!graph.floors[floor])return null
-    return {node:graph.nodes.push([Math.round(x),Math.round(y),floor])-1,distance:0}
+    const id=graph.grid?.snap({x,y,floor})
+    if(id==null||id<0)return null
+    const [u,v]=graph.grid.nodes[id]
+    return {node:graph.nodes.push([Math.round(x),Math.round(y),floor])-1,distance:Math.hypot(u-x,v-y)}
   }
-  let distance=Infinity,node
+  let distance=Infinity,node,visible,reach=32
   graph.nodes.forEach(([u,v,f],i)=>{
     if(f!==floor)return
     const d=Math.hypot(u-x,v-y)
     if(d<distance){distance=d;node=i}
+    if(d<reach&&graph.clear?.([x,y],[u,v],floor)){visible=i;reach=d}
   })
+  if(visible!=null)return {node:visible,distance:reach}
   return distance<=32?{node,distance}:null
 }
 

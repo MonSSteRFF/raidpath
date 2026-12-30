@@ -78,3 +78,19 @@ export function photosFor(map,point){
   const caption=photos.supplemental[map.id]?.[point.id]
   return shots.map(id=>[id,photos.captions[id]||caption||'Снимок из руководства'])
 }
+
+// Prefer actual quest photos. Location landmarks are only a fallback for
+// quests without specific screenshots. Keep the clicked objective first.
+export function questGallery(map,quest,point){
+  if(!quest||point.custom)return []
+  const frames=[],seen=new Set()
+  for(const p of [point,...quest.points.filter(p=>p.id!==point.id)]){
+    if(!(map.id==='interchange'&&gallery[p.id])&&!photos.index[map.id]?.[p.id])continue
+    for(const [file,caption] of photosFor(map,p)){
+      if(seen.has(file))continue
+      seen.add(file)
+      frames.push([file,caption==='Снимок из руководства'?p.name:caption,p.name])
+    }
+  }
+  return frames.length?frames:photosFor(map,point)
+}

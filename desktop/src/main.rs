@@ -86,9 +86,10 @@ fn run() -> Result<(), String> {
         .with_initialization_script(if test {include_str!("check.js")} else {""})
         .with_navigation_handler(move |url|url.starts_with(&allowed_origin))
         .with_new_window_req_handler(|url,_| {
-            if url.starts_with("https://escapefromtarkov.fandom.com/wiki/") {
+            if url.starts_with("https://escapefromtarkov.fandom.com/wiki/")
+                || url == "https://github.com/MonSSteRFF/raidpath/issues/new?template=bug_report.yml" {
                 let target: Vec<u16> = url.encode_utf16().chain([0]).collect();
-                // Open the wiki in the user's browser, keeping the offline map intact.
+                // Open documentation and the issue form in the user's browser.
                 let result = unsafe {
                     ShellExecuteW(
                         std::ptr::null_mut(),

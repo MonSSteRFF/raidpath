@@ -26,6 +26,6 @@ The generator extracts only path data. It registers the plans using common landm
 
 ## Routing
 
-Interchange and The Lab retain their dedicated graphs. Other maps use a sampled grid with separate obstacles on the links between cells. Floor changes use surveyed stair locations where available. Inferred connections are labeled in the itinerary. Small obstructions, unlocked doors, special access requirements and vertical connections can differ in game.
+The Lab and Interchange use visibility graphs built from the same detailed floor plans as the renderer. Other maps use a sampled grid with separate obstacles on the links between cells. Floor changes use surveyed stair locations where available. Inferred connections are labeled in the itinerary. Small obstructions, unlocked doors, special access requirements and vertical connections can differ in game.
 
-A dashed approach shows a short gap to the nearest mapped passage. For longer gaps the line ends at the approach and the panel shows a warning. The estimate includes the remaining distance. Crossings such as the Lighthouse causeway and the Terminal checkpoint depend on meeting the in-game conditions. Walk time excludes combat, searching, waiting and interaction with doors.
+Lines stop at the nearest known approach to a marker. A gap can indicate a wall, an inaccessible item or missing floor geometry. The estimate includes the remaining distance. Crossings such as the Lighthouse causeway and the Terminal checkpoint depend on meeting the in-game conditions. Walk time excludes combat, searching, waiting and interaction with doors.

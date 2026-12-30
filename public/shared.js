@@ -19,7 +19,7 @@ export function notify(s){
   t.textContent=s;t.classList.add('visible')
   clearTimeout(timer);timer=setTimeout(()=>t.classList.remove('visible'),2700)
 }
-export const floorLabel=(m,p)=>p.unlocated?'Без точки':p.floor===0&&m.id==='interchange'?
+export const floorLabel=(m,p)=>p.unlocated?'Без точки':p.levels?.length>1?p.levels.map(f=>m.floors[f]).join(', '):p.floor===0&&m.id==='interchange'?
   (p.x<138||p.y<258||p.x>705||p.y>582?'Улица':'Паркинг'):m.floors[p.floor]
 export const closeButton='<button class="minimal" data-action="close" aria-label="Закрыть">'+icon('x',20)+'</button>'
 export function showModal(title,body){

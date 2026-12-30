@@ -16,7 +16,8 @@
 ### Plan a raid
 
 - Search quests across **14 locations**. Mark a whole quest complete or track individual objectives and kills. Hide completed quests in search without changing your raid plan.
-- Open a quest marker and drag the photo card by its title to compare [guide screenshots](docs/quest-photos.md) with the map. Area objectives use labeled landmarks.
+- Browse each quest’s [photo gallery](docs/quest-photos.md). Drag the card to compare a screenshot with the map while you move around.
+- Choose the shortest route or use the [PvE heatmap](docs/pve.md) to plan a quieter approach around boss areas, sniper positions and open ground.
 - Completed stops and the paths leading to them turn green. Reopen the route to plan around the remaining stops.
 - Use the minus button to skip a stop without changing its progress. Restore it from the list below the route.
 - Right-click to add a stop. Pick a starting point and an extract to see the route, distance, and estimated travel time.
@@ -29,6 +30,12 @@
 | Quest planner | The Lab · Three floors |
 | :---: | :---: |
 | [![Choosing quests and tracking individual objectives](docs/screenshots/planner.png)](docs/screenshots/planner.png) | [![Lab floor plans with filters and a route](docs/screenshots/lab.png)](docs/screenshots/lab.png) |
+
+| PvE routing around LexOs | Quest photo gallery |
+| :---: | :---: |
+| [![A safer route around the dealership on Streets](docs/screenshots/pve.png)](docs/screenshots/pve.png) | [![The Key to Success photo gallery on Interchange](docs/screenshots/gallery.png)](docs/screenshots/gallery.png) |
+
+[Report a bug](https://github.com/MonSSteRFF/raidpath/issues/new?template=bug_report.yml)
 
 ### Run locally
 

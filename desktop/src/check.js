@@ -46,7 +46,7 @@ window.addEventListener('load',async()=>{
     }
     if(!document.querySelector('#base canvas[data-ready=true]')?.width||!document.querySelector('canvas#path')?.width)throw Error()
     if(document.querySelector('.mapTabs [aria-selected=true]')?.dataset.id!=='filters')throw Error()
-    if(document.querySelector('.jumps')||document.querySelectorAll('.filterTitle[aria-expanded=false]').length!==3)throw Error()
+    if(document.querySelector('.jumps')||document.querySelectorAll('.filterTitle[aria-expanded=false]').length!==4)throw Error()
     if(!document.querySelector('#header #floors')||!document.querySelector('#header [data-action=fit]'))throw Error()
     document.querySelector('[data-action=routeTab][data-id=quests]').click()
     document.querySelector('[data-action=focus][data-id=tape]').click()

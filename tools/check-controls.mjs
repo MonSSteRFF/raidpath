@@ -181,7 +181,7 @@ try{
   assert.equal(await page.locator('[data-action=section][data-id=map]').getAttribute('aria-expanded'),'true')
   await page.reload()
   await page.waitForSelector('.pin.keySpawn')
-  assert.equal(await page.locator('.filterTitle[aria-expanded=false]').count(),3)
+  assert.equal(await page.locator('.filterTitle[aria-expanded=false]').count(),4)
   assert.equal(await page.locator('#filters-map .layerRow:enabled[aria-checked=false]').count(),0)
   await open('terminal&q=ticket-route&route=1')
   await action('routeTab','steps')

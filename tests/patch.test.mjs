@@ -61,7 +61,9 @@ test('Лабиринт отдельно показывает все шесть �
 test('Группы фильтров переключают только доступные слои своего раздела',()=>{
   for(const m of Object.values(maps)){
     const groups=filterGroups(m,locations[m.id])
-    assert.deepEqual(groups.map(g=>g.id),['map','enemies','loot'])
+    assert.deepEqual(groups.map(g=>g.id),['map','access','enemies','loot'])
+    assert.deepEqual(groups[1].rows.map(r=>r.key),['keys','padlocks','switches'])
+    assert.ok(groups.every(g=>g.rows.every(r=>!['labels','finished'].includes(r.key))))
     const keys=groups.flatMap(g=>g.rows.map(r=>r.key))
     assert.equal(new Set(keys).size,keys.length)
     for(const group of groups){

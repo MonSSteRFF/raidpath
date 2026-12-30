@@ -2,30 +2,54 @@ import {useLayoutEffect,useRef,useState} from 'react'
 import {Button,Checkbox} from '@mantine/core'
 import {floorLabel} from './shared.js'
 import {Counter,Small,Wiki} from './quests.jsx'
-import {photosFor} from './photos.js'
+import {questGallery} from './photos.js'
 
+const pageSize=6
+const url=file=>'./assets/quest-'+file+'.webp'
 function Gallery({frames,name}){
   const [index,select]=useState(0)
+  const [grid,overview]=useState(frames.length>1)
   const [failed,fail]=useState(false)
-  const [file,caption]=frames[index]
+  const box=useRef(null)
+  const [file,caption,objective]=frames[index]
+  const current=grid?Math.floor(index/pageSize):index
+  const total=grid?Math.ceil(frames.length/pageSize):frames.length
+  const start=current*pageSize
   function move(delta){
     fail(false)
-    select((index+delta+frames.length)%frames.length)
+    select(((current+delta+total)%total)*(grid?pageSize:1))
   }
-  return <figure className="goalPhoto" onKeyDown={e=>{
+  function change(i,showGrid){
+    fail(false)
+    select(i)
+    overview(showGrid)
+    box.current.focus({preventScroll:true})
+  }
+  return <figure className="goalPhoto" ref={box} tabIndex={-1} onKeyDown={e=>{
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
       e.preventDefault()
       move(e.key==='ArrowLeft'?-1:1)
     }
   }}>
-    {failed?<p role="status">Не удалось загрузить снимок. Открой страницу задания в вики.</p>:
-      <img key={file} src={'./assets/quest-'+file+'.webp'} alt={name+' · '+caption} onError={()=>fail(true)}/>}
-    <figcaption className="between">
-      <span aria-live="polite">{caption}</span>
-      {frames.length>1&&<div className="flex">
-        <Small label="Предыдущий снимок" icon="chevron-left" onClick={()=>move(-1)}/>
-        {index+1} / {frames.length}
-        <Small label="Следующий снимок" icon="chevron-right" onClick={()=>move(1)}/>
+    {grid?<div className={'goalGrid'+(frames.length<=4?' pair':'')}>
+      {frames.slice(start,start+pageSize).map(([id,text,source],i)=>
+        <button key={id} type="button" className="goalThumb" title={source&&source!==text?source+' · '+text:text}
+          onClick={()=>change(start+i,false)}>
+          <img src={url(id)} alt={text}/>
+          <span>{text}</span>
+        </button>)}
+    </div>:failed?<p role="status">Не удалось загрузить снимок. Открой страницу задания в вики.</p>:
+      <img key={file} src={url(file)} alt={(objective||name)+' · '+caption} onError={()=>fail(true)}/>}
+    <figcaption>
+      {!grid&&<div aria-live="polite">{objective&&objective!==name&&objective!==caption?objective+' · ':''}{caption}</div>}
+      {frames.length>1&&<div className="between">
+        {grid?<span>Галерея · {frames.length}</span>:
+          <Button size="compact-sm" variant="subtle" onClick={()=>change(index,true)}>К галерее</Button>}
+        {total>1&&<div className="flex">
+          <Small label={grid?'Предыдущая страница':'Предыдущий снимок'} icon="chevron-left" onClick={()=>move(-1)}/>
+          <span aria-live="polite">{current+1} / {total}</span>
+          <Small label={grid?'Следующая страница':'Следующий снимок'} icon="chevron-right" onClick={()=>move(1)}/>
+        </div>}
       </div>}
     </figcaption>
   </figure>
@@ -87,14 +111,14 @@ function GoalWindow({title,close,children,wide}){
 
 export function GoalDialog({map,goal:p,chosen,counts,skipped,action,finished,toggleDone}){
   const quest=chosen.find(q=>q.id===p.q)
-  const frames=photosFor(map,p)
+  const frames=questGallery(map,quest,p)
   const toggle=()=>p.custom?action('togglePoint',p.id):toggleDone(p.id)
   return <GoalWindow title={p.name} close={()=>action('closeGoal')} wide={!!frames.length}>
     <div className="between goalMeta">
       <span>{quest?.name||'Моя точка'} · {floorLabel(map,p)}</span>
       {quest&&<Wiki q={quest}/>}
     </div>
-    {!!frames.length&&<Gallery key={p.id} frames={frames} name={p.name}/>}
+    {!!frames.length&&<Gallery key={p.id+frames[0][0]} frames={frames} name={p.name}/>}
     {p.tip&&p.tip!==p.name&&<p>{p.tip}</p>}
     <Counter {...{p,counts}}/>
     <div className="between goalFooter">

@@ -70,7 +70,7 @@
 .pin.own{border-radius:11px}
 .pin.quest,.pin.step,.pin.waypoint{z-index:2}
 .picking .pin{pointer-events:none}
-.pin:hover,.pin:focus-visible{outline:2px solid #fff;outline-offset:2px;z-index:3}
+.pin:hover,.pin:focus-visible,.pin.inZone{outline:2px solid #fff;outline-offset:2px;z-index:3}
 .compass,.credit{display:flex;align-items:center;position:absolute}
 #popup,#pick:not(:empty){border-radius:9px;background:#171c1ff7;border:1px solid #3c4447;color:#e3e8ea}
 #mobileRoute{display:none}
@@ -86,7 +86,7 @@
 #popup .flex{flex-wrap:wrap}
 #popup [data-action=dismiss]{float:right;margin:-5px -5px 0 5px}
 #pinTip,#pointEditor{position:absolute;z-index:6;border:1px solid #454e53;background:#181e22;color:#eef3f6;box-shadow:0 10px 32px #0009;border-radius:11px;width:min(295px,calc(100% - 18px));padding:14px 16px}
-#pinTip{pointer-events:none;border-top:2px solid var(--color,var(--accent))}
+#pinTip{pointer-events:none;border-top:2px solid var(--color,var(--accent));max-height:calc(100% - 16px);overflow:hidden}
 #pinTip .caption{color:var(--color,var(--accent));font-weight:500}
 #pinTip h3{font-size:16px;line-height:1.28;margin-top:4px;font-weight:600}
 #pinTip p{font-size:13px;line-height:1.48;color:#c5cdd1;margin-top:7px}
@@ -151,3 +151,8 @@
 .surveyHint{z-index:3;pointer-events:none}
 #viewport.split.multi~.surveyHint{bottom:14px;left:8px;font-size:10px;padding:4px 6px}
 @media(max-width:780px){#viewport.split.multi~.surveyHint{display:none}}
+
+#riskScale:not([hidden]){position:absolute;right:14px;bottom:15px;display:flex;align-items:center;gap:8px;pointer-events:none;background:#101517e8;border:1px solid #ffffff24;border-radius:6px;padding:7px 10px;color:#dce1e1;font:12px Golos}
+#riskScale i{width:88px;height:7px;background:linear-gradient(90deg,#20c98a,#fed233,#ff3334);border-radius:4px}
+#riskScale b{margin-right:3px}
+@media(max-width:780px){#riskScale:not([hidden]){bottom:102px;right:12px}}

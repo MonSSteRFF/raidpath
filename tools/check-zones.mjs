@@ -1,0 +1,85 @@
+import {chromium} from 'playwright-core'
+import {watchCanvas,painted} from './canvas-check.mjs'
+import {ensureSite} from '../server.mjs'
+import assert from 'node:assert/strict'
+
+const live=process.argv.includes('--live')
+const site=live?'https://monssterff.github.io/raidpath/':await ensureSite()+'/'
+const browser=await chromium.launch({channel:'msedge',headless:true})
+try{
+  const page=await browser.newPage({viewport:{width:1540,height:940},deviceScaleFactor:1.25})
+  await watchCanvas(page)
+  const errors=[]
+  page.on('pageerror',err=>errors.push(err.message))
+  page.setDefaultTimeout(live?25000:8000)
+  async function open(query){
+    await page.goto(site+'?map='+query)
+    await painted(page,'#base canvas.planDrawing')
+  }
+  const action=(a,id)=>page.locator('[data-action="'+a+'"]'+(id?'[data-id="'+id+'"]':'')+':visible').first().click()
+  const pin=name=>page.locator('.pin[aria-label^="'+name+'"]')
+  const over=async(x,y)=>{
+    const point=await page.locator('#base').evaluate((base,[x,y])=>{
+      const r=base.getBoundingClientRect(),{tx,ty,zoom}=base.dataset
+      return [r.x+Number(tx)+zoom*x,r.y+Number(ty)+zoom*y]
+    },[x,y])
+    await page.mouse.move(...point)
+  }
+  await open('customs&q=&layers=')
+  await action('section','enemies')
+  await action('boss','Решала')
+  await page.waitForFunction(()=>document.querySelectorAll('.pin[aria-label^="Решала"]').length===7)
+  assert.equal(await pin('The Goons').count(),0)
+  assert.equal(new URL(page.url()).searchParams.get('bosses'),'Решала')
+  await over(235,604)
+  await page.waitForSelector('#base .zoneHighlight')
+  await page.waitForSelector('.pin.inZone')
+  assert.match(await page.locator('#pinTip').innerText(),/Решала/)
+  await over(384,625)
+  await page.waitForSelector('.zoneHighlight',{state:'detached'})
+  await pin('Решала').first().hover()
+  await page.waitForSelector('#base .zoneHighlight')
+  await action('boss','The Goons')
+  await action('boss','Решала')
+  await page.reload()
+  await pin('The Goons').first().waitFor()
+  assert.match(await pin('The Goons').first().getAttribute('aria-label'),/Knight, Big Pipe, Birdeye/)
+  assert.equal(await pin('Решала').count(),0)
+  await action('groupOff','enemies')
+  await action('section','enemies')
+  await action('layer','bots')
+  await pin('ЧВК-боты').first().waitFor()
+  await action('groupOn','enemies')
+  await pin('Решала').first().waitFor()
+  assert.ok(!new URL(page.url()).searchParams.has('bosses'))
+  await open('interchange&q=success&done=book1&layers=finished,labels')
+  await action('groupOff','map')
+  await page.locator('.pin[data-goal="book1"][data-finished="true"]').waitFor()
+  assert.ok(await page.locator('#path').evaluate(c=>c.sample.labels>0))
+  assert.equal(await page.locator('[data-action=layer][data-id=labels],[data-action=layer][data-id=finished]').count(),0)
+  await action('groupOn','access')
+  assert.ok(new URL(page.url()).searchParams.get('layers').includes('keys'))
+  await action('groupOff','access')
+  assert.equal(await page.locator('.pin[data-goal="book1"][data-finished="true"]').count(),1)
+  await open('lab&q=&floor=1&route=1&via=248,151,1,0,A&via=301,399,1,0,B')
+  await action('routeTab','steps')
+  const stats=page.locator('.tripStats .distance')
+  const short=await stats.innerText()
+  await page.selectOption('#routeStyle','safe')
+  assert.notEqual(await stats.innerText(),short)
+  await action('heat')
+  await page.locator('#riskScale:visible').waitFor()
+  assert.equal(new URL(page.url()).searchParams.get('mode'),'safe')
+  const safe=await stats.innerText()
+  await page.reload()
+  await page.locator('#riskScale:visible').waitFor()
+  await action('routeTab','steps')
+  assert.equal(await page.inputValue('#routeStyle'),'safe')
+  assert.equal(await stats.innerText(),safe)
+  await action('heat')
+  await page.selectOption('#routeStyle','short')
+  assert.equal(await stats.innerText(),short)
+  assert.equal(await page.locator('#riskScale').isVisible(),false)
+  assert.deepEqual(errors,[])
+  console.log('Boss areas, bot filters, map labels, progress, heatmap and route preferences OK')
+}finally{await browser.close()}

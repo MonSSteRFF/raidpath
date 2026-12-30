@@ -1,8 +1,11 @@
+import {dangerModel,decode} from './pve.js'
+import {trace,sight,displayLine} from './passages.js'
+import {fineSight,linkPortals} from './survey-portals.js'
 import {surveys} from './surveys.js'
 import {ticketPairs,ticketLeg} from './ticket.js'
 export function prepare(m,graph) {
   if(m.estimated)return {grid:makeGrid(m),estimated:true,nodes:[],width:m.width,height:m.height,units:m.units,floors:m.floors}
-  const {nodes,edges,ids}=graph
+  const {nodes,edges,ids,masks}=graph
   // Attach new objectives after the surveyed nodes to preserve old start links.
   const fixed=nodes.length
   for(const p of [...m.quests.flatMap(q=>q.points),...m.exits]){
@@ -15,7 +18,7 @@ export function prepare(m,graph) {
       if(d<best){best=d;index=i}
     }
     if(index==null)continue
-    if(best===0){ids[p.id]=index;continue}
+    if(best===0||masks){ids[p.id]=index;continue}
     ids[p.id]=nodes.push([p.x,p.y,p.floor])-1
     edges.push([index,ids[p.id]])
   }
@@ -26,10 +29,41 @@ export function prepare(m,graph) {
     adj[a].push([b,len,stairs])
     adj[b].push([a,len,stairs])
   }
-  return {...graph,adj,cache:new Map()}
+  const level=masks?.map(({scale,bits})=>{
+    const w=scale*m.width,h=scale*m.height,walk=decode(bits,w*h)
+    return {scale,w,h,walk,visible:sight(w,walk)}
+  })
+  const clear=level&&(([x,y],[u,v],floor)=>{
+    if(Math.min(x,y,u,v)<0||Math.max(x,u)>=m.width||Math.max(y,v)>=m.height)return false
+    const {scale,visible}=level[floor]
+    return visible(Math.round(x*scale),Math.round(y*scale),Math.round(u*scale),Math.round(v*scale))
+  })
+  const danger=level&&dangerModel(m,f=>level[f])
+  return {...graph,adj,cache:new Map(),clear,danger,resolution:m.units}
 }
-function dijkstra(graph,src) {
-  const {nodes,adj,cache}=graph
+// Optimisation cost and physical length are separate. Safety never inflates
+// the displayed distance or the stamina-based time estimate.
+function weights(g){
+  if(g.costs)return g.costs
+  const {risk}=g.danger
+  const prices=g.nodes.map(([x,y,f])=>risk(x,y,f))
+  const penalty=r=>1+3*r*r+15*r**5
+  g.costs=g.adj.map((edges,i)=>{
+    const [x,y,f]=g.nodes[i]
+    return edges.map(([v,length,stairs])=>{
+      const [u,w]=g.nodes[v]
+      const n=stairs!=null||g.portal?1:Math.max(1,Math.ceil(length/1.5))
+      let cost=(penalty(prices[i])+penalty(prices[v]))/2
+      for(let j=1;j<n;j++)cost+=penalty(risk(x+(u-x)*j/n,y+(w-y)*j/n,f))
+      return length*cost/n
+    })
+  })
+  return g.costs
+}
+function dijkstra(graph,src,safe) {
+  const {nodes,adj}=graph
+  const cache=safe?(graph.safeCache??=new Map()):graph.cache
+  const costs=safe?weights(graph):null
   if(cache.has(src))return cache.get(src)
   const dist=new Float64Array(nodes.length).fill(Infinity)
   const prev=new Int32Array(nodes.length).fill(-1)
@@ -48,8 +82,9 @@ function dijkstra(graph,src) {
       heap[p]=tail
     }
     if(dist[u]<cost)continue
-    for(const [v,len] of adj[u]){
-      const next=cost+len
+    for(let i=0;i<adj[u].length;i++){
+      const [v,len]=adj[u][i]
+      const next=cost+(costs?costs[u][i]:len)
       if(next>=dist[v])continue
       dist[v]=next;prev[v]=u
       let p=heap.length
@@ -129,31 +164,39 @@ export function routeGoals(points){
 export function distanceLeft(route,finished){
   return route.steps.reduce((sum,s)=>s.stop&&!finished(s.stop)?sum+s.meters:sum,0)
 }
-export function plan(graph, points, start=null, finish=null) {
+function meters(g,row,a,b,safe){
+  if(!safe)return row.dist[b]
+  let length=0
+  for(let i=b;i!==a;i=row.prev[i])length+=g.adj[i].find(e=>e[0]===row.prev[i])[1]
+  return length
+}
+export function plan(graph, points, start=null, finish=null, mode='short') {
+  const safe=mode==='safe'&&!!(graph.grid||graph).danger
   points=routeGoals(points)
-  if(graph.estimated)return approximate(graph,points,start,finish)
+  if(graph.estimated)return approximate(graph,points,start,finish,safe)
   const {ids,nodes,adj}=graph
   const choice=points.find(p=>p.alternative)
   if(choice){
     const [x,y]=choice.alternative
     const trials=[{...choice,alternative:null},{...choice,alternative:null,x,y,node:ids[choice.id+'-alt']}]
-    return trials.map(option=>plan(graph,points.map(p=>p===choice?option:p),start,finish))
-      .reduce((a,b)=>a.distance<=b.distance?a:b)
+    return trials.map(option=>plan(graph,points.map(p=>p===choice?option:p),start,finish,mode))
+      .reduce((a,b)=>a.cost<=b.cost?a:b)
   }
   const node=p=>p.node??ids[p.id]
   if([start,...points,finish].some(p=>p && !nodes[node(p)]))throw Error('Для точки не найден проход')
-  const rows=points.map(p=>dijkstra(graph,node(p)).dist)
+  const rows=points.map(p=>dijkstra(graph,node(p),safe).dist)
   const order=orderStops(rows.map(r=>points.map(p=>r[node(p)])),
     rows.map(r=>start?r[node(start)]:0), rows.map(r=>finish?r[node(finish)]:0))
   const stops=[start,...order.map(i=>points[i]),finish].filter(Boolean)
   const segments=[],steps=[]
-  let distance=0
+  let distance=0,cost=0
   for(let i=0;i<stops.length;i++){
     const stop=stops[i],before=distance
     if(i>0){
-      const a=node(stops[i-1]),b=node(stop),{prev,dist}=dijkstra(graph,a)
+      const a=node(stops[i-1]),b=node(stop),row=dijkstra(graph,a,safe),{prev,dist}=row
       if(!Number.isFinite(dist[b]))throw Error('Нет связного прохода до цели «'+stop.name+'»')
-      distance+=dist[b]
+      cost+=dist[b]
+      distance+=meters(graph,row,a,b,safe)
       const path=[]
       for(let v=b;v!==-1;v=prev[v])path.push(v)
       path.reverse()
@@ -173,7 +216,8 @@ export function plan(graph, points, start=null, finish=null) {
     }
     steps.push({stop,number:i+1,meters:distance-before})
   }
-  return {stops,segments,steps,distance,exact:points.length<=16}
+  for(const s of segments)s.displayPts=displayLine(s.pts,s.floor,graph,safe)
+  return {stops,segments,steps,distance,cost,safe,exact:points.length<=16}
 }
 
 // Survey masks only include passages connected to the primary walk network.
@@ -187,11 +231,16 @@ function makeGrid(m){
     adj[a].push([b,d,stair])
     adj[b].push([a,d,stair])
   }
+  const levels=[]
   for(const [f,str] of masks.entries()){
-    const bytes=atob(str),walls=new Set(survey.walls?.[f])
+    const walls=new Set(survey.walls?.[f])
+    const blocked=new Set(survey.diagonals?.[f])
+    const walk=decode(str,w*h),edges=walk.slice()
+    for(const k of walls)edges[k>>1]=0
+    levels.push({w,h,walk,edges})
     const across=i=>!walls.has(i*2),down=i=>!walls.has(i*2+1)
     for(let i=0;i<w*h;i++){
-      if(!(bytes.charCodeAt(i>>3)&(1<<(i&7))))continue
+      if(!walk[i])continue
       const x=i%w,y=Math.floor(i/w),k=i+f*w*h
       const a=index[k]=nodes.length
       nodes.push([(x+.5)*dx,(y+.5)*dy,f]);adj.push([])
@@ -199,21 +248,33 @@ function makeGrid(m){
       if(y&&down(i-w))link(a,index[k-w],dy/m.units)
       if(y&&index[k-w]>=0&&down(i-w)){
         const d=Math.hypot(dx,dy)/m.units
-        if(x&&index[k-1]>=0&&across(i-1)&&down(i-w-1)&&across(i-w-1))link(a,index[k-w-1],d)
-        if(x<w-1&&index[k-w+1]>=0&&across(i)&&down(i-w+1)&&across(i-w)&& ((bytes.charCodeAt((i+1)>>3) >> ((i+1)&7))&1))link(a,index[k-w+1],d)
+        if(x&&!blocked.has((i-w-1)*2)&&index[k-1]>=0&&across(i-1)&&down(i-w-1)&&across(i-w-1))link(a,index[k-w-1],d)
+        if(x<w-1&&!blocked.has((i-w+1)*2+1)&&index[k-w+1]>=0&&across(i)&&down(i-w+1)&&across(i-w)&&walk[i+1])link(a,index[k-w+1],d)
       }
     }
   }
+  const detailed=fineSight(survey),baseCount=nodes.length
+  linkPortals({survey,index,nodes,adj,link,units:m.units})
+  function clear([x,y],[u,v],f){
+    const l=Math.floor(x/dx),r=Math.floor(u/dx),t=Math.floor(y/dy),b=Math.floor(v/dy)
+    if(Math.min(l,r,t,b)<0||Math.max(l,r)>=w||Math.max(t,b)>=h||index[(f*h+t)*w+l]<0)return false
+    return trace(l,t,r,b,(a,b,c,d)=>{
+      const from=index[(f*h+b)*w+a],to=index[(f*h+d)*w+c]
+      return adj[from]?.some(edge=>edge[0]===to&&edge[2]==null)
+    })&&detailed([x,y],[u,v],f)
+  }
   const snap=({x,y,floor})=>{
     const col=Math.floor(x/dx),row=Math.floor(y/dy)
-    let id=-1,d=Math.max(9*m.units,dx*2)
+    let id=-1,d=Math.max(9*m.units,dx*2),seen=-1,sightDistance=d
     const r=Math.ceil(d/Math.min(dx,dy))
     for(let v=Math.max(row-r,0);v<Math.min(h,row+r+1);v++)for(let u=Math.max(col-r,0);u<Math.min(w,col+r+1);u++){
       const n=index[(floor*h+v)*w+u]
       if(n==null||n<0)continue
       const s=Math.hypot(nodes[n][0]-x,nodes[n][1]-y)
       if(s<d){id=n;d=s}
+      if(s<sightDistance&&detailed([x,y],nodes[n],floor)){seen=n;sightDistance=s}
     }
+    if(seen>=0)return seen
     if(id<0){
       // A quest can refer to an inaccessible object or lie outside the play
       // boundary. Route to the nearest approach on that floor, never across it.
@@ -231,7 +292,7 @@ function makeGrid(m){
     const a=snap({x,y,floor}),b=snap({x:u,y:v,floor:f})
     link(a,b,Math.hypot((u-x)/m.units,(v-y)/m.units,4),s)
   })
-  return {nodes,adj,snap,cache:new Map()}
+  return {nodes,adj,snap,cache:new Map(),baseCount,portal:new WeakSet(),clear,resolution:Math.max(dx,dy),danger:dangerModel(m,f=>levels[f])}
 }
 // Preserve guide dependencies. Insert optional stops at the cheapest detour
 // between stages, without moving the timed extraction away from the end.
@@ -255,7 +316,7 @@ function guideOrder(points,cost){
   }
   return seq
 }
-function approximate(graph,points,start,finish){
+function approximate(graph,points,start,finish,safe){
   const g=graph.grid
   const all=[...new Set([start,...points,finish].filter(Boolean))]
   const snapped=new Map(all.map(p=>[p,g?g.snap(p):-1]))
@@ -265,7 +326,7 @@ function approximate(graph,points,start,finish){
   const lengths=new Map()
   const scripted=points.length>0&&points.every(p=>p.stage!=null)
   if(!scripted)for(const a of all){
-    const row=node(a)>=0?dijkstra(g,node(a)).dist:null
+    const row=node(a)>=0?dijkstra(g,node(a),safe).dist:null
     lengths.set(a,new Map(all.map(b=>{
       const length=row?.[node(b)]
       return [b,node(a)===node(b)||!Number.isFinite(length)?dist(a,b):length+offset(a)+offset(b)]
@@ -278,27 +339,20 @@ function approximate(graph,points,start,finish){
   const stops=[start,...order.map(i=>points[i]),finish].filter(Boolean)
   const segments=[],steps=[]
   let distance=0,direct=false,approach=false
-  function approachLine(p,line,first){
-    const from=[p.x,p.y]
-    if(offset(p)<=3){
-      if(first)line.pts.unshift(from)
-      else line.pts.push(from)
-      return
-    }
-    approach=true
-    // Do not suggest walking through walls, water or a map boundary.
-    if(offset(p)>18){direct=true;return}
-    const to=g.nodes[node(p)].slice(0,2)
-    segments.push({target:line.target,floor:p.floor,pts:first?[from,to]:[to,from],bearing:true})
+  function approachLine(p){
+    // End the track at the last confirmed walkable cell. A quest item
+    // inside a wall or outside the surveyed area remains an independent pin.
+    if(offset(p)>3)approach=true
+    if(offset(p)>18)direct=true
   }
   for(const [i,p] of stops.entries()){
     const before=distance
     if(i){
       const a=stops[i-1]
       const traced=ticketLeg(a,p)
-      const row=!traced&&node(a)>=0?dijkstra(g,node(a)):null
+      const row=!traced&&node(a)>=0?dijkstra(g,node(a),safe):null
       if(traced){
-        segments.push({target:p,floor:0,pts:traced})
+        segments.push({target:p,floor:0,pts:traced,traced:true})
         for(let j=1;j<traced.length;j++){
           const [x,y]=traced[j-1],[u,v]=traced[j]
           distance+=Math.hypot(u-x,v-y)/graph.units
@@ -307,11 +361,11 @@ function approximate(graph,points,start,finish){
         distance+=dist(a,p)
         direct=true
       }else{
-        distance+=node(a)===node(p)?dist(a,p):row.dist[node(p)]+offset(a)+offset(p)
+        distance+=node(a)===node(p)?dist(a,p):meters(g,row,node(a),node(p),safe)+offset(a)+offset(p)
         const path=[]
         for(let v=node(p);v!==-1;v=row.prev[v])path.push(v)
         let line={target:p,floor:a.floor,pts:[]}
-        approachLine(a,line,true)
+        approachLine(a)
         segments.push(line)
         let last
         for(const v of path.reverse()){
@@ -323,12 +377,15 @@ function approximate(graph,points,start,finish){
             line={target:p,floor,pts:[]}
             segments.push(line)
           }
-          line.pts.push([x,y]);last=v
+          const pt=[x,y]
+          if(v>=g.baseCount)g.portal.add(pt)
+          line.pts.push(pt);last=v
         }
-        approachLine(p,line,false)
+        approachLine(p)
       }
     }
     steps.push({stop:p,number:i+1,meters:distance-before})
   }
-  return {stops,segments,steps,distance,exact:!guide&&points.length<=16,estimated:true,direct,approach,guided:!!guide}
+  for(const s of segments)if(!s.traced)s.displayPts=displayLine(s.pts,s.floor,g,safe)
+  return {stops,segments,steps,distance,safe,exact:!guide&&points.length<=16,estimated:true,direct,approach,guided:!!guide}
 }
