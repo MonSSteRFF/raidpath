@@ -1,0 +1,31 @@
+{
+  "name": "raidpath",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node tools/ui.mjs",
+    "start": "node server.mjs",
+    "map": "node link.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check:pages": "node tools/check-pages.mjs",
+    "check:ui": "node tools/browser.mjs && node tools/check-atlas.mjs",
+    "catalog": "node tools/import.mjs && node tools/survey.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/golos-text": "^6.0.0",
+    "@fontsource/ibm-plex-mono": "^6.0.1",
+    "@fontsource/oswald": "^6.0.1",
+    "@mantine/core": "^8.3.18",
+    "@mantine/hooks": "^8.3.18",
+    "@resvg/resvg-js": "^2.6.2",
+    "esbuild": "^0.27.7",
+    "lucide-static": "^1.97.0",
+    "playwright-core": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.34.5"
+  }
+}

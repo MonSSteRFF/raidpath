@@ -1,0 +1,38 @@
+// Executed only by the standalone offline smoke test, in an isolated WebView profile.
+window.addEventListener('load',async()=>{
+  if(location.protocol==='about:')return
+  try{
+    if(location.origin!=='http://127.0.0.1:4173')throw Error()
+    const embedded=async path=>{
+      const response=await fetch(path,{cache:'no-store'})
+      if(response.headers.get('X-RaidPath-Source')!=='embedded')throw Error()
+      return response
+    }
+    if((await embedded('/health')).status!==404)throw Error()
+    if((await embedded('/?map=lab')).status!==200)throw Error()
+    if(!location.search){
+      if(!document.querySelector('.planner') || document.querySelectorAll('.location').length!==15)throw Error()
+      localStorage.setItem('raidpath:lab-done',JSON.stringify(['test']))
+      location.replace('/?map=lab&q=crumbs')
+      return
+    }
+    if(!document.querySelector('#mapView'))throw Error()
+
+    const {maps}=await import('/catalog.js')
+    for(const name of new Set(Object.values(maps).flatMap(m=>m.art))){
+      const img=new Image()
+      img.src='/assets/'+name+'.webp'
+      await img.decode()
+    }
+    // The map restores progress after loading its graph asynchronously.
+    for(let i=0;i<100&&!location.search.includes('done=test');i++){
+      await new Promise(resolve=>setTimeout(resolve,30))
+    }
+    if(!location.search.includes('done=test'))throw Error()
+    const graph=await (await embedded('/assets/interchange.graph.json')).json()
+    const {prepare,plan}=await import('/routing.js')
+    const m=maps.interchange
+    if(!plan(prepare(m,graph),m.quests.slice(0,3).flatMap(q=>q.points)).distance)throw Error()
+    window.ipc.postMessage('check-ok')
+  }catch{window.ipc.postMessage('check-failed')}
+})

@@ -1,0 +1,139 @@
+import {Fragment,useState} from 'react'
+import {Button,UnstyledButton as Plain,NativeSelect,Tabs,Switch} from '@mantine/core'
+import {floorLabel,goals} from './shared.js'
+import {duration} from './pace.js'
+import {Icon,Small,Search,QuestChoice,filterQuests,Selected,Objective,Counter} from './quests.jsx'
+
+export function Floors({map,action}){
+  const floors=['Все этажи',...map.floors].map((s,i)=>({value:i?String(i-1):'all',label:i===1&&map.id==='interchange'?'Паркинг':s}))
+  return <>
+    <Small className="tool" action="panel" label="Показать или скрыть панель" icon="panel-left" size={40}/>
+    <div id="floors" className="tools">
+      {map.floors.length>5?<NativeSelect id="floorChoice" aria-label="Этаж" data={floors} onChange={e=>action('floor',e.currentTarget.value)}/>:
+        floors.map(f=><Plain key={f.value} data-action="floor" data-id={f.value}>{f.label}</Plain>)}
+      {map.floors.length>1&&<Plain data-action="floor" data-id="split" title="Показать этажи рядом">{map.floors.length===3?'Три этажа':'Рядом'}</Plain>}
+    </div>
+  </>
+}
+export function Zoom(){
+  return [['fit','locate-fixed','Вписать карту'],['full','maximize','На весь экран'],['plus','plus','Приблизить'],['minus','minus','Отдалить']]
+    .map(([action,icon,label])=><Small className="tool" key={action} {...{action,icon,label}} size={40}/>)
+}
+function Quests({map,chosen,done,counts,expanded,hidden,skipped}){
+  const [filter,search]=useState('')
+  const remaining=filterQuests(map.quests.filter(q=>!chosen.includes(q)),filter)
+  return <>
+    <Search value={filter} change={search} placeholder="Поиск среди доступных"/>
+    <div className="available" aria-label="Доступные квесты">
+      {remaining.map(q=><QuestChoice key={q.id} compact selected={false} {...{q,done,counts}}/>)}
+      {!remaining.length&&<p className="caption">{filter?'Квесты не найдены':'Все квесты выбраны'}</p>}
+    </div>
+    <div className="sideHead selectedTitle"><h3>В рейде <span className="count">{chosen.length}</span></h3>
+      {!!chosen.length&&<Plain data-action="hideAll" className="link">{hidden.size?'Показать все':'Скрыть все'}</Plain>}
+    </div>
+    <div className="sideScroll picked">
+      {chosen.map(q=><Selected key={q.id} {...{q,map,done,counts,expanded,hidden,skipped}}/>)}
+      {!chosen.length&&<p className="caption">Выбери задания из списка выше.</p>}
+    </div>
+  </>
+}
+function Filters({layers,map:m,on,poi}){
+  const sizes={keys:m.keys.length,padlocks:m.padlocks.length,stairs:m.stairs.length,switches:m.switches.length,
+    bosses:m.bosses?.length||0,exits:m.exits.filter(p=>!p.transit).length,transits:m.exits.filter(p=>p.transit).length}
+  const sections={exits:'Слои карты',scavs:'Противники',[poi.caches?'caches':'weapons']:'Лут'}
+  return <>
+    <div className="jumps">{Object.entries(sections).map(([k,name])=><Plain key={k} data-action="jump" data-id={k}>{name}</Plain>)}</div>
+    <div className="sideScroll">
+      {layers.filter(([k])=>k!=='caches'||poi.caches).map(([key,name,icon,color])=>{
+        const count=sizes[key]??poi[key]?.length
+        const absent=!count&&!['labels','finished'].includes(key)
+        const active=!absent&&on.has(key)
+        return <Fragment key={key}>
+          {sections[key]&&<div className="sideHead layersHead" data-section={key}><h3>{sections[key]}</h3></div>}
+          <Plain className="layerRow" data-action="layer" data-id={key} role="switch" aria-checked={active} disabled={absent}>
+            <span className={color}><Icon name={icon} size={16}/></span>{name}
+            {absent?<small>нет данных</small>:count?<small>{count}</small>:null}
+            <Switch checked={active} readOnly size="xs" color="var(--accent)" tabIndex={-1} aria-hidden="true"/>
+          </Plain>
+          {key==='keys'&&active&&<details className="doorList"><summary>Ключи по этажам</summary>
+            {m.keys.map(([name,,,f],i)=><Plain key={i} data-action="door" data-id={i}>{m.floors[f]} · {name}</Plain>)}
+          </details>}
+          {key==='transits'&&active&&m.exits.filter(p=>p.transit).map(p=>
+            <Plain key={p.id} className="link transitLink" data-action="transit" data-id={p.id}><Icon name="locate-fixed" size={14}/>{p.name}</Plain>)}
+        </Fragment>
+      })}
+    </div>
+  </>
+}
+function Route({map,route,chosen,custom,start,finish,pending,counts,skipped,action,graphReady}){
+  return <div className="sideScroll routeBody">
+    <div className="sideHead"><h3>Старт и выход</h3></div>
+    <div className="startRow">
+      <Button variant="default" fullWidth disabled={!graphReady} data-action="start">{start?'Изменить старт':'Указать старт'}</Button>
+      {start&&<Small action="unset" label="Убрать старт" icon="x"/>}
+    </div>
+    <NativeSelect id="exit" aria-label="Завершить у выхода или перехода" value={finish?.id||''} onChange={e=>action('exit',e.currentTarget.value)}>
+      <option value="">Без выхода</option>
+      {[false,true].map(transit=><optgroup key={String(transit)} label={transit?'Переходы на другие локации':'Выходы'}>
+        {map.exits.filter(e=>e.transit===transit).map(e=><option key={e.id} value={e.id}>{e.name}</option>)}
+      </optgroup>)}
+    </NativeSelect>
+    {!!route&&<>
+      <div className="caption">{route.distance===0?'Укажи старт или выход, чтобы рассчитать путь':goals(pending.length)+' · '+(route.exact===false?'Приближённый порядок':map.estimated?'Порядок по расстоянию':'Кратчайший путь по схеме')}</div>
+      <div className="stepList">{route.steps.map((s,i)=>{
+        if(!s.stop)return <Plain className="stairStep" key={i} data-action="step" data-id={i}>
+          <Icon name={s.to>s.floor?'arrow-up':'arrow-down'} size={16}/> {map.stairs[s.stairs][6]} → {map.floors[s.to]}
+        </Plain>
+        const p=s.stop,q=chosen.find(t=>t.id===p.q)
+        return <Fragment key={i}>
+          <div className={'routeStep '+(p.custom?'own':'')}>
+            <Plain data-action="step" data-id={i}><strong>{s.number}</strong>
+              <span>{p.name}<small>{floorLabel(map,p)}{q?' · '+q.name:p.custom?' · Моя точка':''}</small></span>
+            </Plain>
+            {p.custom&&<Small action="editPoint" id={p.id} label="Изменить точку" icon="sliders-horizontal"/>}
+            {(p.q||p.custom)&&!p.limit&&<Small action={p.custom?'togglePoint':'done'} id={p.id} label={'Выполнено · '+p.name} icon="circle-check"/>}
+          </div>
+          <Counter {...{p,counts,skipped}}/>
+        </Fragment>
+      })}</div>
+    </>}
+    {chosen.flatMap(q=>q.points).filter(p=>skipped.has(p.id)).map(p=><Plain key={p.id} className="link addStop" data-action="skip" data-id={p.id}>Вернуть · {p.name} ({counts[p.id]}/{p.limit})</Plain>)}
+    <div className="sideHead customHead"><h3>Мои точки <span className="count">{custom.length}</span></h3>
+      <Plain className="link" disabled={!graphReady} data-action="pickPoint">Добавить</Plain></div>
+    {custom.map(p=><Objective key={p.id} {...{p,map}}>
+      <Small action="editPoint" id={p.id} icon="sliders-horizontal" label="Изменить точку"/>
+      <Small action="deletePoint" id={p.id} icon="trash-2" label="Удалить точку"/>
+    </Objective>)}
+    {!custom.length&&<p className="caption">Нажми ПКМ на карте, чтобы добавить остановку.</p>}
+    {route&&<p className="hint">Проверь ключи и доступность выхода в рейде. На схеме нет мелких преград.</p>}
+  </div>
+}
+
+export function Panel(props){
+  const {tab,map,pending,routing,time,meters,profile,route,pace,chosen,done,graphReady}=props
+  return <>
+    <Tabs value={tab} color="var(--accent)" keepMounted={false} className="mapTabs">
+      <Tabs.List grow>
+        {[['quests','Квесты'],['filters','Фильтры'],['steps','Маршрут']].map(([value,label])=>
+          <Tabs.Tab key={value} value={value} data-action="routeTab" data-id={value}>{label}</Tabs.Tab>)}
+        <Small action="panel" label="Скрыть панель" className="panelClose" icon="x"/>
+      </Tabs.List>
+      <Tabs.Panel value="quests" className={'questPanel '+(chosen.length?'hasSelection':'')}><Quests {...props}/></Tabs.Panel>
+      <Tabs.Panel value="filters"><Filters {...props}/></Tabs.Panel>
+      <Tabs.Panel value="steps"><Route {...props}/></Tabs.Panel>
+    </Tabs>
+    <div className="sideBottom">
+      {time&&<Plain className="tripStats" data-action="pace" aria-haspopup="dialog" title="Расчёт времени и настройки темпа">
+        <span className="between"><span className="distance">{meters}</span><strong className="travelTime">≈ {duration(time.seconds)}</strong></span>
+        <span className="between"><span>{profile}</span><span>{pace.reserve?'С запасом '+duration(time.budget):'Настроить темп'}</span></span>
+      </Plain>}
+      {routing&&map.estimated&&<p className="routeWarning">{route?.direct?'Пунктиром показано направление по прямой там, где нет данных о проходах.':'Путь приблизительный. Часть стен и дверей не отмечена.'}</p>}
+      {!routing&&!pending.length&&chosen.some(q=>q.points.some(p=>p.unlocated&&!done.has(p.id)))&&<p className="hint">У некоторых целей нет координат. Добавь свои точки на карте.</p>}
+      {!routing&&<div className="between"><span>Целей в маршруте</span><strong>{pending.length}</strong></div>}
+      {routing&&tab!=='steps'?<Button fullWidth size="md" className="mainAction" data-action="routeTab" data-id="steps">К маршруту · {goals(pending.length)}</Button>:
+        <Button fullWidth size="md" className={routing?'':'mainAction'} variant={routing?'default':'filled'} data-action="route"
+          disabled={!routing&&(!pending.length||!graphReady)}>{routing?'Закрыть маршрут':'Построить маршрут'}</Button>}
+    </div>
+  </>
+}
+

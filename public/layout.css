@@ -1,0 +1,147 @@
+body{background:var(--bg);color:#edf0f2;font:14px Golos,Arial,sans-serif}
+:root{--accent-tint:color-mix(in srgb,var(--accent) 11%,var(--bg));--accent-hover:color-mix(in srgb,var(--accent),white 16%)}
+#header .top{gap:26px}
+#header nav{margin-left:20px;gap:24px}
+#header nav button{height:100%;font-size:14px}
+#header .rightActions{gap:10px}
+#header .rightActions [data-action=share]{height:34px}
+.jumps button{text-align:center}
+.mantine-CheckboxIndicator-indicator{border-radius:4px}
+#header .rightActions .mantine-ActionIcon-root{height:34px}
+#header .rightActions .icon{width:18px;height:18px}
+.mapPicker{width:215px;min-width:0}
+.mantine-Input-input{background:#1b2023;color:#e3e7e8;border-color:#393f43;font-size:14px}
+.mantine-Input-input:focus{border-color:var(--accent)}
+.mantine-Input-input option{background:#22272a;color:#eee}
+.mantine-Button-root[data-variant=default]{background:#22282c;border:1px solid #383f44;color:#d9dfe1}
+.mantine-Button-root[data-variant=default]:hover{background:#30373d;color:white}
+.mantine-ActionIcon-root{flex:none;color:#a6b0b6}
+.mantine-ActionIcon-root:not(:disabled):hover{background:#2c3338;color:white}
+.mantine-Button-root.mainAction:not(:disabled){background:var(--accent);color:#141c15}
+.mantine-Button-root.mainAction:hover:not(:disabled),.primary:hover:not(:disabled){background:var(--accent-hover)}
+.mantine-Modal-content,.mantine-Modal-header{background:var(--card);color:#f3f5f6}
+.mantine-Modal-title{font-size:20px;font-weight:600}
+.mantine-Switch-label{line-height:1.55}
+.settingsTitle{font-size:14px;color:#c5ccce}
+.swatches{display:flex;gap:14px;margin:12px 0 25px;color:#0f191c}
+.swatches button[aria-pressed=true]{outline:1px solid var(--accent);outline-offset:3px}
+.location[aria-pressed=true],.choice:has([aria-checked=true]),#quests .quest[aria-checked=true]{background:var(--accent-tint)}
+#quests .quest[aria-checked=true]{background:none}
+.locationImage{background-color:#262e31}
+.list>.mantine-TextInput-root{margin:15px 0}
+#trader{font-size:13px}
+.choice{display:flex;align-items:center;position:relative;padding-right:12px;gap:5px}
+.choice+.choice{border-top:1px solid var(--line)}
+.choice .quest{flex:1;min-width:0;gap:9px}
+.choice .quest .qname{overflow-wrap:anywhere;flex:1}
+.choice .quest:hover,#quests .choice .quest:hover{background:none;color:var(--accent)}
+.choice:hover{background-color:#1d2326}
+.choice:has([aria-checked=true]):hover{background-color:color-mix(in srgb,var(--accent) 16%,var(--bg))}
+.wiki.mantine-Anchor-root,#popup .wiki{font:12px Golos;color:#a1abad;display:inline-flex;align-items:center;white-space:nowrap;gap:1px;padding-block:6px;flex-shrink:0}
+.wiki.mantine-Anchor-root:hover,#popup .wiki:hover{color:var(--accent)}
+.summaryRow{gap:4px}
+.summaryRow .flex{gap:6px;padding-right:4px}
+.summaryRow b{font-size:14px}
+.objective .target{font-size:13px}
+.mantine-CheckboxIndicator-indicator{flex-shrink:0}
+.mantine-CheckboxIndicator-indicator:not([data-checked]){background:transparent;border-color:#515d64}
+.mantine-CheckboxIndicator-indicator[data-checked]{background:var(--accent);border-color:var(--accent)}
+.mantine-CheckboxIndicator-indicator svg{color:#141916}
+footer button.mantine-UnstyledButton-root{color:#909ba1;font-size:12px}
+#side{width:clamp(338px,25vw,390px)}
+.mapTabs{flex:1;min-height:0;display:flex;flex-direction:column}
+.mapTabs .mantine-Tabs-list{display:flex;align-items:center;flex:none;padding-inline:12px;flex-wrap:nowrap}
+.mapTabs .mantine-Tabs-list:before{border-color:var(--line)}
+.mapTabs .mantine-Tabs-tab{height:51px;font-size:14px;font-weight:550;letter-spacing:-.25px;color:#adb6bc;padding-inline:10px}
+.mapTabs .mantine-Tabs-tab[data-active]{color:var(--accent)}
+.mapTabs .mantine-Tabs-panel:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:0}
+.mapTabs .mantine-Tabs-panel[hidden]{display:none}
+.questPanel>.mantine-TextInput-root{margin:16px 16px 6px}
+.questPanel .mantine-Input-input{height:37px;min-height:37px;font-size:13px}
+.available{overflow:auto;min-height:50px;flex:1;padding:0 16px}
+.hasSelection .available{flex:0 1 36%}
+.available .choice{padding:0 2px 0 0}
+.available .choice .quest{padding:10px 6px 10px 1px}
+.available .qname{font-size:14px}
+.available .qname small{font-size:11.5px}
+.available .quest>.icon{color:var(--accent)}
+.available .choice+.choice{border-color:#292f32}
+.sideHead.selectedTitle{margin:0;padding:14px 18px 10px;border-top:1px solid #34393d;border-bottom:1px solid #2a3033;background:#1a1e20}
+.sideHead h3{font-size:16px}
+.sideScroll{padding-inline:17px}
+.sideScroll.picked{padding-top:0;flex:0 1 auto}
+.hasSelection .sideScroll.picked{flex:1 0 25%;min-height:60px}
+.mapQuest .summaryRow .flex{gap:6px;min-height:46px}
+.mapQuest .summaryRow .flex>.icon{margin-left:0}
+.mapQuest .summaryRow .mantine-ActionIcon-root{width:24px}
+.mapQuest .objective .target{padding:6px 0}
+.mapQuest.hiddenQ .objectives{opacity:.6}
+.sideBottom{padding:13px 17px 17px;flex:none}
+.sideBottom .tripStats{margin:0 0 12px;width:100%;padding:0;gap:5px;border:none}
+.sideBottom .tripStats .between{margin-bottom:0;font-size:12px}
+.sideBottom .tripStats .travelTime{color:var(--accent)}
+.sideBottom .routeWarning,.sideBottom .hint{padding:0;margin:0 0 10px}
+.routeStep>button:first-child{min-width:0;overflow-wrap:anywhere}
+.routeStep>.mantine-ActionIcon-root{width:26px}
+.startRow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.layerRow{text-align:left;gap:9px}
+.layerRow .mantine-Switch-root{margin-left:auto;pointer-events:none}
+.layerRow .mantine-Switch-thumb{background:#e5e9e9}
+.layerRow[aria-checked=true] .mantine-Switch-thumb{background:#21281e;border-color:transparent}
+.jumps{margin-top:14px;gap:5px}
+.jumps button{font-size:12px}
+.panelClose.mantine-ActionIcon-root{display:none}
+.topTools .tool span{display:inline-flex}
+.topTools .tool,.mapButtons .tool{color:#e1e6e9}
+#popup [aria-checked=true]{border-color:var(--accent)}
+.pin[aria-checked=true]{background:var(--accent-tint);box-shadow:0 0 0 2px #14201b,0 0 0 3px var(--accent)}
+#floors .mantine-NativeSelect-root{min-width:0}
+#floors .mantine-Input-input{font-size:13px}
+@media(max-width:1050px){
+  #side{width:324px}
+  #header .top{gap:16px}
+  #header nav{margin-left:0;gap:14px}
+  .mapPicker{width:185px}
+}
+@media(max-width:960px){
+  .rightActions .mantine-ActionIcon-icon,.rightActions .mantine-Button-inner,.rightActions .mantine-Button-section{display:inline-flex}
+  .rightActions [data-action=share]{width:34px;padding:0}
+  .rightActions [data-action=share] .mantine-Button-section{margin:0}
+  #header .rightActions{gap:4px}
+}
+@media(max-width:780px){
+  #side{width:min(360px,94vw)}
+  .panelClose.mantine-ActionIcon-root{display:inline-flex}
+  #header .top{gap:10px;padding-inline:12px;width:100%}
+  #header nav button{font-size:13px}
+  #header .brand{gap:4px}
+  #header .brand svg{width:24px}
+  .map .brand b{display:none}
+  .map #header nav [data-action=map]{display:none}
+  .mapPicker{flex:1;max-width:230px}
+  .mapPicker select{font-size:13px}
+  #side .mantine-Tabs-tab{padding-inline:4px;font-size:13px}
+  .swatches{gap:10px}
+}
+@media(max-width:565px){
+  #header .top{gap:6px;padding-inline:8px}
+  #header nav{gap:10px}
+  .map #header nav,.home #header nav [data-action=home]{display:none}
+  #header .brand{margin-right:4px}
+  .mapPicker{max-width:none}
+  .choice{gap:2px;padding-right:6px}
+  .choice .quest{padding-inline:6px}
+  .summary{padding:15px}
+  .tools .mantine-NativeSelect-root{max-width:60%}
+  #floors button{flex:1 1 auto}
+  #floors{overflow-x:auto}
+  .map #header .rightActions [data-action=share] .mantine-Button-section{margin-inline:0}
+}
+@media(max-height:650px){
+  .mapTabs .mantine-Tabs-tab{height:38px}
+  .sideBottom{padding-block:8px}
+  .questPanel>.mantine-TextInput-root{margin-block:7px}
+  .sideHead.selectedTitle{padding-block:6px}
+  .mapTabs .questPanel{overflow:auto}
+}
+

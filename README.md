@@ -1,0 +1,33 @@
+<p align="center">
+  <img src="public/assets/mark.svg" width="54" alt="">
+</p>
+<h1 align="center">RaidPath</h1>
+<p align="center">
+  An interactive raid planner for Escape from Tarkov.<br>
+  Pick your quests, add a few stops for loot, and find your way to extraction.
+</p>
+<p align="center">
+  <strong><a href="https://monssterff.github.io/raidpath/">Open RaidPath</a></strong> &nbsp; · &nbsp;
+  <a href="https://monssterff.github.io/raidpath/?map=interchange&amp;q=success,minibus,files&amp;route=1">Try an Interchange route</a>
+</p>
+
+[![An eight-stop Interchange route with floor changes, distance and travel time](docs/screenshots/interchange.png)](https://monssterff.github.io/raidpath/?map=interchange&q=success,minibus,files&route=1)
+
+### Plan a raid
+
+- Search quests across **15 locations**. Check off individual objectives or update a kill counter as you go.
+- Right-click to add a stop. Pick a starting point and an extract to see the route, distance, and estimated travel time.
+- Compare floors side by side. Toggle loot, locked doors, boss areas, and transits while the route stays visible.
+- Share your plan with a link. Progress and preferences stay on your device.
+
+| Quest planner | The Lab · Three floors |
+| :---: | :---: |
+| [![Choosing quests and tracking individual objectives](docs/screenshots/planner.png)](docs/screenshots/planner.png) | [![Lab floor plans with filters and a route](docs/screenshots/lab.png)](docs/screenshots/lab.png) |
+
+### Run locally
+
+The interface is in Russian. Open the [web app](https://monssterff.github.io/raidpath/) or run `npm start` with Node.js 22+ and visit [localhost](http://127.0.0.1:4173/).
+
+For a standalone Windows build, run `.\Build.ps1` with Rust MSVC and Visual Studio Build Tools. The resulting `RaidPath.exe` embeds the site and maps, uses WebView2, and runs offline. [Build notes and credits](docs/credits.md)
+
+<sub>Unofficial fan project. Escape from Tarkov belongs to Battlestate Games. Map data by <a href="https://tarkov.dev/">Tarkov.dev</a> and contributors. Adapted plans by <a href="https://github.com/the-hideout/tarkov-dev-svg-maps">Shebuka and contributors</a> under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Routes are estimates and may miss obstacles or access restrictions.</sub>

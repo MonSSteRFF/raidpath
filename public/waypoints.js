@@ -1,0 +1,45 @@
+// Coordinates belong to the map, never to the screen or a particular graph build.
+export const maxWaypoints=48
+
+export function nearestPassage(graph,x,y,floor){
+  if(graph.estimated){
+    if(x<0||y<0||x>graph.width||y>graph.height||!graph.floors[floor])return null
+    return {node:graph.nodes.push([Math.round(x),Math.round(y),floor])-1,distance:0}
+  }
+  let distance=Infinity,node
+  graph.nodes.forEach(([u,v,f],i)=>{
+    if(f!==floor)return
+    const d=Math.hypot(u-x,v-y)
+    if(d<distance){distance=d;node=i}
+  })
+  return distance<=32?{node,distance}:null
+}
+
+export function defaultFloor(map,x,y){
+  return map.id==='interchange'&&(x<138||y<260||x>705||y>584)?0:map.main
+}
+
+export function encodePoint(p){
+  return [p.x,p.y,p.floor,Number(p.finished),p.name].join(',')
+}
+
+export function decodePoints(data,map,graph){
+  if(!Array.isArray(data))return []
+  const result=[]
+  for(const entry of data.slice(0,maxWaypoints)){
+    if(typeof entry!=='string')continue
+    const match=/^(\d{1,4}),(\d{1,4}),(\d{1,2}),([01]),(.{1,48})$/u.exec(entry)
+    if(!match)continue
+    const [,u,v,z,completed,label]=match
+    const x=Number(u),y=Number(v),floor=Number(z),name=label.trim()
+    if(!name||!map.floors[floor]||x>map.width||y>map.height)continue
+    const snap=nearestPassage(graph,x,y,floor)
+    if(!snap)continue
+    result.push({custom:true,id:'via-'+result.length,x,y,floor,name,finished:completed==='1',...snap})
+  }
+  return result
+}
+
+export function escapeText(text){
+  return text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+}
