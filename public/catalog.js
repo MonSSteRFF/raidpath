@@ -1,3 +1,4 @@
+import {ticketRoute,terminalLabels} from './ticket.js'
 import {surveys} from './surveys.js'
 import {atlas} from './atlas.js'
 const point = (id, name, floor, x, y, tip, variants) => ({ id, name, floor, x, y, tip, variants })
@@ -225,8 +226,9 @@ maps.woods.quests.unshift(fieldQuest('invitation','На поводу. Пригл
 maps.terminal.quests.push(fieldQuest('ticket','Билет','Сюжет',[
   unused('terminal-power','Проверить электрощиты и восстановить питание'),
   point('terminal-pier','Дверь к пирсу',0,679,891,'Нужен ключ от двери к пирсу. После открытия иди к кораблю.'),
-  unused('zubr','Эвакуироваться на «Зубре»')
-],['The Ticket']))
+  point('zubr','Эвакуироваться на «Зубре»',0,719,623,'Зона эвакуации в конце пирса.')
+],['The Ticket']),fieldQuest('ticket-route','Билет (маршрут)','Сюжет',ticketRoute,['The Ticket','Terminal walkthrough']))
+maps.terminal.labels.push(...terminalLabels)
 maps['end-of-the-line'].quests.push(
   fieldQuest('invitation','На поводу. Приглашение','Егерь',[
     unused('boris','Пройти по знакам и найти Бориса'),
@@ -256,6 +258,7 @@ maps['end-of-the-line'].quests.push(
   fieldQuest('break-leash','Порвать повод','Егерь',[area('povodyr','Нейтрализовать Поводыря',4,329,428,1,50)]),
   fieldQuest('no-knock','Вход без стука','Егерь',[point('secret','Выйти по маршруту Поводыря',5,333,414,'Забери схему маршрута у Поводыря.')])
 )
+const sharedExits=new Set(['rail','emer','coop','pipeline'])
 export const allMaps = Object.keys(maps)
 for (const [id,m] of Object.entries(maps)) {
   m.id = id
@@ -263,13 +266,18 @@ for (const [id,m] of Object.entries(maps)) {
     m.bounds=surveys[m.base].bounds
     m.stairs=surveys[m.base].stairs
   }
-  m.exits = m.exits.map(([id,name,floor,x,y,tip,variants,transit])=>({...point(id,name,floor,x,y,tip,variants),transit:!!transit}))
+  m.exits = m.exits.map(([id,name,floor,x,y,tip,variants,transit,faction])=>{
+    const side=transit?'transit':m.id==='lab'?'pmc':faction||(sharedExits.has(id)?'shared':'pmc')
+    const label={pmc:'Выход ЧВК',scav:'Выход Диких',shared:'Выход ЧВК и Диких',transit:''}[side]
+    return {...point(id,name,floor,x,y,[label,tip].filter(Boolean).join(' · '),variants),transit:!!transit,side}
+  })
   for (const q of m.quests) for (const p of q.points) p.q = q.id
 }
 export function normalize(str) {
   return str.toLowerCase().replaceAll('ё','е').replace(/[^a-zа-я0-9]+/g,' ').trim()
 }
 export function canonicalMapId(id){
+  if(['night-factory','Завод · ночь','Завод ночь'].includes(id))return 'factory'
   if(['ground-zero-21','ground-zero-tutorial','Эпицентр 21+'].includes(id))return 'ground-zero'
   return id==='the-lab-dark'?'lab':id
 }

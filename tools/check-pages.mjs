@@ -35,7 +35,7 @@ try{
   await mkdir('tmp',{recursive:true})
   await page.goto(site)
   await page.waitForSelector('.planner')
-  assert.equal(await page.locator('.location').count(),15)
+  assert.equal(await page.locator('.location').count(),14)
   assert.equal(await page.locator('#quests .wiki').count(),await page.locator('#quests .quest').count())
   await click('expand','files')
   await shot('pages-planner')

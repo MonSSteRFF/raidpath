@@ -11,7 +11,7 @@ window.addEventListener('load',async()=>{
     if((await embedded('/health')).status!==404)throw Error()
     if((await embedded('/?map=lab')).status!==200)throw Error()
     if(!location.search){
-      if(!document.querySelector('.planner') || document.querySelectorAll('.location').length!==15)throw Error()
+      if(!document.querySelector('.planner') || document.querySelectorAll('.location').length!==14)throw Error()
       localStorage.setItem('raidpath:lab-done',JSON.stringify(['test']))
       location.replace('/?map=lab&q=crumbs')
       return
@@ -19,9 +19,9 @@ window.addEventListener('load',async()=>{
     if(!document.querySelector('#mapView'))throw Error()
 
     const {maps}=await import('/catalog.js')
-    for(const name of new Set(Object.values(maps).flatMap(m=>m.art))){
+    for(const m of Object.values(maps))for(const f of m.floors.keys()){
       const img=new Image()
-      img.src='/assets/'+name+'.webp'
+      img.src='/assets/plan-'+m.id+'-'+f+'.svg'
       await img.decode()
     }
     // The map restores progress after loading its graph asynchronously.

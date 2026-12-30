@@ -12,7 +12,7 @@ The browser loads static files from `public/`. The checked-in bundle lets the lo
 
 [Interchange](https://assets.tarkov.dev/maps/svg/Interchange.svg) and [The Lab](https://assets.tarkov.dev/maps/svg/Labs.svg) by Shebuka and [Tarkov.dev SVG Maps contributors](https://github.com/the-hideout/tarkov-dev-svg-maps/). Adaptations include rotation, colors, labels, and routing graphs. The original plans and derived cartographic material are available under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Noncommercial use only. The authors prohibit use in cheats.
 
-Additional map imagery, quest and item data come from [Tarkov.dev](https://tarkov.dev/api/), its [map metadata](https://github.com/the-hideout/tarkov-dev/blob/main/src/data/maps.json), and [TarkovLab](https://github.com/TarkovLab/TarkovData). [Tarkov Map Pro](https://tarkovmappro.com/maps/end-of-the-line/) provides depot landmarks for End of the Line. Its floor plans are schematic. Interchange and The Lab use dedicated routing graphs. Other maps use approximate paths and may show direct segments where a passage is unknown.
+Additional map imagery, quest and item data come from [Tarkov.dev](https://tarkov.dev/api/), its [map metadata](https://github.com/the-hideout/tarkov-dev/blob/main/src/data/maps.json), and [TarkovLab](https://github.com/TarkovLab/TarkovData). [Tarkov Map Pro](https://tarkovmappro.com/maps/end-of-the-line/) provides survey geometry and the six levels of End of the Line. See [map sources and limitations](maps.md) for credits, generation notes and route assumptions.
 
 ## Quest references
 

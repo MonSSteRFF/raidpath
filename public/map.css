@@ -77,26 +77,6 @@
 .paths .f0{stroke-dasharray:7 6}
 .paths .f2{stroke-dasharray:2 6}
 .paths .anchors{stroke:#dbe5e8;stroke-width:1;fill:#dbe5e8}
-.art[data-floor="all"] .level2,.art[data-floor="1"] .level2,.art[data-floor="0"] .level2,.art[data-floor="0"] .level1,.art:not([data-floor="0"]) .lab .level0,.art[data-floor="2"] .lab .level1,.art[data-floor="0"] .fixtures,.art[data-floor="2"] .fixtures{display:none}
-.art[data-floor="2"] .interchange .level1{opacity:.18}
-.art[data-floor="2"] .interchange .level0{opacity:.46}
-.planDrawing .land{fill:url(#terrain)}
-.planDrawing .water{fill:#152428;stroke:#334549}
-.planDrawing .rock{fill:#42483f}
-.planDrawing .structure,.planDrawing .building{fill:url(#lines);stroke:#111a1b;stroke-width:1}
-.planDrawing .cement{fill:#3b4445;stroke:#515c5b;stroke-width:.7}
-.planDrawing #Outdoors{fill:url(#parking);stroke:#47504f}
-.planDrawing #Garage{fill:#424c4e}
-.planDrawing .floor{fill:#475356;stroke:#829092;stroke-width:.52}
-.planDrawing .shadow{filter:drop-shadow(0 1px 5px #0e1316)}
-.planDrawing #Structure-1,.planDrawing #Structure-2{fill:#131a1c}
-.planDrawing .road_tarmac,.planDrawing .road_gravel{stroke:#384140;fill:none}
-.planDrawing .road_small{stroke-width:5}.planDrawing .road_medium{stroke-width:9}.planDrawing .road_large{stroke-width:13}
-.planDrawing .railroad{fill:none;stroke:#666658;stroke-dasharray:4 2;stroke-width:3}
-.planDrawing .powerline{fill:none;stroke:#817956;stroke-width:.9;stroke-dasharray:6 6}
-.planDrawing .danger{stroke:#aa5343;stroke-width:1;stroke-dasharray:3 2;fill:#7d39324d}
-.planDrawing .map_border{fill:none;stroke:#68716b;stroke-width:1}
-.planDrawing .fence{fill:none;stroke:#828e83;stroke-width:1.2}
 .planDrawing .labels{font:600 10px Oswald;fill:#e2ebeb;text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:#1b2225;stroke-width:1.5px;stroke-linejoin:round}
 .planDrawing .store{letter-spacing:1.5px;font-size:18px}
 .planDrawing.lab .store{font-size:12px;letter-spacing:.5px}
@@ -210,7 +190,11 @@
 .art:not(.detail) .extra{display:none}
 .planDrawing .extra{stroke-width:.7px;fill:#d1dbd7}
 .planDrawing .region{font-family:Golos,Arial,sans-serif;stroke-width:var(--label-stroke);fill:#f4f3df}
-.planDrawing image{filter:brightness(1.13)}
+.planDrawing .labels text{stroke-width:var(--label-stroke)}
+.planDrawing .labels .room{font-size:min(7px,var(--label-size))}
+.planDrawing .labels .store{font-size:min(14px,var(--label-size));letter-spacing:.06em}
+.planDrawing.lab .labels .store{font-size:min(10px,var(--label-size))}
+.planDrawing .labels .outside{font-size:min(10px,var(--label-size));letter-spacing:.04em}
 .paths .estimated{stroke-dasharray:6 6}
 #viewport.split.multi{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
 .multi .sheetBar button{font-size:11px;padding:5px;min-height:28px}

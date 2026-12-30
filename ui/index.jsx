@@ -75,7 +75,7 @@ function Planner({map,selected,done,counts}){
         </Plain>)}</div>
       </aside>
       <section className="list">
-        <header className={'locationImage '+map.id} style={map.estimated&&map.art.length?{'--art':'url(./assets/'+map.art[map.main]+'.webp)'}:undefined}>
+        <header className={'locationImage '+map.id} style={map.estimated?{'--art':'url(./assets/plan-'+map.id+'-'+map.main+'.svg)'}:undefined}>
           <h1>{map.name}</h1>
           <span>{map.reference?'Схема ориентиров':plural(map.floors.length,'уровень','уровня','уровней')} · {countQuests(map.quests.length)}</span>
         </header>

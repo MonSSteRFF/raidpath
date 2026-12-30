@@ -22,6 +22,10 @@ fn main() {
             .collect::<Vec<_>>();
         files.sort();
         for path in files.into_iter().filter(|p| p.is_file()) {
+            // The old raster survey and source SVGs are only build inputs.
+            if matches!(path.file_name().unwrap().to_str(), Some("Labs.svg" | "Interchange.svg")) {
+                continue;
+            }
             let mime = match path
                 .extension()
                 .and_then(|e| e.to_str())
@@ -32,7 +36,6 @@ fn main() {
                 "js" => "text/javascript; charset=utf-8",
                 "json" => "application/json",
                 "svg" => "image/svg+xml",
-                "webp" => "image/webp",
                 "png" => "image/png",
                 "woff2" => "font/woff2",
                 "txt" => "text/plain; charset=utf-8",

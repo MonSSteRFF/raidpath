@@ -15,9 +15,10 @@
 
 ### Plan a raid
 
-- Search quests across **15 locations**. Check off individual objectives or update a kill counter as you go.
+- Search quests across **14 locations**. Check off individual objectives or update a kill counter as you go.
 - Right-click to add a stop. Pick a starting point and an extract to see the route, distance, and estimated travel time.
-- Compare floors side by side. Toggle loot, locked doors, boss areas, and transits while the route stays visible.
+- Compare 64 floor plans in resizable views. Toggle loot, locked doors, boss areas, and transits while the route stays visible.
+- Follow [The Ticket on Terminal](https://monssterff.github.io/raidpath/?map=terminal&q=ticket-route&route=1) in story order, or track the base quest separately.
 - Share your plan with a link. Progress and preferences stay on your device.
 
 | Quest planner | The Lab · Three floors |
@@ -30,4 +31,4 @@ The interface is in Russian. Open the [web app](https://monssterff.github.io/rai
 
 For a standalone Windows build, run `.\Build.ps1` with Rust MSVC and Visual Studio Build Tools. The resulting `RaidPath.exe` embeds the site and maps, uses WebView2, and runs offline. [Build notes and credits](docs/credits.md)
 
-<sub>Unofficial fan project. Escape from Tarkov belongs to Battlestate Games. Map data by <a href="https://tarkov.dev/">Tarkov.dev</a> and contributors. Adapted plans by <a href="https://github.com/the-hideout/tarkov-dev-svg-maps">Shebuka and contributors</a> under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Routes are estimates and may miss obstacles or access restrictions.</sub>
+<sub>Unofficial fan project. Escape from Tarkov belongs to Battlestate Games. Map data by <a href="https://tarkov.dev/">Tarkov.dev</a> and contributors. Floor geometry from <a href="https://tarkovmappro.com/">Tarkov Map Pro</a> and <a href="https://github.com/the-hideout/tarkov-dev-svg-maps">Shebuka and contributors</a> under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Routes are estimates and may miss obstacles or access restrictions.</sub>

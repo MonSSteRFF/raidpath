@@ -16,7 +16,7 @@ try{
   await page.goto(url)
   const click=(a,id='')=>page.locator('[data-action="'+a+'"]'+(id?'[data-id="'+id+'"]':'')).first().click()
   const shot=async n=>{await page.waitForTimeout(280);await page.screenshot({path:'tmp/atlas-'+n+'.png'})}
-  assert.equal(await page.locator('.location').count(),15)
+  assert.equal(await page.locator('.location').count(),14)
   for(const m of Object.values(maps)){
     await click('location',m.id)
     assert.equal(await page.locator('.quest').count(),m.quests.length)

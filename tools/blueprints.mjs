@@ -1,0 +1,194 @@
+// Build inert, floor-specific vector plans. Only path geometry is imported.
+// Community geometry & attribution: see docs/maps.md. Output CC BY-NC-SA 4.0.
+import fs from 'node:fs'
+import sharp from 'sharp'
+import {Resvg} from '@resvg/resvg-js'
+import {maps} from '../public/catalog.js'
+const aliases={'streets-of-tarkov':'streets',lab:'labs','the-labyrinth':'labyrinth'}
+const decks={
+  lighthouse:['ground','floor-2nd','floor-3rd','floor-4th','floor-5th','roof'],
+  lab:['technical','ground','second-level'],
+  interchange:['ground','floor-2nd','floor-3rd'],
+  'end-of-the-line':['ground','depot-upper-level','terragroup-floor','residential-floor','medical-floor','upper-floor'],
+  icebreaker:['engine-room','engine-room-upper','storage-security','ground','helipad','gym-canteen','accommodation-lower','accommodation-mid','accommodation-upper','officers-deck','stairs-blocked','bridge','bridge-roof']
+}
+// Register the geometry against quest zone coordinates in the API.
+// Scale and origin are medians over matching landmark pairs. Interchange's
+// local indoor groups also carry a separate 40-unit offset before rotation.
+function projection(m){
+  if(m.id==='interchange')return [0,-1.00029,.99748,0,1.18,1128.01]
+  const [k,x,y]={
+    lab:[3/.575,-86.73,17.61],factory:[4.033,24.57,34.36],customs:[1.00707,7.64,266.15],
+    woods:[.95453,-36.515,-9.148],lighthouse:[1,.31,0],shoreline:[1.00027,16,279.48],
+    reserve:[.71559,19.864,75.141],'streets-of-tarkov':[.9945,.504,0],
+    'ground-zero':[.99735,70.28,.656],terminal:[1.0102,-43,-30],
+    'the-labyrinth':[4/2.115,13.71,33.58],icebreaker:[2,7.6,2],'end-of-the-line':[1,0,0]
+  }[m.id]
+  return [k,0,0,k,x,y]
+}
+// Layer order, fill, outline and thickness in drawing units.
+const inks={
+  ground:['#2c393a','#667675',.45], 'g-forest':['#253d32'],'g-earth':['#3a4039'],'g-sand':['#544e42'],
+  'g-gravel':['#454845'],'g-dirt':['#464638'],'g-stone':['#414c4e'],'g-roaddirt':['#545248'],
+  'g-asphalt':['#515d60','#718082',.2],'g-water':['#183b4b','#5b8291',.5],
+  'g-rail':['#898780'],'g-tree':['#3f5b46'],tree:['#354d3c','#53674b',.15],rock:['#50564f','#81847a',.28],
+  gbuilding:['#48585e','#9ba6a2',.32],fslab:['#455459','#87969c',.4],
+  bridge:['#4b5a5f','#829092',.13],roadramp:['#52636a'],joint:['#98a5a9'],
+  hazard:['#603d39','#c17a61',.45],boundary:['none','#a08f74',.5],
+  low:['#54646a','#819094',.08],heap:['#464841','#707468',.08],
+  struct:['#39474c','#899799',.11],barrier:['#655c49','#b5a57f',.17],
+  pipe:['#675d4e','#9e8965',.1],pipeins:['#beb3a3'],veh:['#495255','#abbbbd',.14],
+  railcar:['#655c50','#c2ac8f',.2],wagon:['#716352','#cfb597',.2],
+  cont:['#5a666e','#afbdc1',.16],furn:['#354349','#869699',.09],
+  bin:['#47564b','#8b9b8a',.15],obj:['#707c7f','#9ca7a7',.055],
+  gfence:['#9c9d8e','#a6a99a',.14],gclosed:['#1b2428','#707875',.12],
+  gwall:['#c3c4b8','#d3d9ce',.14],bwall:['#afbbb6','#d7ded6',.09],
+  iwall:['#e0e1d3','#e5e9dd',.08],fwall:['#e0e1d3','#e5e9dd',.08],
+  stair:['#417686','#a1def2',.16],stairstep:['#a4d5e0','#c8ebf3',.05],door:['#f5ba66','#ffcd88',.14]
+}
+// Quantize the survey's linear polygons. A precision of 1/20 drawing unit
+// retains door gaps and step treads without shipping redundant decimals.
+function compress(d){
+  if(/[^MLZ0-9. ,\-]/.test(d))return d
+  let out=''
+  for(const p of d.split('M')){
+    if(!p)continue
+    let a=[],x0,y0
+    for(const point of p.replace(/Z$/,'').split('L')){
+      const [x,y]=point.split(/[ ,]/).map(q=>Math.round(Number(q)*20))
+      if(!Number.isFinite(y))return d
+      if(x===x0&&y===y0)continue
+      a.push(x0==null?'M'+x+' '+y:y===y0?'h'+(x-x0):x===x0?'v'+(y-y0):'l'+(x-x0)+' '+(y-y0))
+      x0=x;y0=y
+    }
+    if(a.length>=2)out+=a.join('')+(p.endsWith('Z')?'z':'')
+  }
+  return out
+}
+function extract(s,m){
+  const paths=new Map()
+  const firstGame=s.indexOf('class="tm-game"')
+  for(const tag of s.matchAll(/<path\b[^>]*>/g)){
+    const c=tag[0].includes('id="the_ground"')?'ground':tag[0].match(/class="tm-(?:p tm-p-)?([^" ]+)/)?.[1]
+    if(!Object.hasOwn(inks,c))continue
+    const d=tag[0].match(/\sd="([^"]+)"/)?.[1]
+    if(!d||/[^MmLlHhVvCcSsQqTtAaZz0-9., +\-e\n\r]/.test(d))continue
+    // A compact canopy symbol for each surveyed tree, scaled by radius.
+    if(c==='g-tree'){
+      let crowns=''
+      for(const [,sx,sy,sr] of d.matchAll(/M([.0-9-]+) ([.0-9-]+)a([.0-9]+)/g)){
+        const x=Number(sx)+Number(sr),y=Number(sy)
+        if(x<0||y<0||x>m.width*1.25||y>m.height*1.25)continue
+        const r=Math.max(2,Math.round(Number(sr)*4))
+        crowns+='M'+Math.round(x*2)+' '+Math.round(y*2-r)+'l'+r+' '+r+'-'+r+' '+r+'-'+r+'-'+r+'z'
+      }
+      if(crowns){
+        if(!paths.has(c))paths.set(c,[])
+        paths.get(c).push(`<path class="g-tree" fill="#435e4b" stroke="#68816a" stroke-width=".34" transform="scale(.5)" d="${crowns}"/>`)
+      }
+      continue
+    }
+    const line=compress(d)
+    if(!line)continue
+    const attrs=[]
+    if(m.id==='interchange'&&firstGame>=0&&tag.index>firstGame)attrs.push('translate(-40 -40)')
+    if(line!==d)attrs.push('scale(.05)')
+    const [fill,stroke,width]=inks[c]
+    const path=`<path class="${c}" fill="${fill}"${stroke?' stroke="'+stroke+'" stroke-width="'+(width*(line===d?1:20))+'"':''}${attrs.length?' transform="'+attrs.join(' ')+'"':''} d="${line}"/>`
+    if(!paths.has(c))paths.set(c,[])
+    paths.get(c).push(path)
+  }
+  return Object.keys(inks).flatMap(k=>paths.get(k)||[]).join('\n')
+}
+// Trace the outer deck and its cut-outs where no floor slab is supplied.
+// Use four-connected pixel edges, keeping holes with the even-odd rule.
+function contour(buf,w,h){
+  const N=w+1,edges=new Map()
+  function edge(a,b){if(!edges.has(a))edges.set(a,[]);edges.get(a).push(b)}
+  for(let i=0;i<buf.length;i++)if(buf[i]){
+    const x=i%w,y=Math.floor(i/w),k=i+y
+    if(!buf[i-w])edge(k,k+1)
+    if(x===w-1||!buf[i+1])edge(k+1,k+N+1)
+    if(!buf[i+w])edge(k+N+1,k+N)
+    if(!x||!buf[i-1])edge(k+N,k)
+  }
+  let d=''
+  for(const start of edges.keys()){
+    let p=start,line='',prev=0,len=0,steps=0
+    const flush=()=>{if(len)line+=(Math.abs(prev)===N?'v':'h')+Math.sign(prev)*len}
+    do{
+      const a=edges.get(p),q=a.pop()
+      if(!a.length)edges.delete(p)
+      if(q-p!==prev){flush();prev=q-p;len=0}
+      len++;steps++;p=q
+    }while(p!==start)
+    flush()
+    if(steps>10)d+='M'+start%N+' '+Math.floor(start/N)+line+'z'
+  }
+  return d
+}
+function wrap(m,s){return `<svg xmlns="http://www.w3.org/2000/svg" width="${m.width}" height="${m.height}" viewBox="0 0 ${m.width} ${m.height}" fill-rule="evenodd" stroke-linejoin="round">${s}</svg>`}
+// Three small levels have no interior polygons in the vector survey.
+// Trace the contours of their higher-resolution floor tiles, including the
+// dark structural edges and the lighter fixtures, without embedding a bitmap.
+async function traceTiles(m,f,accent=false){
+  const prefix=m.art[f]+'_5_',tiles=fs.readdirSync('tools/data/tiles').filter(s=>s.startsWith(prefix))
+  if(!tiles.length)throw Error('Missing floor tiles for '+prefix)
+  const paths=[]
+  for(const name of tiles){
+    const [x,y]=name.slice(prefix.length,-4).split('_').map(Number)
+    const rgba=await sharp('tools/data/tiles/'+name).ensureAlpha().blur(1).raw().toBuffer()
+    for(const [cls,threshold,fill] of (accent?[['detail',51,'#546269'],['fixture',81,'#7c8987']]:[['deck',0,'#2d373e'],['detail',36,'#45545a'],['feature',65,'#5e6c6d'],['fixture',91,'#87938d']])){
+      const mask=Buffer.alloc(256*256)
+      for(let i=0;i<mask.length;i++)mask[i]=+(rgba[4*i+3]>95&&rgba[4*i]+rgba[4*i+1]+rgba[4*i+2]>=3*threshold)
+      const d=contour(mask,256,256)
+      if(d)paths.push(`<path class="${cls}" fill="${fill}" transform="translate(${x*256} ${y*256})" d="${d}"/>`)
+    }
+  }
+  return `<g transform="scale(${m.width/8192})">${paths.join('\n')}</g>`
+}
+async function slab(m,f,body){
+  if(!body)return traceTiles(m,f)
+  const scale=m.id==='lighthouse'||m.id==='woods'?1:m.units>=3?2:3,w=m.width*scale,h=m.height*scale
+  const slab=(d,color,layer)=>d?`<path class="${layer}" transform="scale(${1/scale})" fill="${color}" d="${d}"/>`:''
+  if(m.art[f]&&m.id!=='icebreaker'&&m.id!=='lab'&&m.id!=='interchange'&&m.id!=='end-of-the-line'){
+    let img=sharp('public/assets/'+m.art[f]+'.webp').ensureAlpha()
+    if(m.id==='shoreline')img=img.resize(1560*scale,1033*scale,{fit:'fill'}).extend({left:16*scale,top:279*scale,right:24*scale,bottom:288*scale,background:'#00000000'})
+    else img=img.resize(w,h,{fit:'fill'})
+    const rgba=await img.raw().toBuffer(),floor=Buffer.alloc(w*h)
+    for(let i=0;i<w*h;i++){
+      floor[i]=+(rgba[4*i+3]>130)
+    }
+    const base=slab(contour(floor,w,h),'#435258','deck')
+    if(m.id==='reserve'&&f>=2)return base+await traceTiles(m,f,true)
+    if(m.id!=='streets-of-tarkov'||f!==0)return base
+    // The underground footprint omits several cellars. Include those whose
+    // walls and fixtures are present in the detailed survey.
+    const extra=new Resvg(wrap(m,body),{fitTo:{mode:'zoom',value:scale}}).render()
+    const a=await sharp(extra.pixels,{raw:{width:w,height:h,channels:4}}).extractChannel(3).blur(scale*1.1).threshold(9).raw().toBuffer()
+    return base+slab(contour(a,w,h),'#435258','deck')
+  }
+  if(m.id==='interchange')return ''
+  const img=new Resvg(wrap(m,body),{fitTo:{mode:'zoom',value:scale}}).render()
+  const alpha=await sharp(img.pixels,{raw:{width:w,height:h,channels:4}}).extractChannel(3).blur(scale*m.units*(m.id==='lighthouse'?1.5:.7)).threshold(m.id==='lighthouse'?4:11).raw().toBuffer()
+  return slab(contour(alpha,w,h),'#39484d','deck')
+}
+for(const m of Object.values(maps)){
+  if(process.argv.length>2&&!process.argv.includes(m.id))continue
+  let s=fs.readFileSync('tools/data/pro-'+(aliases[m.id]||m.id)+'.svg','utf8')
+  if(!s.trim().endsWith('</svg>'))throw Error('Incomplete file for '+m.id)
+  s=s.replace(/<g class="tm-plans">[\s\S]*?<!--\/tm-plans-->/g,'')
+  const matrix=projection(m)
+  const parts=s.split(/<g [^>]*data-floor="([^"]+)"[^>]*>/)
+  const names=decks[m.id]||m.floors.map((_,f)=>f<m.main?({reserve:'bunkers','ground-zero':'garage',factory:'tunnels'}[m.id]||'underground'):['ground','floor-2nd','floor-3rd','floor-4th','floor-5th'][f-m.main])
+  for(const [f,k] of names.entries()){
+    const src=parts[parts.indexOf(k)+1]
+    const path=parts.includes(k)?extract(src,m):''
+    let body=path?`<g transform="matrix(${matrix.join(' ')})">${path}</g>`:''
+    if(k!=='ground')body=await slab(m,f,body)+body
+    if(!body)throw Error('No geometry for '+m.id+' '+k)
+    const file=wrap(m,'<!-- Geometry adapted from Tarkov Map Pro and tarkov.dev, CC BY-NC-SA 4.0. See docs/maps.md -->\n'+body)
+    fs.writeFileSync(`public/assets/plan-${m.id}-${f}.svg`,file)
+    console.log(m.id,k,Math.round(file.length/1000),'kB',path?'':'contour')
+  }
+}

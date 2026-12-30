@@ -17,7 +17,7 @@ test('Один цикл стамины, завершение во время х�
   assert.throws(()=>travelTime(90,{...defaultPace,walkSpeed:5}))
 })
 test('Обе двери тест-зоны и каталог двух исходных карт',()=>{
-  assert.equal(Object.keys(maps).length,15)
+  assert.equal(Object.keys(maps).length,14)
   assert.ok(maps.interchange.quests.length>=43&&maps.lab.quests.length>=23)
   assert.deepEqual(maps.lab.keys.filter(k=>k[0].includes('тест-зоны')).map(k=>k.slice(1,4)),[[422,333,1],[398,327,1]])
   assert.equal(maps.interchange.keys.length,15)
@@ -27,14 +27,17 @@ for(const m of Object.values(maps))test(m.name+' · данные, изображ
   const points=m.quests.flatMap(q=>q.points)
   assert.equal(new Set(points.map(p=>p.id)).size,points.length)
   assert.equal(new Set(m.quests.map(q=>q.id)).size,m.quests.length)
-  for(const name of m.art)assert.ok(existsSync('public/assets/'+name+'.webp'),name)
-  assert.ok(m.art.length||m.reference)
+  for(const f of m.floors.keys())assert.ok(existsSync('public/assets/plan-'+m.id+'-'+f+'.svg'))
   const check=(x,y,f)=>assert.ok(Number.isFinite(x+y)&&m.floors[f],JSON.stringify([x,y,f]))
   for(const p of [...points,...m.exits])if(!p.unlocated)check(p.x,p.y,p.floor)
   for(const a of Object.values(locations[m.id]))for(const [x,y,f,t] of a){check(x,y,f);assert.ok(t)}
   for(const [name,x,y,f] of m.keys){check(x,y,f);assert.ok(name)}
   if(m.estimated){
     const g=prepare(m)
+    assert.ok(g.grid)
+    const covered=new Set(g.grid.nodes.map(p=>p[2]))
+    assert.equal(covered.size,m.floors.length)
+    for(const p of [...points,...m.exits])if(!p.unlocated)assert.ok(g.grid.snap(p)>=0)
     const custom=decodePoints(['12,14,0,0,Старт','42,43,'+(m.floors.length-1)+',0,Лут'],m,g)
     const r=plan(g,[...points,...custom])
     assert.equal(r.stops.length,points.filter(p=>!p.unlocated).length+2)
@@ -51,12 +54,15 @@ test('Завод · для лестницы строится переход с �
   assert.ok(r.steps.some(s=>s.to!=null))
   assert.equal(r.direct,false)
 })
-test('Конец пути · квесты, уровни, лут и честная отметка неизвестного прохода',()=>{
+test('Конец пути · связный путь через шесть уровней с отметками лестниц',()=>{
   const m=maps['end-of-the-line']
   assert.equal(m.floors.length,6)
   assert.equal(m.quests.length,11)
   assert.ok(locations[m.id].pc.length>0)
-  assert.equal(plan(prepare(m),m.exits).direct,true)
+  const route=plan(prepare(m),m.exits)
+  assert.equal(route.direct,false)
+  assert.equal(new Set(route.segments.map(s=>s.floor)).size,6)
+  assert.ok(route.steps.filter(s=>s.to!=null).length>=5)
 })
 test('Ледокол · точка на двенадцатом уровне восстанавливается из ссылки',()=>{
   const m=maps.icebreaker

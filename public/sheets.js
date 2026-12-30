@@ -1,7 +1,9 @@
+import {sheetResize} from './resize.js'
 import {icon} from './shared.js'
 
 // Each floor keeps its own projection. Routing and progress stay in the parent map.
-export function floorSheets(viewport,map){
+export function floorSheets(viewport,map,refresh){
+  const grid=sheetResize(viewport,map,refresh)
   const views=[]
   const mall=map.id==='interchange'
   function create(art){
@@ -43,6 +45,7 @@ export function floorSheets(viewport,map){
   }
   function layout(art,route,reset=false){
     create(art)
+    grid.layout()
     for(const view of views){
       const el=view.viewport
       if(!view.width||reset)fit(view,route)
@@ -63,7 +66,7 @@ export function floorSheets(viewport,map){
   function zoomBy(view,factor,x,y){
     const u=x==null?view.width/2:x-view.viewport.offsetLeft
     const v=y==null?view.height/2:y-view.viewport.offsetTop
-    const zoom=Math.max(.025,Math.min(11,view.zoom*factor))
+    const zoom=Math.max(.025,Math.min(34,view.zoom*factor))
     view.tx=u-(u-view.tx)*zoom/view.zoom
     view.ty=v-(v-view.ty)*zoom/view.zoom
     view.zoom=zoom;view.auto=false
@@ -75,5 +78,5 @@ export function floorSheets(viewport,map){
     view.ty=view.height*.45-p.y*view.zoom
     view.auto=false
   }
-  return {views,at,layout,fit,zoomBy,focus}
+  return {views,at,layout,fit,zoomBy,focus,destroy:grid.destroy}
 }

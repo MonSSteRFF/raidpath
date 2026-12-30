@@ -1,3 +1,5 @@
+import {visibleExit,spawnGroups,spawnLayer} from './layers.js'
+import {initPanelResize} from './resize.js'
 import { renderPanelUI } from './ui.js'
 import { wikiLink } from './wiki.js'
 import { prepare,plan } from './routing.js'
@@ -9,7 +11,7 @@ import { locations } from './poi.js'
 import { floorSheets } from './sheets.js'
 
 const layers=[
-  ['exits','Выходы','log-out','mint'],['transits','Переходы на другие локации','signpost','violet'],
+  ['pmc','Выходы ЧВК','log-out','mint'],['scav','Выходы Диких','log-out','gold'],['transits','Переходы на другие локации','signpost','violet'],
   ['stairs','Переходы между этажами','stairs-arrow-up-right','blue'],
   ['keys','Запертые двери','key-round','gold'],['padlocks','Навесные замки','key-round','gray'],['switches','Кнопки и питание','zap','orange'],
   ['spawns','Старт ЧВК','navigation','violet'],
@@ -22,14 +24,18 @@ const layers=[
 ]
 const isGoal=p=>p?.q||p?.custom
 export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,params}){
-  const defaultLayers='exits,transits,labels,finished'+(m.id==='lab'||m.reference||m.id==='terminal'?',keys':'')
+  const spawns=spawnGroups(m)
+  const mapLayers=[...layers]
+  if(spawns.length)mapLayers.splice(3,0,['keySpawns','Спавны ключей','key-round','blue'])
+  const defaultLayers='pmc,scav,transits,labels,finished'+(spawns.length?',keySpawns':'')+(m.id==='lab'||m.id==='end-of-the-line'||m.id==='terminal'?',keys':'')
   let floor=[...m.floors.map((_,i)=>String(i)),'split'].includes(params.get('floor'))?params.get('floor'):'all'
   const split=()=>floor==='split'
   let hidden=new Set((params.get('hide')||'').split(',').filter(q=>chosen().some(t=>t.id===q)))
-  const on=new Set((params.get('layers')??defaultLayers).split(',').filter(k=>layers.some(a=>a[0]===k)))
+  const on=new Set((params.get('layers')??defaultLayers).split(',').flatMap(k=>k==='exits'?['pmc','scav']:[k]).filter(k=>mapLayers.some(a=>a[0]===k)))
   const expanded=new Set(chosen().map(q=>q.id)),poi=locations[m.id]
   if(params.get('layers')?.split(',').includes('enemy'))on.add(m.bosses?'bosses':'raiders')
   const skipped=new Set((params.get('skip')||'').split(',').filter(id=>points().some(p=>p.id===id&&p.limit&&!done.has(id))))
+  const mutedKeys=new Set((params.get('muteKeys')||'').split(',').filter(k=>spawns.some((_,i)=>spawnLayer(i)===k)))
   let tab=params.get('route')==='1'?'steps':'quests'
   const savedPace=get('pace',null)
   let pace=validPace(savedPace)?savedPace:defaultPace
@@ -47,10 +53,10 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
   root.innerHTML=`<aside id="side"></aside><div id="mapView">
     <div id="viewport"><div id="base" class="art"></div><svg id="path" class="paths" aria-hidden="true"></svg><div id="pins" class="pins"></div></div>
     <div class="topTools"></div>
+    <select id="sheetColumns" title="Столбцы · потяни границы между картами" aria-label="Столбцы карт">${m.floors.map((_,i)=>`<option value="${i+1}">${i+1} × ${Math.ceil(m.floors.length/(i+1))}</option>`).join('')}</select>
     ${m.id==='interchange'?'<div class="compass"><b>С</b><svg width="48" height="48" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" stroke="#99a29f" stroke-dasharray="1 4.24" stroke-width="4" fill="#12161999"/><path fill="#d7e2de" d="M5 24 28 18 23 24 28 30Z"/><path fill="#89958f" d="M23 24 36 22 36 26Z"/></svg></div>':''}
-    ${m.reference?'<div class="surveyHint">Схема ориентиров · сетка 25 м</div>':''}
     <div class="mapButtons"></div>
-    <div class="credit"><span id="scale"></span><button data-action="about">${m.reference?'Tarkov Map Pro':'Shebuka · Tarkov.dev'}</button></div>
+    <div class="credit"><span id="scale"></span><button data-action="about">Tarkov Map Pro · Tarkov.dev</button></div>
     <button id="mobileRoute" class="primary" data-action="route"></button>
     <div id="legend"></div>
     <div id="pick"></div><div id="popup" hidden></div>
@@ -58,7 +64,8 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
     <div id="draftPin" hidden></div><form id="pointEditor" hidden aria-label="Своя точка"></form></div>`
   const side=$('#side'),viewport=$('#viewport'),base=$('#base'),path=$('#path'),pins=$('#pins'),card=$('#popup')
   const tip=$('#pinTip'),editor=$('#pointEditor'),draft=$('#draftPin')
-  const sheets=floorSheets(viewport,m)
+  const sheets=floorSheets(viewport,m,refresh)
+  const disposeResize=initPanelResize(root,m)
   root.className=mobile()?'closed':''
   const center=(x,y)=>{tx=viewport.clientWidth/2-x*zoom;ty=viewport.clientHeight/2-y*zoom}
   const fit=(full=false)=>{
@@ -88,7 +95,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
       refresh();return
     }
     x??=viewport.clientWidth/2;y??=viewport.clientHeight/2
-    const value=Math.max(.22,Math.min(11,zoom*factor))
+    const value=Math.max(.22,Math.min(34,zoom*factor))
     tx=x-(x-tx)*value/zoom;ty=y-(y-ty)*value/zoom;zoom=value
     initial=false;refresh()
   }
@@ -139,7 +146,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
     $('#mobileRoute').innerHTML=routing?'Маршрут и фильтры'+(time?`<small>${meters} · ≈ ${duration(time.seconds)}</small>`:''):'Построить маршрут'
     $('#mobileRoute').dataset.action=routing?'panel':'route'
     $('#mobileRoute').disabled=!pending.length&&!routing
-    renderPanelUI({map:m,tab,chosen:chosen(),pending,expanded,hidden,done,counts,skipped,poi,layers,on,start,finish,
+    renderPanelUI({map:m,tab,chosen:chosen(),pending,expanded,hidden,done,counts,skipped,poi,layers:mapLayers,on,spawns,mutedKeys,start,finish,
       route,routing,custom,time,profile,meters,pace,action,graphReady:!!graph})
     $('#legend').innerHTML=route?.segments.length&&m.floors.length>1?m.floors.map((name,i)=>route.segments.some(seg=>seg.floor===i)?
       `<button data-action="floor" data-id="${i}"><i class="line${m.estimated?'Survey':i}"></i>${name}</button>`:'').join(''):''
@@ -211,7 +218,12 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
     for(const p of points())if(p.variants&&!hidden.has(p.q)&&!done.has(p.id)&&zoom>2.3){
       for(const [idx,[x,y]] of p.variants.entries())list.push({...p,floor:p.variantFloors?.[idx]??p.floor,type:'variant',name:'Возможное место · '+p.name,x,y,color:chosen().find(q=>q.id===p.q).color})
     }
-    for(const p of m.exits)if(on.has(p.transit?'transits':'exits')&&(!route||p!==finish))list.push({...p,type:'minor',icon:p.transit?'signpost':'log-out',color:p.transit?'violet':'mint'})
+    if(on.has('keySpawns'))spawns.forEach(([name,places],index)=>{
+      if(mutedKeys.has(spawnLayer(index)))return
+      places.forEach(({x,y,floor,random},i)=>list.push({type:'keySpawn',x,y,floor,name:'Спавн · '+name,color:'blue',
+        number:['01','02','03','04'][index]||null,icon:'key-round',tip:`Возможная точка ${i+1} из ${places.length}. ${random?'Здесь могут появиться и другие предметы. ':''}ПКМ — добавить в маршрут.`}))
+    })
+    for(const p of m.exits)if(visibleExit(p,on)&&(!route||p!==finish))list.push({...p,type:'minor',icon:p.transit?'signpost':'log-out',color:p.transit?'violet':p.side==='scav'?'gold':p.side==='shared'?'blue':'mint'})
     if(on.has('bosses'))for(const [boss,area,floor,x,y] of m.bosses||[]){
       list.push({type:'minor',icon:'skull',color:'rose',x,y,floor,name:boss+' · '+area,tip:'Приблизительная зона возможного появления. Босс может уйти за её пределы.'})
     }
@@ -276,14 +288,22 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
   function paint(view){
     const {zoom,tx,ty,base,floor}=view
     view.enabled=p=>floor==='all'||p.floor===Number(floor)
-    base.style.transform=`translate(${tx}px,${ty}px) scale(${zoom})`
+    base.style.transform=`translate(${tx}px,${ty}px)`
     base.dataset.floor=floor
     const visible=floor==='all'?m.main:Number(floor)
-    for(const layer of base.querySelectorAll('[data-floor-image]')){
-      layer.style.display=Number(layer.dataset.floorImage)===visible?'':'none'
+    const svg=base.querySelector('.planDrawing')
+    if(svg){
+      svg.setAttribute('width',m.width*zoom)
+      svg.setAttribute('height',m.height*zoom)
+      const ground=svg.querySelector('[data-ground]'),overlay=svg.querySelector('[data-floor-image]')
+      const single=Number(ground.dataset.ground)===visible
+      ground.style.opacity=single?'1':m.id==='interchange'?'.56':'.14'
+      overlay.style.display=single?'none':''
+      if(!single&&overlay.dataset.floorImage!==String(visible)){
+        overlay.dataset.floorImage=visible
+        overlay.setAttribute('href',`./assets/plan-${m.id}-${visible}.svg`)
+      }
     }
-    const ground=base.querySelector('[data-ground]')
-    if(ground)ground.style.opacity=visible===m.main?'1':'.32'
     base.classList.toggle('detail',zoom>2.25)
     const labels=base.querySelector('.labels')
     if(labels){
@@ -410,6 +430,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
       case 'skip':
         if(skipped.has(id))skipped.delete(id);else skipped.add(id)
         dismiss();rebuild();break
+      case 'keySpawn':if(mutedKeys.has(id))mutedKeys.delete(id);else mutedKeys.add(id);dismiss();renderPanel();refresh();sync();break
       case 'layer':if(on.has(id))on.delete(id);else on.add(id);dismiss();renderPanel();refresh();sync();break
       case 'fit':dismiss();fit(true);break
       case 'full':
@@ -545,7 +566,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
   const local=e=>{const r=viewport.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
   viewport.onwheel=e=>{e.preventDefault();changeZoom(Math.exp(-Math.sign(e.deltaY)*.18),...local(e))}
   viewport.onpointerdown=e=>{
-    if(e.button!==0||e.target.closest('button'))return
+    if(e.button!==0||e.target.closest('button,.grip'))return
     if(!pointers.size){moved=false;dragView=split()?sheets.at(...local(e)):null}
     viewport.setPointerCapture(e.pointerId)
     pointers.set(e.pointerId,local(e))
@@ -625,8 +646,9 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
       dismiss();rebuild()
     },
     update:statusChanged,
-    destroy(){paused=true;observer.disconnect();cancelAnimationFrame(frame);root.onpointerdown=null;root.className=''},
+    destroy(){paused=true;disposeResize();sheets.destroy();observer.disconnect();cancelAnimationFrame(frame);root.onpointerdown=null;root.className=''},
     serialize(p){
+      if(mutedKeys.size)p.set('muteKeys',[...mutedKeys].join(','))
       if(floor!=='all')p.set('floor',floor)
       if(hidden.size)p.set('hide',[...hidden].join(','))
       if(skipped.size)p.set('skip',[...skipped].join(','))

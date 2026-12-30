@@ -60,7 +60,9 @@ function dijkstra(graph,src) {
       heap[p]=[next,v]
     }
   }
-  if(cache.size>64)cache.clear()
+  // Keep the search cache bounded even on the large outdoor plans.
+  const limit=Math.min(64,Math.max(4,Math.floor(32*1024*1024/(nodes.length*12))))
+  if(cache.size>=limit)cache.delete(cache.keys().next().value)
   const result={dist,prev}
   cache.set(src,result)
   return result
@@ -166,8 +168,7 @@ export function plan(graph, points, start=null, finish=null) {
   return {stops,segments,steps,distance,exact:points.length<=16}
 }
 
-// Compact, approximate outdoor and interior survey. Unmapped floor transitions
-// are never synthesized. Disconnected stop pairs are shown as dashed bearings.
+// Survey masks only include passages connected to the primary walk network.
 function makeGrid(m){
   const survey=surveys[m.base]
   if(!survey)return null
@@ -179,18 +180,19 @@ function makeGrid(m){
     adj[b].push([a,d,stair])
   }
   for(const [f,str] of masks.entries()){
-    const bytes=atob(str)
+    const bytes=atob(str),walls=new Set(survey.walls?.[f])
+    const across=i=>!walls.has(i*2),down=i=>!walls.has(i*2+1)
     for(let i=0;i<w*h;i++){
       if(!(bytes.charCodeAt(i>>3)&(1<<(i&7))))continue
       const x=i%w,y=Math.floor(i/w),k=i+f*w*h
       const a=index[k]=nodes.length
       nodes.push([(x+.5)*dx,(y+.5)*dy,f]);adj.push([])
-      if(x)link(a,index[k-1],dx/m.units)
-      if(y)link(a,index[k-w],dy/m.units)
-      if(y&&index[k-w]>=0){
+      if(x&&across(i-1))link(a,index[k-1],dx/m.units)
+      if(y&&down(i-w))link(a,index[k-w],dy/m.units)
+      if(y&&index[k-w]>=0&&down(i-w)){
         const d=Math.hypot(dx,dy)/m.units
-        if(x&&index[k-1]>=0)link(a,index[k-w-1],d)
-        if(x<w-1&&index[k-w+1]>=0 && ((bytes.charCodeAt((i+1)>>3) >> ((i+1)&7))&1))link(a,index[k-w+1],d)
+        if(x&&index[k-1]>=0&&across(i-1)&&down(i-w-1)&&across(i-w-1))link(a,index[k-w-1],d)
+        if(x<w-1&&index[k-w+1]>=0&&across(i)&&down(i-w+1)&&across(i-w)&& ((bytes.charCodeAt((i+1)>>3) >> ((i+1)&7))&1))link(a,index[k-w+1],d)
       }
     }
   }
@@ -204,6 +206,17 @@ function makeGrid(m){
       const s=Math.hypot(nodes[n][0]-x,nodes[n][1]-y)
       if(s<d){id=n;d=s}
     }
+    if(id<0){
+      // A quest can refer to an inaccessible object or lie outside the play
+      // boundary. Route to the nearest approach on that floor, never across it.
+      d=Infinity
+      for(let i=0;i<nodes.length;i++){
+        const [u,v,f]=nodes[i]
+        if(f!==floor)continue
+        const squared=(u-x)**2+(v-y)**2
+        if(squared<d){d=squared;id=i}
+      }
+    }
     return id
   }
   m.stairs.forEach(([floor,x,y,f,u,v],s)=>{
@@ -211,6 +224,29 @@ function makeGrid(m){
     link(a,b,Math.hypot((u-x)/m.units,(v-y)/m.units,4),s)
   })
   return {nodes,adj,snap,cache:new Map()}
+}
+// Preserve guide dependencies. Insert optional stops at the cheapest detour
+// between stages, without moving the timed extraction away from the end.
+function guideOrder(points,cost){
+  const seq=points.map((_,i)=>i).filter(i=>points[i].stage!=null)
+    .sort((i,j)=>points[i].stage-points[j].stage)
+  if(!seq.length)return null
+  for(const [i,p] of points.entries()){
+    if(p.stage!=null)continue
+    // The base quest can also be selected. Keep its pier and boat objectives
+    // at their matching guide stages instead of revisiting the pier early.
+    const same=seq.findIndex(j=>points[j].x===p.x&&points[j].y===p.y&&points[j].floor===p.floor)
+    if(same>=0){seq.splice(same,0,i);continue}
+    let best=Infinity,index=0
+    for(let j=0;j<seq.length;j++){
+      const a=points[seq[j-1]],b=points[seq[j]]
+      if(a?.timed||!a&&b.stage===0&&seq.length>1)continue
+      const extra=(a?cost(a,p)-cost(a,b):0)+cost(p,b)
+      if(extra<best){best=extra;index=j}
+    }
+    seq.splice(index,0,i)
+  }
+  return seq
 }
 function approximate(graph,points,start,finish){
   const g=graph.grid
@@ -228,25 +264,37 @@ function approximate(graph,points,start,finish){
     })))
   }
   const distanceTo=(a,b)=>lengths.get(a).get(b)
-  const order=orderStops(points.map(a=>points.map(b=>distanceTo(a,b))),
+  const guide=guideOrder(points,distanceTo)
+  const order=guide??orderStops(points.map(a=>points.map(b=>distanceTo(a,b))),
     points.map(a=>start?distanceTo(start,a):0),points.map(a=>finish?distanceTo(a,finish):0))
   const stops=[start,...order.map(i=>points[i]),finish].filter(Boolean)
   const segments=[],steps=[]
-  let distance=0,direct=false
+  let distance=0,direct=false,approach=false
+  function approachLine(p,line,first){
+    const from=[p.x,p.y]
+    if(offset(p)<=3){
+      if(first)line.pts.unshift(from)
+      else line.pts.push(from)
+      return
+    }
+    approach=true
+    // Do not suggest walking through walls, water or a map boundary.
+    if(offset(p)>18){direct=true;return}
+    const to=g.nodes[node(p)].slice(0,2)
+    segments.push({floor:p.floor,pts:first?[from,to]:[to,from],bearing:true})
+  }
   for(const [i,p] of stops.entries()){
     if(i){
       const a=stops[i-1]
       distance+=distanceTo(a,p)
       const row=node(a)>=0?dijkstra(g,node(a)):null
       if(!Number.isFinite(row?.dist[node(p)])){
-        const pts=[[a.x,a.y],[p.x,p.y]]
         direct=true
-        segments.push({floor:a.floor,pts,bearing:true})
-        if(p.floor!==a.floor)segments.push({floor:p.floor,pts,bearing:true,duplicate:true})
       }else{
         const path=[]
-        if(node(a)!==node(p))for(let v=node(p);v!==-1;v=row.prev[v])path.push(v)
-        let line={floor:a.floor,pts:[[a.x,a.y]]}
+        for(let v=node(p);v!==-1;v=row.prev[v])path.push(v)
+        let line={floor:a.floor,pts:[]}
+        approachLine(a,line,true)
         segments.push(line)
         let last
         for(const v of path.reverse()){
@@ -260,10 +308,10 @@ function approximate(graph,points,start,finish){
           }
           line.pts.push([x,y]);last=v
         }
-        line.pts.push([p.x,p.y])
+        approachLine(p,line,false)
       }
     }
     steps.push({stop:p,number:i+1})
   }
-  return {stops,segments,steps,distance,exact:points.length<=16,estimated:true,direct}
+  return {stops,segments,steps,distance,exact:!guide&&points.length<=16,estimated:true,direct,approach,guided:!!guide}
 }

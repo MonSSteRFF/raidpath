@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="1380" viewBox="0 0 1380 1380" fill-rule="evenodd" stroke-linejoin="round"><!-- Geometry adapted from Tarkov Map Pro and tarkov.dev, CC BY-NC-SA 4.0. See docs/maps.md -->
+<path class="deck" transform="scale(1)" fill="#39484d" d="M1112 508h13v9h-1v1h-11v-1h-1v-9zM814 1132h6v1h1v5h-3v1h-3v-3h-1v-4zM793 1171h4v1h1v5h-2v1h-3v-1h-1v-1h-1v-4h2v-1z"/><g transform="matrix(0.95453 0 0 0.95453 -36.515 -9.148)"><path class="low" fill="#54646a" stroke="#819094" stroke-width="1.6" transform="scale(.05)" d="M24218 10914h2v101h-2zM24185 11015v-101h1v101z"/>
+<path class="low" fill="#54646a" stroke="#819094" stroke-width="1.6" transform="scale(.05)" d="M24290 10943l5 -2h1l-4 3l-3 3l-3 -2v-1z"/>
+<path class="low" fill="#54646a" stroke="#819094" stroke-width="1.6" transform="scale(.05)" d="M24169 10970l11 -1v1h1l3 31l-14 1l-2 -31h1zM24120 10874v1v-1l2 2l-1 1h1v3h-1h1l-3 2v-1v1h-3v-1l-2 -2h1h-1v-3h1l-1 -1l3 -1v-1z"/>
+<path class="cont" fill="#5a666e" stroke="#afbdc1" stroke-width="3.2" transform="scale(.05)" d="M17411 24822l-13 -22l1 -1h-1l9 -5h1l13 22h-1l1 1l-9 5l-1 -1z"/>
+<path class="cont" fill="#5a666e" stroke="#afbdc1" stroke-width="3.2" transform="scale(.05)" d="M17925 23989l-11 -1h1h-1l1 -26v-1l10 1v1h1l-1 25zM17908 24002v1l-25 -1v-1h-1l1 -10v-1l26 2h1l-1 10z"/>
+<path class="cont" fill="#5a666e" stroke="#afbdc1" stroke-width="3.2" transform="scale(.05)" d="M24285 10908l8 2v1h1l-2 13h-1v1l-9 -2v-1h-1l3 -13h1z"/>
+<path class="cont" fill="#5a666e" stroke="#afbdc1" stroke-width="3.2" transform="scale(.05)" d="M24113 10979l3 -9h1l12 4v1h1l-3 8h-1v1l-13 -4l1 -1z"/>
+<path class="furn" fill="#354349" stroke="#869699" stroke-width="1.7999999999999998" transform="scale(.05)" d="M17399 24799h-1l9 -5h1l13 22h-1l1 1l-9 5l-1 -1v1l-13 -22z"/>
+<path class="furn" fill="#354349" stroke="#869699" stroke-width="1.7999999999999998" transform="scale(.05)" d="M17883 23991v-1l26 1v1h1l-1 10h-1v1l-25 -1v-1h-1l1 -10zM17925 23989l-11 -1l1 -26v-1l11 1l-1 1h1l-1 25zM17390 24785l22 -13l1 1l7 11h-1v1l-22 13v-1h-1l-6 -11v-1z"/>
+<path class="furn" fill="#354349" stroke="#869699" stroke-width="1.7999999999999998" transform="scale(.05)" d="M24254 10871h1v-1l43 8l1 1l-4 26l-1 -1v1l-44 -7v-1z"/>
+<path class="furn" fill="#354349" stroke="#869699" stroke-width="1.7999999999999998" transform="scale(.05)" d="M24112 10965v-2l17 1v1h1v37h-2v-2h-15v-23v25h-2l1 -37z"/>
+<path class="furn" fill="#354349" stroke="#869699" stroke-width="1.7999999999999998" transform="scale(.05)" d="M24110 10894h-1v-23h14v4v-2l15 1l-1 10h-1v1l-13 -1v10h-1v1h-12z"/>
+<path class="furn" fill="#354349" stroke="#869699" stroke-width="1.7999999999999998" transform="scale(.05)" d="M24174 10887h-32h-1v-17h34v3h8l-1 12l-7 -1v3h-1zM24283 10942h-1v-13h1l13 -1v1h1v12h-1v1l-13 1z"/>
+<path class="obj" fill="#707c7f" stroke="#9ca7a7" stroke-width="1.1" transform="scale(.05)" d="M17462 24804h-1v1l-51 27h-1l-25 -46l-22 12l-1 -2l74 -40l1 1h1zM17877 23948l54 2h1l-2 58h-1v1l-52 -1l-1 25h-2l3 -84z"/>
+<path class="obj" fill="#707c7f" stroke="#9ca7a7" stroke-width="1.1" transform="scale(.05)" d="M24297 11001v-132h2v45v87zM24108 10869h2v45v87h-2z"/>
+<path class="fwall" fill="#e0e1d3" stroke="#e5e9dd" stroke-width="1.6" transform="scale(.05)" d="M24107 10869h2v-2h189v2h2v132h-2v2h-189v-2h-2zM24111 10877v118h185v-118z"/>
+<path class="fwall" fill="#e0e1d3" stroke="#e5e9dd" stroke-width="1.6" transform="scale(.05)" d="M17852 23951v-4h13l12 1v4h1v-1v1h1v-2l49 1v2h2l-2 52h-2v2l-49 -1v-3h-2l1 -26h5l-1 24l43 1l2 -46l-44 -1h-1h-2v2l-13 -2h-4l-6 -1v-1h-2v-2zM17878 23954h1h-1z"/>
+<path class="fwall" fill="#e0e1d3" stroke="#e5e9dd" stroke-width="1.6" transform="scale(.05)" d="M17386 24785l2 -1l-1 -2l24 -12l1 2l1 1v1l-21 11l21 38l40 -21l-21 -39h-1v-2h-1l-1 1l-2 -4h1l-3 -6l4 -1l2 3l2 4l1 2l2 -1l23 43l-2 1l1 2l-45 24l-1 -2l-2 1zM17432 24760v2v-1v-1z"/></g></svg>

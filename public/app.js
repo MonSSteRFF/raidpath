@@ -3,8 +3,8 @@ import { $, notify, showModal, get, set } from './shared.js'
 import { mountMap } from './map.js'
 import { renderShell, clearView } from './ui.js'
 
-if(!get('mergedGroundZero',false)){
-  const old='ground-zero-21-',target='ground-zero-'
+for(const [old,target,flag] of [['ground-zero-21-','ground-zero-','mergedGroundZero'],['night-factory-','factory-','mergedFactory']]){
+  if(get(flag,false))continue
   for(const key of ['selection','done','waypoints']){
     const legacy=get(old+key,[])
     if(legacy.length)set(target+key,[...new Set([...get(target+key,[]),...legacy])])
@@ -12,7 +12,7 @@ if(!get('mergedGroundZero',false)){
   const scores=get(target+'counts',{})
   for(const [id,n] of Object.entries(get(old+'counts',{})))scores[id]=Math.max(scores[id]||0,n)
   set(target+'counts',scores)
-  set('mergedGroundZero',true)
+  set(flag,true)
 }
 
 const params=new URLSearchParams(location.search)
@@ -107,7 +107,7 @@ function render(state=params){
 
 const about=`<p>Планы этажей — <a href="https://github.com/the-hideout/tarkov-dev-svg-maps/" target="_blank" rel="noopener">Shebuka и участники проекта Tarkov.dev</a>. Адаптация цветов, поворот, подписи и граф проходов распространяются по <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.</p>
 <p>Подложки, задания и координаты — <a href="https://tarkov.dev/api/" target="_blank" rel="noopener">Tarkov.dev</a>, <a href="https://www.tarkovquesting.com/wiki/ru/maps/interchange" target="_blank" rel="noopener">TarkovQuesting</a> и TarkovLab. Расположение объектов может измениться после обновления игры.</p>
-<p>Для «Конца пути» использованы контур депо и координаты <a href="https://tarkovmappro.com/maps/end-of-the-line/" target="_blank" rel="noopener">Tarkov Map Pro</a>. Этажи показаны схематично. Описания заданий сверялись с <a href="https://tarkov.help/ru/quest/na-povodu-priglashenie" target="_blank" rel="noopener">Tarkov.help</a> и <a href="https://www.tarkovhead.com/ru/quest/regular/the-ticket" target="_blank" rel="noopener">TarkovHead</a>.</p>
+<p>Детальные контуры помещений и планы «Конца пути» предоставлены проектом <a href="https://tarkovmappro.com/maps/end-of-the-line/" target="_blank" rel="noopener">Tarkov Map Pro</a>. Схема Ледокола основана на данных TarkovBOT.eu. Для маршрута по Терминалу использованы <a href="https://www.reddit.com/r/EscapefromTarkov/comments/1qiyr15/my_route_and_guide_to_terminal/" target="_blank" rel="noopener">разбор игрока на Reddit</a> и <a href="https://tarkov.help/en/article/guide-terminal" target="_blank" rel="noopener">прохождение Tarkov.help</a>. Часть остановок указывает район поиска. Описания заданий сверялись с <a href="https://tarkov.help/ru/quest/na-povodu-priglashenie" target="_blank" rel="noopener">Tarkov.help</a> и <a href="https://www.tarkovhead.com/ru/quest/regular/the-ticket" target="_blank" rel="noopener">TarkovHead</a>.</p>
 <p>Escape from Tarkov принадлежит Battlestate Games. RaidPath — неофициальный справочник без связи с игровым клиентом.</p>`
 document.addEventListener('click',async e=>{
   const button=e.target.closest('[data-action]')

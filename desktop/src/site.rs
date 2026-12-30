@@ -140,12 +140,15 @@ mod tests {
             "/poi.js",
             "/atlas.js",
             "/surveys.js",
-            "/assets/Depot.webp",
-            "/assets/labs_v4_1st.webp",
-            "/assets/interchange_summer_main.webp",
-            "/assets/factory_v3_main.webp",
-            "/assets/Interchange.svg",
-            "/assets/Labs.svg",
+            "/layers.js",
+            "/ticket.js",
+            "/resize.js",
+            "/assets/plan-end-of-the-line-5.svg",
+            "/assets/plan-lab-1.svg",
+            "/assets/plan-interchange-0.svg",
+            "/assets/plan-factory-1.svg",
+            "/assets/plan-customs-2.svg",
+            "/assets/plan-reserve-0.svg",
             "/assets/lab.graph.json",
             "/assets/interchange.graph.json",
             "/assets/icons.svg",
@@ -170,8 +173,8 @@ mod tests {
             asset("/").unwrap().1
         );
         assert_eq!(
-            get("http://127.0.0.1:4173/assets/Depot.webp").mime,
-            "image/webp"
+            get("http://127.0.0.1:4173/assets/plan-end-of-the-line-0.svg").mime,
+            "image/svg+xml"
         );
         assert_eq!(get("http://127.0.0.1:4173/health").status, 404);
         assert_eq!(get("http://127.0.0.1:4173/unknown").status, 404);

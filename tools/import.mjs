@@ -31,6 +31,8 @@ for(const m of Object.values(db.maps)){
   const ordered=[...underground,null,...layers.filter(l=>!underground.includes(l))]
   const main=mall?1:!v?0:underground.length
   const floors=mall?['Паркинг и улица','1 этаж','2 этаж']:ship?decks.map((s,i)=>(i-3)+' · '+s):!v?['Депо','Над депо','TerraGroup','Жилой блок','Медблок','Верхний этаж']:ordered.map(l=>!l?layers.length?'1 этаж':'Основной уровень':levels[l.name]||l.name[0]+' этаж')
+  if(slug==='lighthouse')floors.splice(0,1,'1 этаж','2 этаж','3 этаж','4 этаж','5 этаж','Крыши')
+  if(slug==='woods')floors.splice(0,1,'1 этаж','2 этаж')
   const short=floors.map((s,i)=>ship?String(i-3):!v?String(i+1):i<main?'П':String(i-main+1))
   const art=ordered.map(l=>l?path(l.tilePath)||(l.svgLayer&&v.svgPath.split('/').at(-1).slice(0,-4)+'_'+l.svgLayer):path(v?.tilePath)||v?.svgPath?.split('/').at(-1).slice(0,-4)+'_Ground_Level')
   if(mall)art.splice(1)
@@ -66,7 +68,11 @@ for(const m of Object.values(db.maps)){
     const [k,title]=containers[kind]||[/medical/.test(kind)?'meds':/safe|register|stash/.test(kind)?'drawers':/body/.test(kind)?'bags':'supplies',ru[info.name]||items[info.name]||kind]
     add(k,title,s.position)
   }
+  const keySpawns=[]
   for(const s of m.lootLoose){
+    if(base==='the-labyrinth')for(const key of new Set(s.items)){
+      if(m.locks.some(lock=>lock.key===key))keySpawns.push([clean(items[key+' Name']),...project(s.position),s.items.length>1])
+    }
     const pool=s.items.map(key=>items[key+' Name']).filter(Boolean)
     const detail=pool.slice(0,2).join(' / ')+(pool.length>2?' и ещё '+(pool.length-2):'')
     add('loose','Возможный лут'+(detail?' · '+detail:''),s.position)
@@ -91,11 +97,15 @@ for(const m of Object.values(db.maps)){
     }
   }
   const exits=[]
-  for(const [i,s] of m.extracts.entries()){
+  for(const s of m.extracts){
     if(!contains(project(s.position)))continue
     const [x,y,z]=project(s.position)
-    const side=({pmc:'ЧВК',scav:'Дикий',shared:'Совместный'})[s.faction]||'Выход'
-    exits.push(['exit-'+s.id.slice(0,10),clean(ru[s.name]||s.name),z,x,y,side+(s.switch?' · Нужно активировать переключатель':'')])
+    const side=s.faction||'shared'
+    let exitId='exit-'+s.id.slice(0,10)
+    if(exits.some(p=>p[0]===exitId))exitId+='-'+side
+    const name=clean(ru[s.name]||s.name)
+    const floor=base==='factory'&&name==='Ворота 3'||base==='shoreline'&&name==='Тропа альпиниста'?main:z
+    exits.push([exitId,name,floor,x,y,s.switch?'Нужно активировать переключатель':'',null,false,side])
   }
   for(const s of m.transits){
     const [x,y,z]=project(s.position)
@@ -145,6 +155,9 @@ for(const m of Object.values(db.maps)){
       if(hunt&&/один рейд/i.test(title))p.oneRaid=true
       if(pos){
         ;[p.x,p.y,p.floor]=pos
+        // Zone heights can span several floors. Anchor these to their entry level.
+        if(base==='ground-zero'&&/пулемет.*Утес/i.test(title))p.floor=2
+        if(base==='reserve'&&hunt&&/главных казарм/i.test(title))p.floor=main
         if(coords.length>1){
           p.variants=coords.slice(1).map(a=>a.slice(0,2))
           p.variantFloors=coords.slice(1).map(a=>a[2])
@@ -163,30 +176,32 @@ for(const m of Object.values(db.maps)){
   const name=names[slug]||ru[m.name]
   const center=vector||!v||lab||mall?[width/2,height/2]:project({x:(west+east)/2,z:(north+south)/2,y:0}).slice(0,2)
   const fit=vector||!v||lab||mall?[width,height]:v.coordinateRotation===180?[Math.abs(west-east)*units,Math.abs(south-north)*units]:[Math.abs(south-north)*units,Math.abs(west-east)*units]
-  atlas[id]={name,en:slug.replaceAll('-',' '),base,art,main,floors,short,width,height,units,center,fit,labels,defaults:[],stairs:[],estimated:!lab&&!mall,quests,keys,padlocks,switches,exits,bosses}
-  if(!v){atlas[id].reference=true;depot(atlas[id],pts)}
+  atlas[id]={name,en:slug.replaceAll('-',' '),base,art,main,floors,short,width,height,units,center,fit,labels,defaults:[],stairs:[],estimated:!lab&&!mall,quests,keys,keySpawns,padlocks,switches,exits,bosses}
+  if(!v)depot(atlas[id],pts)
   console.log(id,quests.length,pointsCount(quests),keys.length,exits.length,bosses.length)
 }
-// Ground Zero has two matchmaking pools using the same coordinate system.
-const ground=atlas['ground-zero'],high=atlas['ground-zero-21']
+// Merge variants using the same coordinate system.
 const merge=(target,extra,key=JSON.stringify)=>{
   const seen=new Set(target.map(row=>key(row)))
   for(const row of extra)if(!seen.has(key(row))){target.push(row);seen.add(key(row))}
 }
-for(const quest of high.quests){
-  const existing=ground.quests.find(q=>q.id===quest.id)
-  if(!existing){ground.quests.push(quest);continue}
-  for(const point of quest.points){
-    const i=existing.points.findIndex(p=>p.id===point.id)
-    if(i<0)existing.points.push(point)
-    else if(existing.points[i].unlocated&&!point.unlocated)existing.points[i]=point
+for(const [target,variant] of [['ground-zero','ground-zero-21'],['factory','night-factory']]){
+  const ground=atlas[target],high=atlas[variant]
+  for(const quest of high.quests){
+    const existing=ground.quests.find(q=>q.id===quest.id)
+    if(!existing){ground.quests.push(quest);continue}
+    for(const point of quest.points){
+      const i=existing.points.findIndex(p=>p.id===point.id)
+      if(i<0)existing.points.push(point)
+      else if(existing.points[i].unlocated&&!point.unlocated)existing.points[i]=point
+    }
   }
+  for(const key of ['keys','padlocks','switches','bosses'])merge(ground[key],high[key])
+  merge(ground.exits,high.exits,e=>e[1])
+  for(const [kind,rows] of Object.entries(locations[variant]))merge(locations[target][kind]??=[],rows)
+  delete atlas[variant]
+  delete locations[variant]
 }
-for(const key of ['keys','padlocks','switches','bosses'])merge(ground[key],high[key])
-merge(ground.exits,high.exits,e=>e[1])
-for(const [kind,rows] of Object.entries(locations['ground-zero-21']))merge(locations['ground-zero'][kind]??=[],rows)
-delete atlas['ground-zero-21']
-delete locations['ground-zero-21']
 function pointsCount(quests){return quests.flatMap(q=>q.points).filter(p=>!p.unlocated).length}
 for(const [file,k,data] of [['atlas','atlas',atlas],['poi','locations',locations]])
   fs.writeFileSync('public/'+file+'.js','// Generated by tools/import.mjs from Tarkov.dev\nexport const '+k+' = '+JSON.stringify(data)+'\n')
