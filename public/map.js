@@ -1,4 +1,4 @@
-import {visibleExit,spawnGroups,spawnLayer} from './layers.js'
+import {visibleExit,spawnGroups,spawnLayer,filterGroups,setGroup} from './layers.js'
 import {initPanelResize} from './resize.js'
 import { renderPanelUI } from './ui.js'
 import { wikiLink } from './wiki.js'
@@ -10,29 +10,17 @@ import {scene,renderer,paintPaths,paintPins,markerOf} from './canvas.js'
 import { locations } from './poi.js'
 import { floorSheets } from './sheets.js'
 
-const layers=[
-  ['pmc','Выходы ЧВК','log-out','mint'],['scav','Выходы Диких','log-out','gold'],['transits','Переходы на другие локации','signpost','violet'],
-  ['stairs','Переходы между этажами','stairs-arrow-up-right','blue'],
-  ['keys','Запертые двери','key-round','gold'],['padlocks','Навесные замки','key-round','gray'],['switches','Кнопки и питание','zap','orange'],
-  ['spawns','Старт ЧВК','navigation','violet'],
-  ['labels','Названия мест','map-pin','gray'],['finished','Выполненные цели','circle-check','gray'],
-  ['scavs','Дикие','crosshair','gold'],['raiders','Рейдеры','shield-check','orange'],['bosses','Боссы','skull','rose'],['guards','Другие группы','shield-check','gray'],
-  ['caches','Тайники','archive','gold'],['weapons','Оружие и боеприпасы','crosshair','orange'],
-  ['meds','Медицина','briefcase-medical','rose'],['pc','Компьютеры','monitor','blue'],
-  ['bags','Сумки, куртки и тела','backpack','violet'],['supplies','Инструменты и ящики','wrench','mint'],
-  ['drawers','Кассы, шкафы и сейфы','vault','gold'],['loose','Лут вне контейнеров','backpack','mint']
-]
 const isGoal=p=>p?.q||p?.custom
 export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,params}){
   const spawns=spawnGroups(m)
-  const mapLayers=[...layers]
-  if(spawns.length)mapLayers.splice(3,0,['keySpawns','Спавны ключей','key-round','blue'])
+  const poi=locations[m.id],groups=filterGroups(m,poi),openGroups=new Set()
+  const layers=groups.flatMap(group=>group.rows)
   const defaultLayers='pmc,scav,transits,labels,finished'+(spawns.length?',keySpawns':'')+(m.id==='lab'||m.id==='end-of-the-line'||m.id==='terminal'?',keys':'')
   let floor=[...m.floors.map((_,i)=>String(i)),'split'].includes(params.get('floor'))?params.get('floor'):'all'
   const split=()=>floor==='split'
   let hidden=new Set((params.get('hide')||'').split(',').filter(q=>chosen().some(t=>t.id===q)))
-  const on=new Set((params.get('layers')??defaultLayers).split(',').flatMap(k=>k==='exits'?['pmc','scav']:[k]).filter(k=>mapLayers.some(a=>a[0]===k)))
-  const expanded=new Set(chosen().map(q=>q.id)),poi=locations[m.id]
+  const on=new Set((params.get('layers')??defaultLayers).split(',').flatMap(k=>k==='exits'?['pmc','scav']:[k]).filter(k=>layers.some(row=>row.key===k)))
+  const expanded=new Set(chosen().map(q=>q.id))
   if(params.get('layers')?.split(',').includes('enemy'))on.add(m.bosses?'bosses':'raiders')
   const skipped=new Set((params.get('skip')||'').split(',').filter(id=>points().some(p=>p.id===id&&p.limit&&!done.has(id))))
   const mutedKeys=new Set((params.get('muteKeys')||'').split(',').filter(k=>spawns.some((_,i)=>spawnLayer(i)===k)))
@@ -160,7 +148,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
     $('#mobileRoute').innerHTML=routing?'Маршрут и фильтры'+(time?`<small>${meters} · ≈ ${duration(time.seconds)}</small>`:''):'Построить маршрут'
     $('#mobileRoute').dataset.action=routing?'panel':'route'
     $('#mobileRoute').disabled=!pending.length&&!routing
-    renderPanelUI({map:m,tab,chosen:chosen(),pending,expanded,hidden,done,counts,skipped,poi,layers:mapLayers,on,spawns,mutedKeys,start,finish,
+    renderPanelUI({map:m,tab,chosen:chosen(),pending,expanded,hidden,done,counts,skipped,groups,openGroups,on,spawns,mutedKeys,start,finish,
       route,routing,custom,time,profile,meters,pace,action,graphReady:!!graph})
   }
   function fitRoute(){
@@ -223,7 +211,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
       list.push({type:'minor',color:'blue',icon:down?'arrow-down':'arrow-up',name,x:down?u:x,y:down?v:y,floor:down?b:a,to:down?a:b,tip:'Переход на уровень «'+m.floors[down?a:b]+'».'})
     }
     if(on.has('switches'))for(const [name,x,y,floor] of m.switches)list.push({type:'minor',color:'orange',icon:'zap',x,y,floor,name,tip:'Кнопка или рычаг на этом этаже.'})
-    for(const [k,,icon,color] of layers)if(on.has(k)&&poi[k]){
+    for(const {key:k,icon,color} of layers)if(on.has(k)&&poi[k]){
       const groups=new Map()
       for(const [x,y,z,name] of poi[k]){
         if(!enabled({floor:z})||x*zoom+tx< -padX-80||y*zoom+ty< -padY-80||x*zoom+tx>width+padX+80||y*zoom+ty>height+padY+80)continue
@@ -365,7 +353,15 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
       case 'routeTab':tab=id;renderPanel();break
       case 'exit':finish=m.exits.find(p=>p.id===id);rebuild(routing);break
       case 'pace':paceDialog();break
-      case 'jump':side.querySelector(`[data-section="${id}"]`).scrollIntoView({block:'start'});break
+      case 'section':
+        if(openGroups.has(id))openGroups.delete(id);else openGroups.add(id)
+        renderPanel();break
+      case 'groupOn':case 'groupOff':{
+        const group=groups.find(g=>g.id===id)
+        if(!group?.keys.length)return
+        setGroup(group,a==='groupOn',on,mutedKeys)
+        dismiss();renderPanel();refresh();sync();break
+      }
       case 'transit':{
         const p=m.exits.find(p=>p.id===id)
         focus(p);show(p);break

@@ -9,7 +9,6 @@
 .sideHead h3{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600;letter-spacing:-.3px}
 .mapQuest.hiddenQ .flex{opacity:.55}
 .mapQuest+.mapQuest{border-top:1px solid #25292d}
-.layersHead{border-top:1px solid #31373a;padding-top:22px;margin-top:15px}
 .customHead{border-top:1px solid #31373a;padding-top:18px;margin:12px 0 7px}
 .customHead .link,.addStop{gap:4px;color:var(--accent);font-size:13px}
 .addStop{margin:4px 0 16px}
@@ -27,12 +26,7 @@
 .sideBottom .secondary{width:100%;height:44px}
 #exit{min-width:110px}
 .distance{color:var(--accent);font:14px Mono}
-.jumps{display:flex;justify-content:space-between;margin:9px 16px 0;gap:3px;padding-bottom:8px;border-bottom:1px solid var(--line)}
-.jumps button{color:#bac3cb;background:#22282c;font-size:12px;padding:7px 5px;border-radius:6px;flex:auto}
-.jumps button:hover{color:var(--accent);background:#303734}
 .transitLink{display:flex;margin:0 0 7px 25px;align-items:center;gap:6px;text-align:left;font-size:12px}
-[data-section]{scroll-margin-top:12px}
-.sideScroll>.layersHead:first-child{border-top:none;padding-top:0}
 .caption,.hint{color:var(--muted);line-height:1.55;font-size:12px}
 .sideScroll .caption{margin:12px 0 8px}
 .stepList{padding:0 0 9px}

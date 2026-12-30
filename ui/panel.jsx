@@ -29,53 +29,66 @@ function Quests({map,chosen,done,counts,expanded,hidden,skipped}){
   const [filter,search]=useState('')
   const remaining=filterQuests(map.quests.filter(q=>!chosen.includes(q)),filter)
   return <>
-    <Search value={filter} change={search} placeholder="Поиск среди доступных"/>
-    <div className="available" aria-label="Доступные квесты">
-      {remaining.map(q=><QuestChoice key={q.id} compact selected={false} {...{q,done,counts}}/>)}
-      {!remaining.length&&<p className="caption">{filter?'Квесты не найдены':'Все квесты выбраны'}</p>}
+    <div className="questBrowse">
+      <Search value={filter} change={search} placeholder="Поиск среди доступных"/>
+      <div className="available" aria-label="Доступные квесты">
+        {remaining.map(q=><QuestChoice key={q.id} compact selected={false} {...{q,done,counts}}/>)}
+        {!remaining.length&&<p className="caption">{filter?'Квесты не найдены':'Все квесты выбраны'}</p>}
+      </div>
     </div>
     <div className="grip y questDivider" role="separator" aria-orientation="horizontal" aria-label="Высота списка квестов" tabIndex={0} title="Потяни, чтобы изменить высоту. Двойной щелчок — сброс."/>
     <div className="sideHead selectedTitle"><h3>В рейде <span className="count">{chosen.length}</span></h3>
       {!!chosen.length&&<Plain data-action="hideAll" className="link">{hidden.size?'Показать все':'Скрыть все'}</Plain>}
     </div>
-    <div className="sideScroll picked">
+    <div className="sideScroll picked" aria-label="В рейде">
       {chosen.map(q=><Selected key={q.id} {...{q,map,done,counts,expanded,hidden,skipped}}/>)}
-      {!chosen.length&&<p className="caption">Выбери задания из списка выше.</p>}
     </div>
   </>
 }
-function Filters({layers,map:m,on,poi,spawns,mutedKeys}){
-  const sizes={keys:m.keys.length,padlocks:m.padlocks.length,stairs:m.stairs.length,switches:m.switches.length,
-    bosses:m.bosses?.length||0,pmc:m.exits.filter(p=>['pmc','shared'].includes(p.side)).length,scav:m.exits.filter(p=>['scav','shared'].includes(p.side)).length,keySpawns:m.keySpawns?.length,transits:m.exits.filter(p=>p.transit).length}
-  const sections={pmc:'Слои карты',scavs:'Противники',[poi.caches?'caches':'weapons']:'Лут'}
-  return <>
-    <div className="jumps">{Object.entries(sections).map(([k,name])=><Plain key={k} data-action="jump" data-id={k}>{name}</Plain>)}</div>
-    <div className="sideScroll">
-      {layers.filter(([k])=>k!=='caches'||poi.caches).map(([key,name,icon,color])=>{
-        const count=sizes[key]??poi[key]?.length
-        const absent=!count&&!['labels','finished'].includes(key)
-        const active=!absent&&on.has(key)
-        return <Fragment key={key}>
-          {sections[key]&&<div className="sideHead layersHead" data-section={key}><h3>{sections[key]}</h3></div>}
-          <Plain className="layerRow" data-action="layer" data-id={key} role="switch" aria-checked={active} disabled={absent}>
-            <span className={color}><Icon name={icon} size={16}/></span>{name}
-            {absent?<small>нет данных</small>:count?<small>{count}</small>:null}
-            <Switch checked={active} readOnly size="xs" color="var(--accent)" tabIndex={-1} aria-hidden="true"/>
+function Filters({groups,openGroups,map:m,on,spawns,mutedKeys}){
+  return <div className="sideScroll filters">
+    {groups.map(({id,name,rows,keys})=>{
+      const open=openGroups.has(id)
+      const active=keys.filter(key=>on.has(key)).length
+      const all=active===keys.length&&!(keys.includes('keySpawns')&&mutedKeys.size)
+      return <section className="filterGroup" key={id}>
+        <div className="filterHeading">
+          <Plain className="filterTitle" data-action="section" data-id={id} aria-expanded={open} aria-controls={'filters-'+id}>
+            <Icon name={open?'chevron-down':'chevron-right'} size={16}/>
+            {name}<small>{active} / {keys.length}</small>
           </Plain>
-          {key==='scav'&&m.exits.some(p=>p.side==='shared')&&<p className="caption">Голубые выходы доступны обеим сторонам. Проверь условия выхода.</p>}
-          {key==='keySpawns'&&active&&<div className="spawnList">{spawns.map(([label,places],i)=>
-            <Plain key={label} role="switch" aria-checked={!mutedKeys.has(spawnLayer(i))} data-action="keySpawn" data-id={spawnLayer(i)}>
-              <span>{label}</span><small>{places.length}</small>
-            </Plain>)}</div>}
-          {key==='keys'&&active&&<details className="doorList"><summary>Ключи по этажам</summary>
-            {m.keys.map(([name,,,f],i)=><Plain key={i} data-action="door" data-id={i}>{m.floors[f]} · {name}</Plain>)}
-          </details>}
-          {key==='transits'&&active&&m.exits.filter(p=>p.transit).map(p=>
-            <Plain key={p.id} className="link transitLink" data-action="transit" data-id={p.id}><Icon name="locate-fixed" size={14}/>{p.name}</Plain>)}
-        </Fragment>
-      })}
-    </div>
-  </>
+          <div className="filterToggle" role="group" aria-label={name}>
+            <Plain data-action="groupOn" data-id={id} disabled={!keys.length} aria-pressed={!!keys.length&&all}
+              aria-label={'Включить всё · '+name} title={'Включить всё · '+name}>Вкл</Plain>
+            <Plain data-action="groupOff" data-id={id} disabled={!keys.length} aria-pressed={!active}
+              aria-label={'Выключить всё · '+name} title={'Выключить всё · '+name}>Выкл</Plain>
+          </div>
+        </div>
+        <div id={'filters-'+id} hidden={!open}>
+          {rows.map(({key,label,icon,color,count,available})=>{
+            const checked=available&&on.has(key)
+            return <Fragment key={key}>
+              <Plain className="layerRow" data-action="layer" data-id={key} role="switch" aria-checked={checked} disabled={!available}>
+                <span className={color}><Icon name={icon} size={16}/></span>{label}
+                {!available?<small>нет данных</small>:count?<small>{count}</small>:null}
+                <Switch checked={checked} readOnly size="xs" color="var(--accent)" tabIndex={-1} aria-hidden="true"/>
+              </Plain>
+              {key==='scav'&&m.exits.some(p=>p.side==='shared')&&<p className="caption">Голубые выходы доступны обеим сторонам. Проверь условия выхода.</p>}
+              {key==='keySpawns'&&checked&&<div className="spawnList">{spawns.map(([label,places],i)=>
+                <Plain key={label} role="switch" aria-checked={!mutedKeys.has(spawnLayer(i))} data-action="keySpawn" data-id={spawnLayer(i)}>
+                  <span>{label}</span><small>{places.length}</small>
+                </Plain>)}</div>}
+              {key==='keys'&&checked&&<details className="doorList"><summary>Ключи по этажам</summary>
+                {m.keys.map(([name,,,f],i)=><Plain key={i} data-action="door" data-id={i}>{m.floors[f]} · {name}</Plain>)}
+              </details>}
+              {key==='transits'&&checked&&m.exits.filter(p=>p.transit).map(p=>
+                <Plain key={p.id} className="link transitLink" data-action="transit" data-id={p.id}><Icon name="locate-fixed" size={14}/>{p.name}</Plain>)}
+            </Fragment>
+          })}
+        </div>
+      </section>
+    })}
+  </div>
 }
 function Route({map,route,chosen,custom,start,finish,pending,counts,skipped,action,graphReady,on}){
   return <div className="sideScroll routeBody">
@@ -132,7 +145,7 @@ export function Panel(props){
           <Tabs.Tab key={value} value={value} data-action="routeTab" data-id={value}>{label}</Tabs.Tab>)}
         <Small action="panel" label="Скрыть панель" className="panelClose" icon="panel-left-close"/>
       </Tabs.List>
-      <Tabs.Panel value="quests" className={'questPanel '+(chosen.length?'hasSelection':'')}><Quests {...props}/></Tabs.Panel>
+      <Tabs.Panel value="quests" className="questPanel"><Quests {...props}/></Tabs.Panel>
       <Tabs.Panel value="filters"><Filters {...props}/></Tabs.Panel>
       <Tabs.Panel value="steps"><Route {...props}/></Tabs.Panel>
     </Tabs>

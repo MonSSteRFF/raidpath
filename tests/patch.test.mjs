@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {maps,findMap} from '../public/catalog.js'
-import {visibleExit,spawnGroups} from '../public/layers.js'
+import {visibleExit,spawnGroups,filterGroups,setGroup} from '../public/layers.js'
+import {locations} from '../public/poi.js'
 import {prepare,plan} from '../public/routing.js'
 
 test('На Эпицентре нет чужих дверей и совместного выхода из Pinewood',()=>{
@@ -35,6 +36,24 @@ test('Лабиринт отдельно показывает все шесть �
   assert.equal(keys.length,6)
   assert.deepEqual(keys.slice(0,4).map(([name])=>name),['Ключ 01','Ключ 02','Ключ 03','Ключ 04'])
   assert.equal(keys.flatMap(([,points])=>points).length,27)
+})
+test('Группы фильтров переключают только доступные слои своего раздела',()=>{
+  for(const m of Object.values(maps)){
+    const groups=filterGroups(m,locations[m.id])
+    assert.deepEqual(groups.map(g=>g.id),['map','enemies','loot'])
+    const keys=groups.flatMap(g=>g.rows.map(r=>r.key))
+    assert.equal(new Set(keys).size,keys.length)
+    for(const group of groups){
+      const other=new Set(groups.filter(g=>g!==group).map(g=>g.keys[0]))
+      const on=new Set(other),muted=new Set(['key0'])
+      setGroup(group,true,on,muted)
+      assert.deepEqual(on,new Set([...other,...group.keys]),m.id)
+      assert.ok(group.rows.filter(r=>!r.available).every(r=>!on.has(r.key)))
+      assert.equal(muted.size,group.keys.includes('keySpawns')?0:1)
+      setGroup(group,false,on,muted)
+      assert.deepEqual(on,other)
+    }
+  }
 })
 test('Улицы строят путь по сетке без прямой через квартал',()=>{
   const m=maps['streets-of-tarkov']
