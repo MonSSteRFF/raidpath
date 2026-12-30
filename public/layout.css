@@ -20,8 +20,14 @@ body{background:var(--bg);color:#edf0f2;font:14px Golos,Arial,sans-serif}
 .mantine-Button-root.mainAction:hover:not(:disabled),.primary:hover:not(:disabled){background:var(--accent-hover)}
 .mantine-Modal-content,.mantine-Modal-header{background:var(--card);color:#f3f5f6}
 .mantine-Modal-title{font-size:20px;font-weight:600}
-.goalDialog .mantine-Modal-header{padding-bottom:4px}
-.goalDialog .mantine-Modal-title{overflow-wrap:anywhere;line-height:1.28}
+.goalDialog{position:fixed;z-index:90;width:410px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 16px);display:flex;flex-direction:column;background:var(--card);border:1px solid #444c50;border-radius:10px;box-shadow:0 10px 40px #0008;color:#f3f5f6}
+.goalDialog.withPhoto{width:clamp(440px,38vw,660px)}
+.goalHeader{display:flex;align-items:flex-start;padding-right:10px}
+.goalHeader .mantine-ActionIcon-root{margin-top:10px}
+#goalTitle{padding:14px 12px 10px 16px;flex:1;cursor:grab;touch-action:none;user-select:none;overflow-wrap:anywhere;line-height:1.28;font-size:18px;font-weight:600;max-height:25dvh;overflow:hidden}
+#goalTitle:active{cursor:grabbing}
+#goalTitle:before{content:'';display:inline-block;width:8px;height:14px;background:radial-gradient(circle,#8a9498 1.1px,transparent 1.3px) 0 0/4px 5px;margin-right:10px}
+.goalBody{overflow:auto;overscroll-behavior:contain;padding:0 16px 14px}
 .goalMeta,.goalPhoto figcaption{color:var(--muted);gap:10px;font-size:13px;min-height:28px}
 .goalDialog .goalMeta .wiki{color:var(--accent);font-size:13px}
 .goalPhoto{margin:12px 0}
@@ -37,7 +43,8 @@ body{background:var(--bg);color:#edf0f2;font:14px Golos,Arial,sans-serif}
   .goalFooter [data-action=skip]{order:1;width:100%}
 }
 @media(max-width:540px){
-  .goalDialog .mantine-Modal-title{font-size:17px}
+  .goalDialog{max-height:66dvh}
+  #goalTitle{font-size:16px}
   .goalPhoto figcaption{font-size:12px}
   .goalPhoto .flex{gap:0}
   .goalFooter .mantine-Button-root{padding-inline:10px}
@@ -46,12 +53,29 @@ body{background:var(--bg);color:#edf0f2;font:14px Golos,Arial,sans-serif}
 .settingsTitle{font-size:14px;color:#c5ccce}
 .swatches{display:flex;gap:14px;margin:12px 0 25px;color:#0f191c}
 .swatches button[aria-pressed=true]{outline:1px solid var(--accent);outline-offset:3px}
-.location[aria-pressed=true],.choice:has([aria-checked=true]),#quests .quest[aria-checked=true]{background:var(--accent-tint)}
+.location[aria-pressed=true],.choice:has(.quest[aria-checked=true]){background:var(--accent-tint)}
 #quests .quest[aria-checked=true]{background:none}
 .locationImage{background-color:#262e31}
 .unconfirmed summary{padding:14px 6px;font-size:13px;color:#b1bbbf;cursor:pointer}
 .objectives h4{margin:12px 0 6px;font-size:13px;color:var(--accent)}
 .list>.mantine-TextInput-root{margin:15px 0}
+.completionFilter{color:var(--muted)}
+.completionFilter[aria-checked=false],.completionFilter:hover{color:var(--accent)}
+.choice .quest>.icon,.inRaid{color:var(--accent);white-space:nowrap;font-size:12px}
+.questDone{display:inline-flex;align-items:center;gap:7px;padding:8px;font-size:12px;color:var(--muted);flex:none}
+.questDone:hover{color:white}
+.questDone[aria-checked=true],.questFinished .qname,.choice .finished,.summaryRow .finished{color:var(--completed)}
+.questDone[aria-checked=true] .mantine-CheckboxIndicator-indicator{background:var(--completed);border-color:var(--completed)}
+.objectives .questDone{padding:7px 0 9px;font-size:13px}
+.list{container:questList / inline-size}
+.questFinished .progressSummary{display:none}
+@container questList (width > 440px){
+  .list .questFinished .progressSummary{display:inline}
+  .list .questFinished .finished{display:none}
+}
+@container questList (max-width:440px){
+  .choice .questDoneLabel{display:none}
+}
 #trader{font-size:13px}
 .choice{display:flex;align-items:center;position:relative;padding-right:12px;gap:5px}
 .choice+.choice{border-top:1px solid var(--line)}
@@ -59,7 +83,7 @@ body{background:var(--bg);color:#edf0f2;font:14px Golos,Arial,sans-serif}
 .choice .quest .qname{overflow-wrap:anywhere;flex:1}
 .choice .quest:hover,#quests .choice .quest:hover{background:none;color:var(--accent)}
 .choice:hover{background-color:#1d2326}
-.choice:has([aria-checked=true]):hover{background-color:color-mix(in srgb,var(--accent) 16%,var(--bg))}
+.choice:has(.quest[aria-checked=true]):hover{background-color:color-mix(in srgb,var(--accent) 16%,var(--bg))}
 .wiki.mantine-Anchor-root,#popup .wiki{font:12px Golos;color:#a1abad;display:inline-flex;align-items:center;white-space:nowrap;gap:1px;padding-block:6px;flex-shrink:0}
 .wiki.mantine-Anchor-root:hover,#popup .wiki:hover{color:var(--accent)}
 .summaryRow{gap:4px}

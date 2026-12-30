@@ -134,6 +134,7 @@ mod tests {
             "/wiki.js",
             "/map.js",
             "/projection.js",
+            "/progress.js",
             "/assets/quest-book1.webp",
             "/pace.js",
             "/sheets.js",

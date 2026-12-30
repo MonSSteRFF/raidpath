@@ -1,0 +1,2988 @@
+{
+  "index": {
+    "lab": {
+      "server": [
+        "photo-183f3eb6bcde56"
+      ],
+      "pass": [
+        "photo-e4b3302fd57b1d"
+      ],
+      "dome": [
+        "photo-fc1412145e42f2"
+      ],
+      "control": [
+        "photo-8c979dfce06430"
+      ],
+      "ledx": [
+        "photo-216ea4dbffd28d",
+        "photo-fc1412145e42f2"
+      ],
+      "data": [
+        "photo-ad5b2e54a6584d",
+        "photo-1ae02b77ba6912"
+      ],
+      "work": [
+        "photo-1ae02b77ba6912",
+        "photo-ad5b2e54a6584d"
+      ],
+      "experiments": [
+        "photo-3bf07830a748fb"
+      ],
+      "sample": [
+        "photo-1ae02b77ba6912"
+      ],
+      "quarantine-camera": [
+        "photo-3bf07830a748fb",
+        "photo-9eabe3efb9fd79",
+        "photo-c4df9f84d84f25",
+        "photo-4b79fcf06f4602"
+      ],
+      "obj-6848100b00afffa81f09e36b": [
+        "photo-e4b3302fd57b1d"
+      ],
+      "obj-68481881f43abfdda205836f": [
+        "photo-e4b3302fd57b1d"
+      ],
+      "tape": [
+        "photo-a12a348499cdb5",
+        "photo-1a7456ec59fe5d",
+        "photo-bb9f042f9afa0b",
+        "photo-daadc9cf70c134",
+        "photo-0a5c4963557934",
+        "photo-14f8bb14b3eb97",
+        "photo-fdee994d07bb4e",
+        "photo-e8783098f0e305"
+      ],
+      "test": [
+        "photo-fc1412145e42f2"
+      ]
+    },
+    "factory": {
+      "obj-669fb6c859bdae826f7325d4": [
+        "photo-63db23aed328fb",
+        "photo-e3a91b28fbc8c9"
+      ],
+      "obj-597a15b386f774799e5cd152": [
+        "photo-9b9a00055a26ed",
+        "photo-664f07cd32d8f1",
+        "photo-43f31850f5d657",
+        "photo-feb7f50f56853f"
+      ],
+      "obj-66a0e692281e56a89b717b7d": [
+        "photo-356fe75a57376a",
+        "photo-d5836e6d97137c",
+        "photo-38ec3c4e4332cd",
+        "photo-55fd082f52ab73",
+        "photo-0faddc9100f4bd"
+      ],
+      "obj-66b38e144f2ab7cc530c3fe8": [
+        "photo-2c0130afdbb3f6",
+        "photo-feb7f50f56853f"
+      ],
+      "obj-669fb647a5be751be095da27": [
+        "photo-46c8c2d2e2418c",
+        "photo-769457cdb7bce4",
+        "photo-a2f360f5d6be1c"
+      ],
+      "obj-66d07fa69d373d977f437fe0": [
+        "photo-8bd732b4cf38c8"
+      ],
+      "obj-66d080533a3c33d823a3477d": [
+        "photo-8bd732b4cf38c8"
+      ],
+      "obj-5a6879be86f774284429b1bb": [
+        "photo-feb7f50f56853f"
+      ],
+      "obj-66db1f8d7539f4b4eb640aff": [
+        "photo-d62bc29b3bf013"
+      ],
+      "obj-66db1f8f564045697071d934": [
+        "photo-31b9553866f535"
+      ],
+      "obj-66db1f928d59a9fe511dfc25": [
+        "photo-907b3cfb46ee98"
+      ],
+      "obj-66db1f94a147d9840ec0dfba": [
+        "photo-78dcae8a5f33f2",
+        "photo-f1e3ff1cec7232"
+      ],
+      "obj-66db1f98b8e22a92437fe5c6": [
+        "photo-5ddbe2c4a13f68"
+      ],
+      "obj-66db1f9b4f7bf01d937eb150": [
+        "photo-71857da42e28e7"
+      ],
+      "obj-66db1ff798d52a5a8e4ed1f8": [
+        "photo-dbecc7dd89d683"
+      ],
+      "obj-66a0f391676953651bd8b796": [
+        "photo-01d2e59ea2898e"
+      ],
+      "obj-59674fe586f7744f4e358aa2": [
+        "photo-305263e2e15c25"
+      ],
+      "obj-5a3fbdb086f7745a554f0c31": [
+        "photo-f1e3ff1cec7232"
+      ],
+      "obj-596895f986f7740d14064722": [
+        "photo-90c015abcb6d04",
+        "photo-95a7a3a19528d2"
+      ],
+      "obj-6a576ccec23300f0309ab511": [
+        "photo-1a177e8e7fb924"
+      ],
+      "obj-6a56800fc1311a6bb4cecf9b": [
+        "photo-1a177e8e7fb924"
+      ],
+      "obj-5ac7a4ba86f77409f3423628": [
+        "photo-64b9469bd7fc64"
+      ],
+      "obj-5ac7a51a86f774738a4ffc96": [
+        "photo-db7afa4ccbc4e6"
+      ],
+      "obj-5ac61a8a86f7743a8d663c77": [
+        "photo-6d87f1f211693c"
+      ],
+      "obj-5ac61ab986f7746e352cec8c": [
+        "photo-0bc841ddf611e1"
+      ],
+      "obj-5ac61adf86f774741c1bf096": [
+        "photo-6260cbe5d8e640"
+      ],
+      "obj-63a865ce1943b749b5021f86": [
+        "photo-c8d102efc5a6e2"
+      ],
+      "obj-5b478f6886f774464201225a": [
+        "photo-60760e052c11de"
+      ],
+      "obj-669faeb6a6e02d00c47ad812": [
+        "photo-da095c8482664e",
+        "photo-4f43e6a037e36a",
+        "photo-b8c8a77883c9e4",
+        "photo-3f20a6e7febd32",
+        "photo-7f2e89f53c71f9",
+        "photo-a8b6721c96ec8a"
+      ],
+      "obj-669fb4a56e66d3d79183a5c9": [
+        "photo-94029742e7672e",
+        "photo-82f36c52e8fadc",
+        "photo-3a14118f2ca97b"
+      ],
+      "obj-669fb5c58c03e61e1a33ddf0": [
+        "photo-ffe40ea2f4edea"
+      ],
+      "obj-669fb5c7d5fbaaa7b285e83d": [
+        "photo-a1b9319508024e"
+      ],
+      "obj-669fb5c9d798aa41b9bd60b5": [
+        "photo-b258d671fb4e66"
+      ],
+      "obj-66ab97d56cb6e3bfd7c79fbc": [
+        "photo-1c512b9dde6bd6",
+        "photo-23bb58f567d130"
+      ],
+      "obj-5a687a1c86f7745f2152168c": [
+        "photo-feb7f50f56853f"
+      ]
+    },
+    "customs": {
+      "obj-66b38e144f2ab7cc530c3fea": [
+        "photo-8671e8d327205d"
+      ],
+      "obj-5a3fbc9586f77459d52a16c4": [
+        "photo-e0dd6c78838e8f",
+        "photo-b6ec8731bbc98e"
+      ],
+      "obj-59b242ea86f7741e6e0e7a86": [
+        "photo-b6ec8731bbc98e",
+        "photo-e0dd6c78838e8f"
+      ],
+      "obj-5a3fc1f286f7744ccc15d643": [
+        "photo-e0dd6c78838e8f",
+        "photo-b6ec8731bbc98e"
+      ],
+      "obj-5998366886f77455853b2d9f": [
+        "photo-b6ec8731bbc98e",
+        "photo-e0dd6c78838e8f"
+      ],
+      "obj-5a3fbec386f77413bd5fc20a": [
+        "photo-e0dd6c78838e8f",
+        "photo-b6ec8731bbc98e"
+      ],
+      "obj-5998360886f77456936817f3": [
+        "photo-b6ec8731bbc98e",
+        "photo-e0dd6c78838e8f"
+      ],
+      "obj-6661a18a12e8457716d59f5d": [
+        "photo-177851ff9c83a9",
+        "photo-0f6928d8fd9d77"
+      ],
+      "obj-6661a1a1b1953d6c96da8f0e": [
+        "photo-0f6928d8fd9d77",
+        "photo-177851ff9c83a9"
+      ],
+      "obj-675c14f54662a2fae349dbb9": [
+        "photo-12f16c5dd2a333",
+        "photo-d3c3a8495ca673"
+      ],
+      "obj-675c152299549b5b62094f06": [
+        "photo-0e505dc7279b83",
+        "photo-d3c3a8495ca673"
+      ],
+      "obj-675c153ae96d38136d02f670": [
+        "photo-c285a13ddac440",
+        "photo-d3c3a8495ca673"
+      ],
+      "obj-67604476b1ae3717835ccaed": [
+        "photo-383cdaa3ce85a4",
+        "photo-d3c3a8495ca673"
+      ],
+      "obj-66dad1edbc4fdd0c6eb38c5e": [
+        "photo-a1b8d807855afe"
+      ],
+      "obj-66dad1f00e049ac7abb6d801": [
+        "photo-56d1033031146c"
+      ],
+      "obj-66dad1f22edc2103eb176de8": [
+        "photo-4bf868de6e3892"
+      ],
+      "obj-684070a1a550c194cf2f833a": [
+        "photo-9d2eaf73344723",
+        "photo-efcf9f56367fc8"
+      ],
+      "obj-6840714469caa738cc1225c3": [
+        "photo-0a6e6df4cb18a0"
+      ],
+      "obj-685e95c44b14e68996ad6590": [
+        "photo-0a6e6df4cb18a0"
+      ],
+      "obj-685e95d28ba62d57a3235675": [
+        "photo-0a6e6df4cb18a0"
+      ],
+      "obj-685e95def338135da83ff978": [
+        "photo-0a6e6df4cb18a0"
+      ],
+      "obj-685e95f0ac5f975749f6c1f3": [
+        "photo-0a6e6df4cb18a0"
+      ],
+      "obj-5968ec9986f7741ddd6c1012": [
+        "photo-e3c67039100d3b",
+        "photo-46cc86060e4c03",
+        "photo-1da9eacaea7c5c",
+        "photo-dc47770ee1bf7e"
+      ],
+      "obj-5968929e86f7740d121082d3": [
+        "photo-28290fad3464f1",
+        "photo-34290d2225d3fd",
+        "photo-439295646960e1",
+        "photo-103cbd907983c7"
+      ],
+      "obj-5968943f86f7740d137ebfc2": [
+        "photo-e54f805e315b28",
+        "photo-f16ebb18450d3a"
+      ],
+      "obj-5968981986f7740d1648df42": [
+        "photo-1a347ce5336d1e"
+      ],
+      "obj-5a3fc03286f77414d64f9941": [
+        "photo-1a347ce5336d1e"
+      ],
+      "obj-5a3fb73b86f77458e0324376": [
+        "photo-940700da1879d3",
+        "photo-6d076e8722b1e0"
+      ],
+      "obj-5969fa4886f7741ddb481544": [
+        "photo-408fe1c8b70d0a"
+      ],
+      "obj-5a3fb92286f77422b46cdb18": [
+        "photo-408fe1c8b70d0a"
+      ],
+      "obj-596b44b686f77457cb50ecca": [
+        "photo-71bcd01d343020",
+        "photo-7b0ee057943f28"
+      ],
+      "obj-5a3fbabc86f774231d75afbe": [
+        "photo-f5676630a84fee"
+      ],
+      "obj-5a3fbab086f77421593d9bf0": [
+        "photo-7b0ee057943f28",
+        "photo-71bcd01d343020"
+      ],
+      "obj-5979ef4586f77431307dc513": [
+        "photo-9fca7d5d174b4f"
+      ],
+      "obj-5979ef7986f77431307dc514": [
+        "photo-ef23026995abaa"
+      ],
+      "obj-5979fc2686f77426d702a0f2": [
+        "photo-9bf10c9c70e9f7",
+        "photo-b3cf3e9de42e5c",
+        "photo-58f07504861356",
+        "photo-2fcd80cf8606d4",
+        "photo-5611a2976c1767",
+        "photo-f316cf4628d4e4",
+        "photo-0c8c3751ec20e3"
+      ],
+      "obj-5a3fbbfd86f77459d52a16a8": [
+        "photo-0c8c3751ec20e3"
+      ],
+      "obj-597a0be986f774273b74f673": [
+        "photo-6296a9a3dde5b7",
+        "photo-3f0c9e21b47b1a"
+      ],
+      "obj-597a0bb486f77426d66c0634": [
+        "photo-3f0c9e21b47b1a",
+        "photo-6296a9a3dde5b7"
+      ],
+      "obj-59c128b986f77415037680df": [
+        "photo-ca2aaf2f2f28f6",
+        "photo-09aa52ba6f0fb9",
+        "photo-2d33b2c2bcf8b5",
+        "photo-a0aba2a7575dde"
+      ],
+      "obj-66698a9eddc21e9441645819": [
+        "photo-1d0376bd5af29b",
+        "photo-06759c65320373",
+        "photo-db7170b295c1a9"
+      ],
+      "obj-5ac6248586f77416781dd3a3": [
+        "photo-6bd0677dd5cae2",
+        "photo-283b6d2f60ca7b",
+        "photo-f520c7e88ae624",
+        "photo-0ac7787ba2da62",
+        "photo-34290d2225d3fd"
+      ],
+      "obj-5ac6240786f77417204ca2b9": [
+        "photo-103cbd907983c7",
+        "photo-439295646960e1"
+      ],
+      "obj-60e85b2a26b88043510e0ada": [
+        "photo-db0e471bc5ae6c"
+      ],
+      "obj-66aa74571e5e199ecd094f1b": [
+        "photo-5e1b682393e796"
+      ],
+      "obj-66ab97a5c74ce045d6c32578": [
+        "photo-6b36f33a0dd1a1",
+        "photo-ca8ce55d984145",
+        "photo-517663491085da",
+        "photo-d881ec61b625f0",
+        "photo-0b926b9febe130",
+        "photo-9b02a74c540748"
+      ],
+      "obj-6745c8ee54d6972417ad7bad": [
+        "photo-f119356468098e"
+      ],
+      "obj-6745cbee909d2013670a4a61": [
+        "photo-f119356468098e"
+      ],
+      "obj-674606bac840f707bea6242f": [
+        "photo-f119356468098e"
+      ],
+      "obj-675c0444db2b69f48942f37c": [
+        "photo-c3bfe7e5f3744a",
+        "photo-9404f75ba80386",
+        "photo-8e7b7b6aee9c4f",
+        "photo-3acbbe19227013",
+        "photo-c48134faa327a6",
+        "photo-0be1570a7ee04f",
+        "photo-1955bb8e6fc498"
+      ],
+      "obj-6a574fe188bf38e4f6c954f6": [
+        "photo-c3bfe7e5f3744a"
+      ],
+      "obj-6a574ff13e5804d879146872": [
+        "photo-9404f75ba80386",
+        "photo-2435ca55424003"
+      ],
+      "obj-6a574ff78f1b3fc8bdbb8755": [
+        "photo-8e7b7b6aee9c4f",
+        "photo-2efe49e3a24052"
+      ],
+      "obj-6a574ffc261a237f28375818": [
+        "photo-3acbbe19227013",
+        "photo-2435ca55424003"
+      ],
+      "obj-6a575000eddb07c675a2567c": [
+        "photo-c48134faa327a6",
+        "photo-2435ca55424003"
+      ],
+      "obj-6a575004d14917ff71ab6aec": [
+        "photo-0be1570a7ee04f",
+        "photo-2efe49e3a24052"
+      ],
+      "obj-6a57500b923ac62ea96d47aa": [
+        "photo-1955bb8e6fc498",
+        "photo-2efe49e3a24052"
+      ],
+      "obj-675c04b3fc6b273a36ed294a": [
+        "photo-b42ed2b7221df6",
+        "photo-00d83cf9acfb77",
+        "photo-2435ca55424003"
+      ],
+      "obj-675c04f4db8807b75d0f38eb": [
+        "photo-46e7c838468b99",
+        "photo-37dd28fde450f6",
+        "photo-8e0dab07a8141a",
+        "photo-b97f4574e2754b",
+        "photo-8819450ebe15d2",
+        "photo-2435ca55424003"
+      ],
+      "obj-675c15916580a378dc0f012f": [
+        "photo-1998f25ff77bef",
+        "photo-175115d701f526",
+        "photo-041a5cc966e6a7",
+        "photo-66f55009cd7280",
+        "photo-a16bd268cfb614"
+      ],
+      "obj-675c1c87caddcfa893af10e9": [
+        "photo-ced947b975cf9e",
+        "photo-b6e1f0d7fc1ce9"
+      ],
+      "obj-676047054c9696a7d071bc08": [
+        "photo-e6cd271e136f36",
+        "photo-bd4bf0d50439b1"
+      ],
+      "obj-6760470877d1b7790af5de11": [
+        "photo-84cf0f4e781cd8",
+        "photo-c0d88ba5461e29"
+      ],
+      "obj-6760470b7d65f702a6295820": [
+        "photo-effe3e0e2f33b9",
+        "photo-ad00e9213e30a8"
+      ],
+      "obj-675c1cf4a757ddd00404f0a6": [
+        "photo-2cc02d52ade419",
+        "photo-50d3717668e1f6"
+      ],
+      "obj-675c1d6d59b0575973008fc9": [
+        "photo-54ee18de7e59a8",
+        "photo-fb916eeb9aa7dd"
+      ],
+      "obj-675c37d2da4b531ba8daaadd": [
+        "photo-0329d526ef3b96",
+        "photo-4a858c38522ecc",
+        "photo-2efe49e3a24052"
+      ],
+      "trail-customs": [
+        "photo-f119356468098e",
+        "photo-9bac233688afaf",
+        "photo-645f3715a0f2b0"
+      ],
+      "obj-6606b709f7ce34bb26221cab": [
+        "photo-49f438dcddc702",
+        "photo-e17247991d0a00"
+      ],
+      "obj-6658eb28849643547f210708": [
+        "photo-9ae5f5f82ee599",
+        "photo-e01ee3aafd95e8"
+      ],
+      "obj-664fd7aba8d870609d099fed": [
+        "photo-9b55c33286fb2f",
+        "photo-9ae5f5f82ee599"
+      ],
+      "obj-664fd86520fa1bd9f8fa5489": [
+        "photo-9b55c33286fb2f",
+        "photo-9ae5f5f82ee599"
+      ],
+      "obj-664ef2e5c11296c444642040": [
+        "photo-f3104a7d551008",
+        "photo-2f9d65b4e83b97",
+        "photo-6d53fb9903ce34",
+        "photo-87fcff6979f109",
+        "photo-d0fc6b28ba1b01"
+      ],
+      "obj-664ef37c4c1e8a2e6c4b1e9a": [
+        "photo-394877703aaf13",
+        "photo-f3104a7d551008"
+      ],
+      "obj-67e993b1ac26bf29380a320e": [
+        "photo-9ae5f5f82ee599",
+        "photo-e01ee3aafd95e8"
+      ],
+      "obj-67e993b1ac26bf29380a3210": [
+        "photo-9b55c33286fb2f",
+        "photo-9ae5f5f82ee599"
+      ],
+      "obj-5a3fb8f686f7742384533f10": [
+        "photo-8218590b8ae3a6"
+      ],
+      "obj-6a5c10e883a51e292d11b976": [
+        "photo-a394318ae813da",
+        "photo-456d6705101f12",
+        "photo-ae1ee5ab656bf9"
+      ],
+      "obj-6a5ab1920a2a6d86771ee14a": [
+        "photo-9adde2c751d038",
+        "photo-456d6705101f12",
+        "photo-ae1ee5ab656bf9"
+      ],
+      "obj-6745c8ccb4adeab3910332cc": [
+        "photo-6768fd2847b1b0",
+        "photo-3d03c6c157cb67",
+        "photo-7a6961aee621ac",
+        "photo-f84272924b1321",
+        "photo-18b342dad5b642",
+        "photo-2ecd14d2712d34",
+        "photo-e7e5d32e1c19d2",
+        "photo-1d2ad48e34fae3"
+      ],
+      "obj-6745cbee909d2013670a4a60": [
+        "photo-6768fd2847b1b0",
+        "photo-3d03c6c157cb67",
+        "photo-7a6961aee621ac",
+        "photo-f84272924b1321",
+        "photo-18b342dad5b642",
+        "photo-2ecd14d2712d34",
+        "photo-e7e5d32e1c19d2",
+        "photo-1d2ad48e34fae3"
+      ],
+      "business-customs": [
+        "photo-41d0a59ced6f9d"
+      ],
+      "obj-5b4796c086f7745877352c2c": [
+        "photo-533fbfd78c0335",
+        "photo-ea579eace75841"
+      ],
+      "untar-crossroads": [
+        "photo-ca2aaf2f2f28f6"
+      ],
+      "untar-gas": [
+        "photo-ca2aaf2f2f28f6"
+      ]
+    },
+    "woods": {
+      "obj-5a68776786f774759f1f55f6": [
+        "photo-411ef7a8f82ad4",
+        "photo-5750b208ad970e"
+      ],
+      "obj-5a68770f86f774747d4b0d8b": [
+        "photo-5750b208ad970e"
+      ],
+      "obj-5a3fbe3a86f77414422e0d9b": [
+        "photo-4ca028662f3457",
+        "photo-81a5a7be3f7fa0",
+        "photo-d684c4f0664a54"
+      ],
+      "obj-5d25beca86f77409dd5cdbb3": [
+        "photo-5a9b2453a0f729",
+        "photo-f1e3ca55f57c29",
+        "photo-6f88d3a9e010cf"
+      ],
+      "obj-5d25beeb86f77443fe45765f": [
+        "photo-5a9b2453a0f729",
+        "photo-f1e3ca55f57c29",
+        "photo-6f88d3a9e010cf"
+      ],
+      "obj-5d2deedc86f77459121c3118": [
+        "photo-b69bcbcc01de1c",
+        "photo-010e2a3d9d3584",
+        "photo-4ca028662f3457"
+      ],
+      "obj-5d2defc586f774591510e6b9": [
+        "photo-b69bcbcc01de1c",
+        "photo-010e2a3d9d3584",
+        "photo-4ca028662f3457"
+      ],
+      "obj-6661a14545909ae2e92ca2d5": [
+        "photo-1b05cb22382756"
+      ],
+      "obj-6661a170945719c63f28d9c6": [
+        "photo-1b05cb22382756"
+      ],
+      "obj-667bf8370849ce7edf2b124e": [
+        "photo-6c7ede3378fad2",
+        "photo-dc197c16b82cea"
+      ],
+      "obj-667442da875be5fb415df535": [
+        "photo-6c7ede3378fad2",
+        "photo-dc197c16b82cea"
+      ],
+      "obj-66debf2b9e4ce2ef233ee5b7": [
+        "photo-5a817102b0ee4a"
+      ],
+      "obj-6841815b3d5e6b08d1f6e474": [
+        "photo-2339c0e337790a"
+      ],
+      "obj-6841814c20c9a6c68800ab79": [
+        "photo-c24675f3318ee9",
+        "photo-3e32865d6d2447",
+        "photo-0df0dd70c55222",
+        "photo-2339c0e337790a"
+      ],
+      "obj-5a2806e086f774291b084041": [
+        "photo-bd279c4b4269ea",
+        "photo-7e1f0829df7f18",
+        "photo-b94d2bdbc4567e"
+      ],
+      "obj-5fe0e9ed3f3a7d4169035e8e": [
+        "photo-201acf9e78b47b"
+      ],
+      "obj-5ae9e1c786f77403fb3f9674": [
+        "photo-189cd40ce028aa",
+        "photo-33f36e0da8d06b"
+      ],
+      "obj-5ae9e2a286f7740de4152a0a": [
+        "photo-189cd40ce028aa",
+        "photo-33f36e0da8d06b"
+      ],
+      "obj-5b47932586f7747cc908b5dd": [
+        "photo-0f977f8b4715c1"
+      ],
+      "obj-66d078aadf338e6c13578080": [
+        "photo-ecc1d058e803b6",
+        "photo-dbfa32a132c468"
+      ],
+      "obj-5b47958e86f774598100d5e2": [
+        "photo-b66e38e785b64e",
+        "photo-9906444aa63740"
+      ],
+      "obj-63ac18f4972364554162a25c": [
+        "photo-79af18c229dfba",
+        "photo-904b5e91e089a1"
+      ],
+      "obj-5d249a6e86f774791546e952": [
+        "photo-f4ecca33479471",
+        "photo-79af18c229dfba",
+        "photo-904b5e91e089a1"
+      ],
+      "obj-5fd9fad9c1ce6b1a3b486d03": [
+        "photo-34a59cc05cfcb8"
+      ],
+      "obj-5fd9fad9c1ce6b1a3b486d05": [
+        "photo-3eeb67f17640b0",
+        "photo-e9c776ac7140f1",
+        "photo-3d326dc684639c",
+        "photo-ca917fa7adb216"
+      ],
+      "obj-6578ec473dbd035d04531a92": [
+        "photo-1f07b240ca213c",
+        "photo-c359f879ba6629",
+        "photo-4dce8da4f307fd",
+        "photo-a2de96990e891f",
+        "photo-5b697341d0c7d3"
+      ],
+      "obj-666733e565831d5bafa18bbb": [
+        "photo-201acf9e78b47b"
+      ],
+      "obj-666733e7430c8972d6a5f438": [
+        "photo-bd279c4b4269ea",
+        "photo-7e1f0829df7f18",
+        "photo-b94d2bdbc4567e"
+      ],
+      "obj-669faecceb01bf6324de66c4": [
+        "photo-05f6e476440cb9",
+        "photo-da01eb1beeca87"
+      ],
+      "obj-66ab9c5c60199cdb0902f8cc": [
+        "photo-bd4622630d48ed"
+      ],
+      "obj-66ab970848ddbe9d4a0c49ab": [
+        "photo-b02cf3286d3e4b",
+        "photo-c01e6a2cf6dfef"
+      ],
+      "obj-66b38c7bf85b8bf7250f9cb7": [
+        "photo-b7ed9656df5d19",
+        "photo-108e48d00aa5e9",
+        "photo-e9c776ac7140f1",
+        "photo-3d326dc684639c",
+        "photo-ca917fa7adb216"
+      ],
+      "obj-673f2d9a73ff76dd6d5a6344": [
+        "photo-243715148d0290"
+      ],
+      "obj-673f2d938504a2d993bc2e68": [
+        "photo-6b4322937def3d"
+      ],
+      "obj-673f2da118e615f9f5550544": [
+        "photo-54363dd87491f5"
+      ],
+      "obj-67499a4f03b8295863172dea": [
+        "photo-b02cf3286d3e4b",
+        "photo-c01e6a2cf6dfef"
+      ],
+      "obj-673f61ea87e01cfaf780a482": [
+        "photo-1bc1e23b05ead8"
+      ],
+      "obj-6740b64f024f0e44fbed2c48": [
+        "photo-a11df73676a788"
+      ],
+      "obj-6744ab1def61d56e020b5c5f": [
+        "photo-abf50ff5926926",
+        "photo-811fa4782fc2b6",
+        "photo-7b2d39819dbc2e",
+        "photo-42b64b225c83c0",
+        "photo-e99db3011fc8d9"
+      ],
+      "obj-6744ae5cc771515803d615ec": [
+        "photo-8a09893e61a4a9"
+      ],
+      "obj-6744ae63b3b4be24ffc607a4": [
+        "photo-010c400a818b85"
+      ],
+      "obj-6744ae65f8c1438fb9374575": [
+        "photo-d4574c581b0248"
+      ],
+      "obj-6745c9623d362cd373b1de93": [
+        "photo-1c1e2f90143cf5"
+      ],
+      "obj-6745cbee909d2013670a4a68": [
+        "photo-1c1e2f90143cf5"
+      ],
+      "obj-6745fe8d48cd7aeda7152b24": [
+        "photo-76db4b39fabdcd"
+      ],
+      "obj-674da90a45aa075a44b4d687": [
+        "photo-07d9ce85a511ba",
+        "photo-dfa0e0b2b1a7b4"
+      ],
+      "obj-674da90f96d4f32d517cb770": [
+        "photo-0d21ddefb9d1c0",
+        "photo-dfa0e0b2b1a7b4"
+      ],
+      "obj-674602682cb1c1f5999f27aa": [
+        "photo-dfa0e0b2b1a7b4"
+      ],
+      "obj-674da9141cc05673dc69e7e7": [
+        "photo-636e9e4d3c9641",
+        "photo-dfa0e0b2b1a7b4"
+      ],
+      "obj-6746061983996c4aa4765025": [
+        "photo-ad9283abd90be1",
+        "photo-ea46965efc7259",
+        "photo-f778088f7a9b7a",
+        "photo-30477e44fe9197",
+        "photo-9fb35ece24bf74",
+        "photo-76db4b39fabdcd"
+      ],
+      "obj-674606f1c63637e54bede3a6": [
+        "photo-1c1e2f90143cf5"
+      ],
+      "obj-6752f86d538945df8cc3fc3a": [
+        "photo-c7597bf63a8188",
+        "photo-aaf014c74c25af",
+        "photo-243715148d0290"
+      ],
+      "obj-69c2740bdbeade0b8e55eeea": [
+        "photo-1c1e2f90143cf5"
+      ],
+      "obj-69c27425f79e528d73ed4b2e": [
+        "photo-1c1e2f90143cf5"
+      ],
+      "untar-reports": [
+        "photo-1b05cb22382756"
+      ],
+      "trail-woods": [
+        "photo-1c1e2f90143cf5",
+        "photo-2a1bfa57c0edae",
+        "photo-22511166af618e",
+        "photo-a0ea8454e0c7e5"
+      ],
+      "node-entrance": [
+        "photo-c073cf3af044b4",
+        "photo-0b023ffd815ca8"
+      ],
+      "obj-6672edebec0c3e2ad7d4e489": [
+        "photo-d524a0717e557a"
+      ],
+      "obj-596a0e7086f7741ddf17dbef": [
+        "photo-5052b52c165a6d",
+        "photo-b3029621d23368"
+      ],
+      "obj-5c10f94386f774227172c574": [
+        "photo-96676280cb5e58",
+        "photo-9984df24be0610"
+      ],
+      "obj-5c10f94386f774227172c575": [
+        "photo-16b7821c86d435",
+        "photo-b6eede02e36049"
+      ],
+      "obj-5c10f94386f774227172c576": [
+        "photo-cf0b51bec93439",
+        "photo-e03309f19587f7"
+      ],
+      "obj-639915f339cb4711771bedc6": [
+        "photo-2e72fb305f5e8d"
+      ],
+      "obj-63991601deadb12b2d7c6027": [
+        "photo-ed4282cfc229b3"
+      ],
+      "obj-6a7b0e38c6bb6d4b1474bf8a": [
+        "photo-e43407d6e7cb48"
+      ],
+      "obj-6a7b0e8a60e1bf7f0ccd78cf": [
+        "photo-87bb853d6b6ad4"
+      ],
+      "obj-5b47971086f774587877ad34": [
+        "photo-aabf7e6b5cc3a1",
+        "photo-7677d7a3637266"
+      ]
+    },
+    "lighthouse": {
+      "obj-63ac232087413d64ae0ac23c": [
+        "photo-82eb95043dd75c",
+        "photo-e1bd8777afcbeb",
+        "photo-33b768b71556a3"
+      ],
+      "obj-626c3158a371ee3a7a3514cc": [
+        "photo-33b768b71556a3",
+        "photo-82eb95043dd75c"
+      ],
+      "obj-6a45208043b8d7604d00b8d9": [
+        "photo-d976ae7cb977bc"
+      ],
+      "obj-63ac22351b5c95746621ddc4": [
+        "photo-8b2603c3988fa4",
+        "photo-e1c21c37cebfdd"
+      ],
+      "obj-61904e76f62c89219a56e04c": [
+        "photo-e1c21c37cebfdd",
+        "photo-8b2603c3988fa4"
+      ],
+      "obj-63ac0c99f83fd608393890bf": [
+        "photo-489ba7cdbab147"
+      ],
+      "obj-61952308aa0f643f9a0ae20f": [
+        "photo-b746983035e418"
+      ],
+      "obj-6195231dd07bdc6de57b40a5": [
+        "photo-f83841b9807502"
+      ],
+      "obj-61952325aa0f643f9a0ae212": [
+        "photo-5d17da5d66b2e7"
+      ],
+      "obj-6195232a1e972a652931edb6": [
+        "photo-7953ef29f2108c"
+      ],
+      "obj-63ac1e0a87413d64ae0ac233": [
+        "photo-e60abd1ad27034"
+      ],
+      "obj-6179b804bca27a099552e057": [
+        "photo-e60abd1ad27034"
+      ],
+      "obj-61a00eff2d708d41a34f19b4": [
+        "photo-2e634360997665",
+        "photo-703080b20e048a",
+        "photo-dec6f66345f9ec"
+      ],
+      "obj-63ac1a941b5c95746621ddb2": [
+        "photo-369c2262e6f44a"
+      ],
+      "obj-66dad1ddec53b0df3b10a1b9": [
+        "photo-048b2a156ba374"
+      ],
+      "obj-66dad1de93c8fcffd5790d89": [
+        "photo-3b1806c4f18feb"
+      ],
+      "obj-66dad1e0703b718902451ee4": [
+        "photo-dac5fa8606f481"
+      ],
+      "obj-66dad1e21e7ef28d17a69a93": [
+        "photo-6a28d142a4cff6"
+      ],
+      "obj-6a64ac7ac5943cb1fead70c9": [
+        "photo-615b78705bf1aa",
+        "photo-97f7160d97edab"
+      ],
+      "obj-6a64ac8f1865f0af52cee545": [
+        "photo-615b78705bf1aa",
+        "photo-97f7160d97edab"
+      ],
+      "obj-617bf2a6f8e6c97ec70878b7": [
+        "photo-1c23b165bd46c3",
+        "photo-4b7341413d8676",
+        "photo-ce5c94e8a693f6"
+      ],
+      "obj-617bf5860cf4a041de5b396b": [
+        "photo-cedf9a071663f6"
+      ],
+      "obj-61926522b0295324b5484459": [
+        "photo-e0476b444a7d77"
+      ],
+      "obj-6192653d80c326298126aee1": [
+        "photo-285743caf7eb87"
+      ],
+      "obj-61926544bb0c712ed42d583c": [
+        "photo-62202e5808af74"
+      ],
+      "obj-61958d54aa0f643f9a0aed73": [
+        "photo-aed4be25750caa"
+      ],
+      "obj-63ac210b1287ef0b827d0cb8": [
+        "photo-97f7160d97edab",
+        "photo-615b78705bf1aa"
+      ],
+      "obj-626c3010a371ee3a7a3514cb": [
+        "photo-615b78705bf1aa",
+        "photo-97f7160d97edab"
+      ],
+      "obj-63ac1b741b5c95746621ddb4": [
+        "photo-65807d64e6c65d",
+        "photo-76f854037d4564",
+        "photo-d2fd1e715517b5",
+        "photo-a6f9a813051cda"
+      ],
+      "obj-63ac19f9de609574d97adf78": [
+        "photo-13d489cbc307b1",
+        "photo-233aa86175b98f",
+        "photo-29d52c4b843fc5"
+      ],
+      "obj-62863b9ae5b4f5010e0d30c8": [
+        "photo-5b104796121045",
+        "photo-db8e12dfd48ad0",
+        "photo-13d489cbc307b1"
+      ],
+      "obj-6399b45d98e4ed53fa4632db": [
+        "photo-067d2a6f64d15c",
+        "photo-f07d79b97f6a89",
+        "photo-be6cf4e2f3aaed",
+        "photo-a8cd89bc7be8dc",
+        "photo-bac81d9f4acd03"
+      ],
+      "obj-66ab9da7eb102b9bcd08591f": [
+        "photo-dae38d74ea858f",
+        "photo-2bdd03c92a8b8f"
+      ],
+      "obj-6a7af0a1ab2c638179e73c4c": [
+        "photo-7b591ddc34c719"
+      ],
+      "obj-5c0bc32986f7743e4d1002d2": [
+        "photo-2297ab16a168ed"
+      ],
+      "obj-5c0bc43e86f7744794440ba5": [
+        "photo-2297ab16a168ed"
+      ],
+      "obj-5c12320586f77437e44bcb15": [
+        "photo-2297ab16a168ed"
+      ],
+      "obj-617bf6c70cf4a041de5b3972": [
+        "photo-84cd016f46f66b"
+      ],
+      "obj-61951c30aa0f643f9a0ae1b7": [
+        "photo-c77f26fc999784"
+      ],
+      "obj-674492e56e8d2d5239a3fd37": [
+        "photo-ff77c50bb3e614"
+      ],
+      "obj-674492ebf6f84f7d09ef1abb": [
+        "photo-c64e0c3e9a81d6"
+      ],
+      "obj-674492f0636d0661476732f2": [
+        "photo-2a27e2b700725b"
+      ],
+      "obj-674492f30f45cb752f21df39": [
+        "photo-bffbfd67bd0570"
+      ],
+      "obj-6745c986a3e10e0bf6472d8e": [
+        "photo-6926c793c00370"
+      ],
+      "obj-6745c992bf76b3aeaf6370e0": [
+        "photo-9aceee7af7d937"
+      ],
+      "obj-6745cbee909d2013670a4a6a": [
+        "photo-6926c793c00370"
+      ],
+      "obj-6745cbee909d2013670a4a6c": [
+        "photo-9aceee7af7d937"
+      ],
+      "obj-6a7ae5f20bc48d094a928d3d": [
+        "photo-f681bca115f055",
+        "photo-22d53d010243a8"
+      ],
+      "obj-6a7ae5f45e291533cfe8bafa": [
+        "photo-aa5058a38bc089",
+        "photo-22d53d010243a8"
+      ],
+      "obj-6a7ae5f66e0065c75adca672": [
+        "photo-fdbd902a88fad3",
+        "photo-4dddf97b1691f9"
+      ],
+      "obj-6a7b0ea2a83358328235f137": [
+        "photo-c340c3fde4c150"
+      ],
+      "trail-lighthouse": [
+        "photo-fd4164189d210e",
+        "photo-7efd0db45d57a8",
+        "photo-1cbadf000f9fbc",
+        "photo-17c54c8168a07c"
+      ],
+      "mark-lighthouse": [
+        "photo-a3f4a9ec5e465b",
+        "photo-6a82328751cde6"
+      ],
+      "obj-69c2745137b8de0e367891c6": [
+        "photo-1c1e2f90143cf5"
+      ]
+    },
+    "shoreline": {
+      "obj-5a68760f86f7743cc55d8709": [
+        "photo-c674b1f8d822ce",
+        "photo-327b49d7d27762"
+      ],
+      "obj-5a3ba11786f7742c9d4f5d29": [
+        "photo-0c55624b62c0ab"
+      ],
+      "obj-5a27d81a86f774472a6e0456": [
+        "photo-0c55624b62c0ab"
+      ],
+      "obj-5a27d85286f77448d82084e7": [
+        "photo-0c55624b62c0ab"
+      ],
+      "obj-5a3ba51d86f7743af1475c3a": [
+        "photo-2ef611615a1332",
+        "photo-52c5ff0af979db",
+        "photo-9e712107c32aa3"
+      ],
+      "obj-5a3ba97386f77459df27d10e": [
+        "photo-3c24e95f0258b8"
+      ],
+      "obj-5a281efe86f7745bc42005cc": [
+        "photo-3c24e95f0258b8"
+      ],
+      "obj-6660785fc37356435d193ae4": [
+        "photo-c8c31dda82578c",
+        "photo-71660d54facf4c",
+        "photo-fd1a8f026e0ff3",
+        "photo-4c28a1425581ec"
+      ],
+      "obj-66607896f2ea02201517c203": [
+        "photo-4c28a1425581ec",
+        "photo-c8c31dda82578c",
+        "photo-71660d54facf4c",
+        "photo-fd1a8f026e0ff3"
+      ],
+      "obj-65802b627b44fa5e1463889a": [
+        "photo-e6ac0517300456"
+      ],
+      "obj-5a0317da86f77451cb427295": [
+        "photo-09aaeb603123d4"
+      ],
+      "obj-5a0325f286f7744384509230": [
+        "photo-f921fcbdfd333a"
+      ],
+      "obj-667bf840981b1c594af358ce": [
+        "photo-270adf30803fba"
+      ],
+      "obj-667571ad6889d3af44af7be2": [
+        "photo-7bbe9c5340ec13",
+        "photo-4062a1085fe2d9",
+        "photo-9ec2c719a25f90",
+        "photo-e5790ad3addf5f",
+        "photo-66cbd0b92013ee",
+        "photo-cd710a76ada650",
+        "photo-bb3968907918ec",
+        "photo-01702345d30a8a",
+        "photo-b646ac95f45452",
+        "photo-11bb73fb123989",
+        "photo-015a326a2f52e5",
+        "photo-78a75d791b4b75",
+        "photo-d3a0b3acfc8000"
+      ],
+      "obj-6682873d755938fa4cb73073": [
+        "photo-270adf30803fba"
+      ],
+      "obj-5ac7a7bf86f774132252a524": [
+        "photo-25a3b38d4a5598"
+      ],
+      "obj-5ac7a83b86f774665012340b": [
+        "photo-f3a2682234a9a2"
+      ],
+      "obj-5ac7a8d386f7741321499e3c": [
+        "photo-8d673234bdf7bb"
+      ],
+      "obj-5edab7d3cc183c769d778bc5": [
+        "photo-946a8c3d965f6a"
+      ],
+      "obj-5edab8890880da21347b3826": [
+        "photo-ad61d456e8040e"
+      ],
+      "obj-5edab8e216d985118871ba18": [
+        "photo-cf9713fce9ff59"
+      ],
+      "obj-5a2819c886f77460ba564f38": [
+        "photo-b13d97d4c2427a"
+      ],
+      "obj-5a3ba76486f7744d39436da2": [
+        "photo-b13d97d4c2427a"
+      ],
+      "obj-6a5cd1942858d1ede4317068": [
+        "photo-b13d97d4c2427a"
+      ],
+      "obj-5a3baa2586f7745b791b72fa": [
+        "photo-649f292c2c8c01"
+      ],
+      "obj-6a5de9b9fee6abb95244f018": [
+        "photo-649f292c2c8c01"
+      ],
+      "obj-5a3ba7db86f7744f0e568c9c": [
+        "photo-1f82c02730952e",
+        "photo-595ea137fcd681"
+      ],
+      "obj-5a28221e86f7741d5b719624": [
+        "photo-c588ed73c61d9d",
+        "photo-85b75beaf3aeda",
+        "photo-372b9203da28ed"
+      ],
+      "obj-66debf2e1e254957b82711ff": [
+        "photo-a67312bbe057ce",
+        "photo-c6a6dfcdca45f4"
+      ],
+      "obj-66debf30802386a45d0adb60": [
+        "photo-5507cad6f5d3da"
+      ],
+      "obj-5a2e958d86f77416be092111": [
+        "photo-ba110e20d74ba3",
+        "photo-357cffbaac6276"
+      ],
+      "obj-5a3ba62786f7742c9d4f5ee9": [
+        "photo-9329051f5927eb"
+      ],
+      "obj-5a3ba65f86f7743af1475f11": [
+        "photo-be2ed85f18c2bc",
+        "photo-588ae6baca16c2"
+      ],
+      "obj-5a044a6c86f7747370402d91": [
+        "photo-a6552c5bd53832",
+        "photo-e4f2a851b75a12"
+      ],
+      "obj-5a3ba34286f7744eb240406a": [
+        "photo-7a976ebc8ef570"
+      ],
+      "obj-5a294f1686f774340c7b7e4a": [
+        "photo-ca5e4daab62338",
+        "photo-1164dba51f5301",
+        "photo-f05eae7a71a34f"
+      ],
+      "obj-5a27ffb186f774192932b3d5": [
+        "photo-ca5e4daab62338",
+        "photo-1164dba51f5301",
+        "photo-7a976ebc8ef570"
+      ],
+      "obj-5a3ba3b086f7745ab1081101": [
+        "photo-f05eae7a71a34f"
+      ],
+      "obj-5a28017786f77452f6318b1b": [
+        "photo-258d88cdbc54f5"
+      ],
+      "obj-5a3ba47986f7744df8667505": [
+        "photo-258d88cdbc54f5"
+      ],
+      "obj-5a2801f986f774531b679875": [
+        "photo-af972fbb279bcf"
+      ],
+      "obj-5a3ba4ba86f7744df759b1e5": [
+        "photo-af972fbb279bcf"
+      ],
+      "obj-5a2806f886f774513d3e69f5": [
+        "photo-3f60353db5f22f"
+      ],
+      "obj-5a6873bc86f7741f8d4589a3": [
+        "photo-15221fd389ae2d"
+      ],
+      "obj-5a6873d786f7743ad1151d6e": [
+        "photo-70076acdbf662d"
+      ],
+      "obj-5a6873ec86f7743cc55d8622": [
+        "photo-18928990936655"
+      ],
+      "obj-5d357b6c86f774588d4d7e25": [
+        "photo-da6bc986283e0e"
+      ],
+      "obj-5d357b9586f7745b422d653f": [
+        "photo-d949850198bb0f"
+      ],
+      "obj-5d357bb786f774588d4d7e27": [
+        "photo-78a75d791b4b75"
+      ],
+      "obj-5d357e8786f7745b5e66a51a": [
+        "photo-0fe4f5967f7adb",
+        "photo-e7e21e1a5c9c04"
+      ],
+      "obj-5d357e0e86f7745b3f307c56": [
+        "photo-e7e21e1a5c9c04",
+        "photo-0fe4f5967f7adb"
+      ],
+      "obj-5eda1d6ec586607c09662d54": [
+        "photo-218528c0ad359b"
+      ],
+      "obj-5eda1da9a58a4c49c74165ee": [
+        "photo-60aabe0ef1026a"
+      ],
+      "obj-5eda1dd3317f6066993c1744": [
+        "photo-be0f1f19a20f7f"
+      ],
+      "obj-5edabb0b0c502106f869bc03": [
+        "photo-1e2ae2760252a4",
+        "photo-c86e9ba619e1c7"
+      ],
+      "obj-5edabbff0880da21347b382b": [
+        "photo-1f1f5db0dc4e8d",
+        "photo-731cfd85cc5172"
+      ],
+      "obj-5f071a9727cec53d5d24fe3b": [
+        "photo-218528c0ad359b"
+      ],
+      "obj-5f071ae396d1ae55e476abc4": [
+        "photo-60aabe0ef1026a"
+      ],
+      "obj-5f071b2a8ca6db7f3b41215f": [
+        "photo-be0f1f19a20f7f"
+      ],
+      "obj-666733e0c62a5c652f3c4b45": [
+        "photo-818c084dc0dc85",
+        "photo-faec9e5c1b7b39"
+      ],
+      "obj-666733e3f2c2969cf600991b": [
+        "photo-3f60353db5f22f"
+      ],
+      "obj-6740a0c33c7152ccfe151146": [
+        "photo-c7150cd5fb6154"
+      ],
+      "obj-6740a0d5b05fb787316fe7d5": [
+        "photo-1785b9d67d1d84"
+      ],
+      "obj-6740a202086cf3dbf687279a": [
+        "photo-efc9c0d4f7692c",
+        "photo-5600db53a6d796",
+        "photo-9c8738157d8747",
+        "photo-bc451f087c1ac0",
+        "photo-3ba4ab7643f8ec",
+        "photo-c86e9ba619e1c7"
+      ],
+      "obj-67a0bc8848d9d2cbd274ffd9": [
+        "photo-91c00f817eda8f"
+      ],
+      "obj-67a0bc8ab12fe4b1baa60e4c": [
+        "photo-d2ebdead060aa1"
+      ],
+      "obj-5a37e8ae86f77415076b401d": [
+        "photo-eefc91cb6a9954"
+      ],
+      "obj-5a27fc8186f7746371546243": [
+        "photo-391e00660bfcd5"
+      ],
+      "obj-5a27fc9686f774675744bb60": [
+        "photo-afd10a747335a6"
+      ],
+      "obj-5a28183186f774398675d127": [
+        "photo-31a46e4ea02b0f"
+      ],
+      "obj-6a6072ab2b1e6883ea9d9311": [
+        "photo-92cd21b92074a7"
+      ],
+      "obj-5ac5e0fa86f77431c305d243": [
+        "photo-988e155cffc4f3",
+        "photo-0bf301496f2105"
+      ],
+      "obj-6a61fc7472fae1c698d421eb": [
+        "photo-988e155cffc4f3",
+        "photo-0bf301496f2105"
+      ],
+      "obj-5ac5e13586f7746074388f93": [
+        "photo-a187dd37809b3a",
+        "photo-a5e4c5a8a9fc8a"
+      ],
+      "obj-6a61fc76ed2d982d9dea238d": [
+        "photo-a187dd37809b3a",
+        "photo-a5e4c5a8a9fc8a"
+      ],
+      "obj-5f0488c590eea473df674002": [
+        "photo-938351dbe1561c",
+        "photo-375cb9d70483b2",
+        "photo-b84d6e29ba5402"
+      ],
+      "obj-67a0bf7103442ae640dba835": [
+        "photo-b392f6359ff5e9",
+        "photo-9373be502c136c"
+      ],
+      "obj-67dbdd4d6a2e4b8e002b647d": [
+        "photo-9373be502c136c",
+        "photo-b392f6359ff5e9",
+        "photo-0a4fd858eccb25",
+        "photo-2a8f1cfe3bd195",
+        "photo-e37f29845c558a",
+        "photo-d80eb73c7337d7",
+        "photo-f8c0f0f90f3eb9"
+      ],
+      "business-shoreline": [
+        "photo-6cf409033407cc"
+      ],
+      "mark-shoreline": [
+        "photo-18dfdee31031b8",
+        "photo-e854820bdabd4f"
+      ],
+      "obj-65802779963422318339533c": [
+        "photo-1f19797df0c0e2",
+        "photo-948120629827be"
+      ],
+      "obj-5b478f6886f774464201225a": [
+        "photo-60760e052c11de"
+      ]
+    },
+    "reserve": {
+      "obj-5d8a05d086f77410b4225d10": [
+        "photo-f5f0a89550c15a",
+        "photo-09af4bded4d188"
+      ],
+      "obj-63aaccae87413d64ae079631": [
+        "photo-8f1662c93ba630"
+      ],
+      "obj-6087d553d79a2b4e943482bf": [
+        "photo-b02b21498e0783",
+        "photo-46a03c57ae7fb7"
+      ],
+      "obj-60882695949eb1096c454fcd": [
+        "photo-32ee63c3129e4a",
+        "photo-bbd7114b27a6a5"
+      ],
+      "obj-608826f3949eb1096c454fd0": [
+        "photo-267c9ea979a4a6",
+        "photo-6371bf083a7a6e"
+      ],
+      "obj-6088274a82e40b3c727fd164": [
+        "photo-4d65f90dbadfcd",
+        "photo-6b65ccda4d78a1"
+      ],
+      "obj-6086c8ed1b0bb8063d5babb7": [
+        "photo-b02b21498e0783",
+        "photo-46a03c57ae7fb7"
+      ],
+      "obj-608826d0a3994358a0751cfc": [
+        "photo-32ee63c3129e4a",
+        "photo-bbd7114b27a6a5"
+      ],
+      "obj-60882714c18cfa2a4e2afe59": [
+        "photo-267c9ea979a4a6",
+        "photo-6371bf083a7a6e"
+      ],
+      "obj-60882779d241f77b8a49785d": [
+        "photo-4d65f90dbadfcd",
+        "photo-6b65ccda4d78a1"
+      ],
+      "obj-5ee8eea538ca5b3b4f3c4647": [
+        "photo-006123fdc26f95"
+      ],
+      "obj-5ee8eecc0b4ef7326256c660": [
+        "photo-1feebea55d0a0a"
+      ],
+      "obj-6a5f419a91369c05ae763827": [
+        "photo-006123fdc26f95"
+      ],
+      "obj-6a5f419cca7ba5dbb6dfec49": [
+        "photo-006123fdc26f95"
+      ],
+      "obj-6a5f419eae9bbeb8ca0c46d0": [
+        "photo-006123fdc26f95"
+      ],
+      "obj-6a5f41a021f78bafb63c3d47": [
+        "photo-006123fdc26f95"
+      ],
+      "obj-6a5f41bf54a91e0d977db806": [
+        "photo-006123fdc26f95"
+      ],
+      "obj-5ee8ec5ed72d953f5d2aabd1": [
+        "photo-006123fdc26f95"
+      ],
+      "obj-5ee8ecd75eb3205dae135d17": [
+        "photo-006123fdc26f95"
+      ],
+      "obj-5ee8ed18d72d953f5d2aabd4": [
+        "photo-006123fdc26f95"
+      ],
+      "obj-5ee8eddde932d53763761b2c": [
+        "photo-006123fdc26f95"
+      ],
+      "obj-5ee8edf1500391756d7498a7": [
+        "photo-006123fdc26f95"
+      ],
+      "obj-60929ad46342771d851b827a": [
+        "photo-aa75cde7d137ca"
+      ],
+      "obj-66dad1e607181e2f78a3a0a2": [
+        "photo-774d4e1bcd65ec"
+      ],
+      "obj-66dad1e843a718561db0fdd3": [
+        "photo-f6301255ac177b"
+      ],
+      "obj-66dad1ebc5c8e6cd26dd1d31": [
+        "photo-9c99f4b15092fd"
+      ],
+      "obj-608a94101a66564e74191fc3": [
+        "photo-256a9d7a461cac"
+      ],
+      "obj-6a4e6a3ee26b316718da2390": [
+        "photo-de71431ea0ef9c"
+      ],
+      "obj-60a4dc7e4e734e57d07fb335": [
+        "photo-f70553f531ebe7"
+      ],
+      "obj-60b90232ec7c6f5eb510c195": [
+        "photo-2a20854812bf75"
+      ],
+      "obj-68406fd3b614b3db64e6097d": [
+        "photo-2369b053be1bee",
+        "photo-114260d72e3f9f",
+        "photo-051057d7a3a6e7"
+      ],
+      "obj-6840711071516aad97bd9156": [
+        "photo-2369b053be1bee",
+        "photo-114260d72e3f9f",
+        "photo-051057d7a3a6e7"
+      ],
+      "obj-60916aeac49cf53e4772cc3c": [
+        "photo-53658775a87864"
+      ],
+      "obj-60ae0dfe2d6a8320983d19ba": [
+        "photo-f18a037d5f1a29",
+        "photo-df6209f0696e06"
+      ],
+      "obj-60ae0e2c79e83a2cf96f35ce": [
+        "photo-b79a0fbf1d57fc",
+        "photo-0b3e5e36ece4c0"
+      ],
+      "obj-6091698a30bb620b3239874c": [
+        "photo-4a96123138e21c",
+        "photo-4578838768ddd5",
+        "photo-adb9120ac40414",
+        "photo-4d0a4c2d45e9d8"
+      ],
+      "obj-60ae12ffb809a474875907aa": [
+        "photo-06c12f6535e389",
+        "photo-77bef7b0d25086",
+        "photo-adb9120ac40414",
+        "photo-4d0a4c2d45e9d8"
+      ],
+      "obj-6399c929d65735732c6ba766": [
+        "photo-dbc1db9a675f4e",
+        "photo-2046e349d33ace",
+        "photo-54fb54c277c474",
+        "photo-f4c7b52130b1a0"
+      ],
+      "obj-6399ca5fe101160ce05706ac": [
+        "photo-2046e349d33ace",
+        "photo-dbc1db9a675f4e",
+        "photo-54fb54c277c474",
+        "photo-f4c7b52130b1a0"
+      ],
+      "obj-63a9ad4cc31b00242d28a99d": [
+        "photo-f3d12440ff1289"
+      ],
+      "obj-66ab9c7ea3a7219e87d4b75e": [
+        "photo-f98c997dd25dad"
+      ],
+      "obj-673f507029a1128d5c4d7498": [
+        "photo-64961059a56b3a",
+        "photo-f4c7b52130b1a0"
+      ],
+      "obj-673f5a9537550b9d7fd30777": [
+        "photo-64961059a56b3a",
+        "photo-f4c7b52130b1a0"
+      ],
+      "obj-673f61d9c2bc3dc676297fde": [
+        "photo-827e04a1fa0f56",
+        "photo-9faf0b8f47eef0",
+        "photo-11d3b8c4ea5ab3",
+        "photo-18f5b0fc244b25"
+      ],
+      "obj-6745fe81eae30b9fb3bb6166": [
+        "photo-ae6764541f53e8",
+        "photo-0348fc92cdefe7",
+        "photo-44854a3696b5f3",
+        "photo-27f39f14403d5a"
+      ],
+      "untar-psp": [
+        "photo-f5f0a89550c15a",
+        "photo-09af4bded4d188"
+      ],
+      "untar-psv": [
+        "photo-f5f0a89550c15a",
+        "photo-09af4bded4d188"
+      ],
+      "guard-woods": [
+        "photo-d0bfd2b6a0be28"
+      ],
+      "obj-6092942fb0f07c6ea1246e3a": [
+        "photo-bbeff1640ea3e4"
+      ],
+      "obj-608bd0a053b9dd01a116f474": [
+        "photo-3bd4d441e49e15"
+      ],
+      "obj-608bd2465e0ef91ab810f98a": [
+        "photo-3bd4d441e49e15"
+      ],
+      "obj-608bd0c20637f21f9934b6e4": [
+        "photo-3bd4d441e49e15"
+      ],
+      "obj-608bd136c61c4b541b381da3": [
+        "photo-3bd4d441e49e15"
+      ],
+      "obj-608bd149f597ad0a33574d74": [
+        "photo-3bd4d441e49e15"
+      ],
+      "obj-6745c8de22c7ee46e3319c34": [
+        "photo-efa07c598c8c12",
+        "photo-72b0685910e671"
+      ],
+      "obj-6745cbee909d2013670a4a63": [
+        "photo-efa07c598c8c12",
+        "photo-72b0685910e671"
+      ],
+      "obj-6a7b0e6d485bcb39de7288de": [
+        "photo-32b4d181301453"
+      ],
+      "guard-first": [
+        "photo-687d849cd424ba",
+        "photo-069523acf0ceed"
+      ],
+      "guard-second": [
+        "photo-1f1e12179bf257",
+        "photo-069523acf0ceed"
+      ],
+      "mark-reserve": [
+        "photo-12b972a2351b5e",
+        "photo-2fc6b25e5cd935"
+      ],
+      "untar-exit": [
+        "photo-d0bfd2b6a0be28"
+      ]
+    },
+    "streets-of-tarkov": {
+      "obj-639135d89444fb141f4e6eeb": [
+        "photo-57f267094f4218",
+        "photo-035a138bfc89fc",
+        "photo-14e85c2d57ae0c",
+        "photo-395b3028c9740e",
+        "photo-b050f70bba3aac",
+        "photo-27d568d64db105",
+        "photo-902989f6d5719b",
+        "photo-9cc9a046c51930",
+        "photo-6dcfb680958816",
+        "photo-827adf1170ca84",
+        "photo-63c12bc029b175",
+        "photo-ed39d32d43b136"
+      ],
+      "obj-64f5aac4b63b74469b6c14c7": [
+        "photo-fec29f5be11f29",
+        "photo-1e4fd8216676ff",
+        "photo-632daf14c6c0d7"
+      ],
+      "obj-64f5b876a2a5bb727b61c5ad": [
+        "photo-0a8341e5078d79",
+        "photo-f824ee24071e32",
+        "photo-ecd592f473b941",
+        "photo-008561b9cb3518",
+        "photo-632daf14c6c0d7"
+      ],
+      "obj-64f6a9e6dd44b6417729b535": [
+        "photo-55014542122813",
+        "photo-16f353c3cdae7c",
+        "photo-27538fe5bd9319",
+        "photo-a0e7b2fd494ef5",
+        "photo-99c8bbb2f68ca8",
+        "photo-2a40cbde861d11",
+        "photo-e11940b0deb9ae",
+        "photo-90584a5dfde613"
+      ],
+      "obj-638fd070202cd55bee01ca11": [
+        "photo-bc2537a28ee60b",
+        "photo-3cac8351f13118",
+        "photo-f9b59dfdae6bc3",
+        "photo-6bf3cf86401587",
+        "photo-13d334fe73fd1f"
+      ],
+      "obj-63a7d8665199ab1f7d4a7747": [
+        "photo-62e5daa6f3dcad",
+        "photo-9a5a5e2589aa07"
+      ],
+      "obj-639136fa9444fb141f4e6eef": [
+        "photo-0c0ece9437a736",
+        "photo-2fd134df7a58c6",
+        "photo-62e5daa6f3dcad"
+      ],
+      "obj-657356c410becd24bc776f55": [
+        "photo-49ebc61f52769e",
+        "photo-af5cfbb1517d2e"
+      ],
+      "obj-657356d0a95a1e7e1a8d8d99": [
+        "photo-f56173f11e6063",
+        "photo-af5cfbb1517d2e"
+      ],
+      "obj-63a7d99804d3dc28a52a2106": [
+        "photo-fa41aafe69691f",
+        "photo-f4295b0849eef9",
+        "photo-a02bb05825c00b"
+      ],
+      "obj-6679884cef969161e3e9d64d": [
+        "photo-10104561e985f1",
+        "photo-767f9a62c30d69",
+        "photo-56f4527c65ecae",
+        "photo-e9318401d98903",
+        "photo-c379dc1ffdd71f",
+        "photo-a9dedb390f8247",
+        "photo-9c8615268f4b55",
+        "photo-fec29f5be11f29",
+        "photo-1e4fd8216676ff"
+      ],
+      "obj-63a7db4a3e491955e65fb88b": [
+        "photo-4053ca308e4ff1",
+        "photo-d4287e47d0eab5",
+        "photo-2d326847effcec",
+        "photo-768e0121ce0ebc",
+        "photo-5336dc6339b36b",
+        "photo-d38eee6d0c8e32",
+        "photo-5853d5876ea847",
+        "photo-5485637024f565"
+      ],
+      "obj-63ac22b8f627f540861d1b2d": [
+        "photo-1cadd01a70eff9",
+        "photo-df285127bc659e"
+      ],
+      "obj-63a7d6d61f06d111271f5aeb": [
+        "photo-45a1a55c307d4b",
+        "photo-4c94930d66e671",
+        "photo-458c8c8e37fba8"
+      ],
+      "obj-64ee9a979878a0569d6ec8cb": [
+        "photo-e61af8eb0b4045",
+        "photo-66189171209537",
+        "photo-a4ae22927f1a33",
+        "photo-b686b2a8def3ec",
+        "photo-ca7e92030bb112"
+      ],
+      "obj-64ee9b5a1a5f313cb144bf87": [
+        "photo-bb46b12eabd982",
+        "photo-ca7e92030bb112"
+      ],
+      "obj-66d9cbb67b491f9d5304f6eb": [
+        "photo-7c6b1063538aea",
+        "photo-34ce805b0fe7e5",
+        "photo-b686b2a8def3ec",
+        "photo-a4ae22927f1a33",
+        "photo-66189171209537"
+      ],
+      "obj-66d9cbb67b491f9d5304f6e9": [
+        "photo-c07a9bfe9d9aa9"
+      ],
+      "obj-66dacf2a88c7001436a67390": [
+        "photo-c64dbc64904665",
+        "photo-e61af8eb0b4045"
+      ],
+      "obj-66d9cbb67b491f9d5304f6ea": [
+        "photo-9c350d87ee1638",
+        "photo-651fd715392255",
+        "photo-c7357a51086de4",
+        "photo-1795f87253991f"
+      ],
+      "obj-63a7d8f404d3dc28a52a2104": [
+        "photo-48c9888c1a97c6",
+        "photo-f4e8ea68b0a4b3",
+        "photo-c75da4d26a5a15",
+        "photo-db173ae2543a13",
+        "photo-f49ebdf2945259",
+        "photo-3f1203a5558ca2",
+        "photo-96fc5942c589b6",
+        "photo-00647ce1be62a5",
+        "photo-e443447f45e1a2",
+        "photo-c784304863012f",
+        "photo-f454708b0ab6a5"
+      ],
+      "obj-639135bbc115f907b14700a7": [
+        "photo-296daa556367a5",
+        "photo-32fa6e3dc556ce",
+        "photo-98e4cd45a98183",
+        "photo-1f23969b3dde9c",
+        "photo-37bfde369e6f80",
+        "photo-073b5acd5d28a6",
+        "photo-dfc4908bdde08e",
+        "photo-6a4ffe2a85ab93",
+        "photo-7e702bd152688f",
+        "photo-e21925c75d52d9",
+        "photo-48c9888c1a97c6"
+      ],
+      "obj-66aa61663aa37705c502427c": [
+        "photo-c38f034ddbeabb"
+      ],
+      "obj-63a7dbefee7b4d0d5507baf8": [
+        "photo-253b7ddb5ab9e4",
+        "photo-b78b81d87f33d5"
+      ],
+      "obj-63a7dbc31943b749b5021ec3": [
+        "photo-768e0121ce0ebc",
+        "photo-5336dc6339b36b",
+        "photo-d38eee6d0c8e32",
+        "photo-5853d5876ea847",
+        "photo-5485637024f565"
+      ],
+      "obj-66aba85403e0ee310104287a": [
+        "photo-8b338d338164d7",
+        "photo-8090f457b11f24"
+      ],
+      "obj-68483a05801f8d9e40ac05b1": [
+        "photo-c38f034ddbeabb"
+      ],
+      "obj-639135534b15ca31f76bc318": [
+        "photo-060a358a49cace",
+        "photo-b648a83d4445f9",
+        "photo-3bcf6599b0a96b",
+        "photo-3c979b47b62be4",
+        "photo-9d7de8064e5f4a",
+        "photo-bb20f0a2379018"
+      ],
+      "obj-6391359b9444fb141f4e6ee7": [
+        "photo-5816f77554b69e",
+        "photo-4c2f66e4f2fb45",
+        "photo-f62d5231e7a699",
+        "photo-32990972ac7a81",
+        "photo-229e31933ba072",
+        "photo-8bee7b467bfbd7",
+        "photo-645ace24f11341",
+        "photo-e74c6eef86bec8",
+        "photo-a258397ed8b301",
+        "photo-8e2d7126585a1a"
+      ],
+      "obj-63a7da6f5199ab1f7d4a774a": [
+        "photo-6b0135c8c1d54a",
+        "photo-c75da4d26a5a15",
+        "photo-db173ae2543a13",
+        "photo-f49ebdf2945259",
+        "photo-3f1203a5558ca2",
+        "photo-96fc5942c589b6",
+        "photo-00647ce1be62a5",
+        "photo-e443447f45e1a2",
+        "photo-c784304863012f",
+        "photo-f454708b0ab6a5"
+      ],
+      "obj-63a7d767f32fa1316250c3da": [
+        "photo-253b7ddb5ab9e4",
+        "photo-b78b81d87f33d5",
+        "photo-768e0121ce0ebc",
+        "photo-5336dc6339b36b",
+        "photo-d38eee6d0c8e32",
+        "photo-5853d5876ea847",
+        "photo-5485637024f565"
+      ],
+      "obj-6a5a95f70cfa2d5efcf39d77": [
+        "photo-253b7ddb5ab9e4"
+      ],
+      "obj-63a7d64710b7a13eb015961f": [
+        "photo-0b67c8c8c97878",
+        "photo-bb20f0a2379018"
+      ],
+      "obj-639135e0fa894f0a866afde7": [
+        "photo-84221be68766d1",
+        "photo-d5321ea4837c57",
+        "photo-c2024b8a1e390b",
+        "photo-86aaa46bccb406",
+        "photo-b75e3bda95d1f4",
+        "photo-265003c8ffbb7b",
+        "photo-ce58673e52f047",
+        "photo-92d977b61c76b4",
+        "photo-5ac6092c7da0e8",
+        "photo-39298ffc2f619a",
+        "photo-b26ad6de119145",
+        "photo-6a3f45d7e4532b",
+        "photo-4d999f1993093e",
+        "photo-30fe7c8b9ee098",
+        "photo-b9bd6417eacd6c",
+        "photo-075f27a70ec040",
+        "photo-ba73e442b8b60e",
+        "photo-fa60240a3b71df",
+        "photo-0b67c8c8c97878"
+      ],
+      "obj-639135e8c115f907b14700ab": [
+        "photo-9241e999cf830c",
+        "photo-2401cb3332b493",
+        "photo-2bcdd0b591094f",
+        "photo-663895dfdeae0a",
+        "photo-dc35de29f25565",
+        "photo-d8df7570568d2a",
+        "photo-c166478eb63bbd",
+        "photo-f8e5526ee3ffb9",
+        "photo-6cda8df32e3dda"
+      ],
+      "obj-63927f14744e452011470816": [
+        "photo-db2be1e71e43a3"
+      ],
+      "obj-63927f2d8ba6894d155e77e6": [
+        "photo-84fea3d2dc17e2"
+      ],
+      "obj-63927f349444fb141f4e6f24": [
+        "photo-ea03eeaac87bf5"
+      ],
+      "obj-63a7cee004d3dc28a52a20f8": [
+        "photo-5ac7d9f43cc541",
+        "photo-1b7c2e53f8a996"
+      ],
+      "obj-63990a1ddcdd126fef1771c1": [
+        "photo-076a51f667f040",
+        "photo-494ae54052e995",
+        "photo-9b2aa24b3f845f",
+        "photo-5ac7d9f43cc541"
+      ],
+      "obj-63a7cd3aee7b4d0d5507baee": [
+        "photo-eb918dce38f60e",
+        "photo-7654fce9b68f4c",
+        "photo-9a5a5e2589aa07"
+      ],
+      "obj-6a5a9710671cbfe928bbfde2": [
+        "photo-7654fce9b68f4c",
+        "photo-9a5a5e2589aa07"
+      ],
+      "obj-63a98cfbc31b00242d28a95b": [
+        "photo-d1893fcd056dc6"
+      ],
+      "obj-63a98d24655ec5555b4aa9e7": [
+        "photo-a02bb05825c00b"
+      ],
+      "obj-63a98d39da7999196148ba3a": [
+        "photo-f4eb2af38a378d"
+      ],
+      "obj-63a98d60c0f61a5d8731cd9f": [
+        "photo-23a3ec9374cc47",
+        "photo-1720e6fd3bacd4"
+      ],
+      "obj-64ee9df4496db64f9b7a4433": [
+        "photo-43c99900968933",
+        "photo-7af31b4a799d50",
+        "photo-90d7161bcffef0",
+        "photo-6fe71b21df9f66",
+        "photo-8f129069a55079"
+      ],
+      "obj-64ee9df4496db64f9b7a4435": [
+        "photo-e9fd3e790c023f",
+        "photo-43c99900968933"
+      ],
+      "obj-64eea6059878a0569d6ec98b": [
+        "photo-8e7e4a18faa639",
+        "photo-43c99900968933"
+      ],
+      "obj-64f3176921045e77405d63ba": [
+        "photo-67f7e066d1db9e",
+        "photo-3086819db3273c",
+        "photo-0d77cdb272555a",
+        "photo-775c1991bf35a3",
+        "photo-e6df7049f60fe8",
+        "photo-7560f8f826bda1",
+        "photo-d2ccbd6e1fc46e",
+        "photo-1c2a4d244152c9",
+        "photo-42d244196101ca",
+        "photo-fae3a0acc5b534",
+        "photo-f17f9f6fbc4475",
+        "photo-fb15d45a30f5ba",
+        "photo-0aa68929f81c3f",
+        "photo-7d6e5805f7765c",
+        "photo-12a7e5bb60eb6d",
+        "photo-9ba32c71f908db"
+      ],
+      "obj-64f6aafd67e11a7c6206e0d1": [
+        "photo-b41fb80f6d3c5b",
+        "photo-571eb7e9a101eb",
+        "photo-3b53b717bfa083",
+        "photo-b3b71ae12e6abb",
+        "photo-5e614b6efeb547",
+        "photo-476b1b31245b2b",
+        "photo-a94bbf43ed8558",
+        "photo-b8ce7743dc0182",
+        "photo-9405496d082ee0",
+        "photo-b5292efb9d0263",
+        "photo-d84df61549681f",
+        "photo-56e333b97c954e",
+        "photo-d794b3d19147a9"
+      ],
+      "obj-64f731fa39e45b527a7c4300": [
+        "photo-d7ffe14ffa1660",
+        "photo-14735d5f3d8609",
+        "photo-c759c90e9afee9",
+        "photo-e563ad302412e6"
+      ],
+      "obj-64f732240e186112c4455d84": [
+        "photo-6b805c8786293d",
+        "photo-9bf1b5f37c5a20",
+        "photo-c7357a51086de4",
+        "photo-1795f87253991f"
+      ],
+      "obj-65733403eefc2c312a759ddc": [
+        "photo-5d8f484f1ea840"
+      ],
+      "obj-65801ad655315fdce2096bec": [
+        "photo-c420a511f171cb"
+      ],
+      "obj-6573382e557ff128bf3da537": [
+        "photo-35dfaf97d9f635"
+      ],
+      "obj-6573397ef3f8344c4575cd88": [
+        "photo-2f7611e31faafd"
+      ],
+      "obj-6581676e7a18ff402fd23e68": [
+        "photo-86782b6ca6d08b",
+        "photo-a72e683a8335e1",
+        "photo-5fd8ef2dbc05ca",
+        "photo-902ebe1347622c",
+        "photo-ebc511114eebd5",
+        "photo-1150b71e9aeb4b",
+        "photo-2f7611e31faafd"
+      ],
+      "obj-67460118d3498f1b35e0a025": [
+        "photo-1d6db5ed298cd8"
+      ],
+      "obj-6746011dfd1dc9d0f502e55d": [
+        "photo-ebfad7f141fc3f"
+      ],
+      "obj-674601247aa943781a1cf3fc": [
+        "photo-73bed67b178d0c"
+      ],
+      "obj-674601282043d1ef3c6b2eec": [
+        "photo-7214219c7dc103"
+      ],
+      "obj-6746012a35218bb89951248e": [
+        "photo-5ba15ed9e16a7e"
+      ],
+      "obj-6746012d871e69a9abb5873d": [
+        "photo-ad7a05e8a4d84f"
+      ],
+      "obj-67a0bc87c60a93d7a3f28b23": [
+        "photo-cb288a821bc99e"
+      ],
+      "obj-63a7d53904d3dc28a52a2100": [
+        "photo-2ebf15dbd9f49a"
+      ],
+      "obj-63a7d58004d3dc28a52a2102": [
+        "photo-6419d17ab45d96"
+      ],
+      "obj-63a7d461f32fa1316250c3d7": [
+        "photo-6419d17ab45d96",
+        "photo-1d957d8f6e7ce9"
+      ],
+      "obj-63a7d444f32fa1316250c3d5": [
+        "photo-2ebf15dbd9f49a",
+        "photo-4dfd6d7362dd81"
+      ],
+      "obj-63a7d2acee7b4d0d5507baf2": [
+        "photo-7251035b52471a"
+      ],
+      "obj-639c359f0a20a7001f00c7a8": [
+        "photo-7251035b52471a"
+      ],
+      "obj-63a7d315f32fa1316250c3d2": [
+        "photo-8bd9598e825b88"
+      ],
+      "obj-639c39807c1532d85b0162a9": [
+        "photo-8bd9598e825b88"
+      ],
+      "obj-63bd64552803ffbfad0e3e48": [
+        "photo-1d53c3d23fe750"
+      ],
+      "obj-639aea2228d8a21b593a3491": [
+        "photo-1d53c3d23fe750"
+      ],
+      "obj-63bd64ba3d34b0e64b0d0a17": [
+        "photo-1d53c3d23fe750"
+      ],
+      "obj-6a568465f58d7f6b0a60fe7f": [
+        "photo-2f99c2e11db1b7"
+      ],
+      "obj-6a56846efc5f232676a88d09": [
+        "photo-d0ded5739fb463"
+      ],
+      "obj-6a56847638efe4385b7efdb3": [
+        "photo-f98dd20041b0ca"
+      ],
+      "obj-6573387d0b26ed4fde798de4": [
+        "photo-2f99c2e11db1b7"
+      ],
+      "obj-657338ded9b444e1fb07b1a8": [
+        "photo-d0ded5739fb463"
+      ],
+      "obj-657338ed8e8e3a05445b760d": [
+        "photo-f98dd20041b0ca"
+      ],
+      "obj-6a57565d0c4e021f681b32f0": [
+        "photo-8c59caf83f2f4b",
+        "photo-7fbfbba0170add"
+      ],
+      "obj-6a5b8db01dc53f0f3ec7f0d9": [
+        "photo-37458a446ba3f4"
+      ],
+      "obj-65730579d50436e87723dae4": [
+        "photo-37458a446ba3f4"
+      ],
+      "obj-6572e876dc0d635f633a5718": [
+        "photo-cc7b1b264f5440"
+      ],
+      "obj-6573058d6a542c099ce5d92b": [
+        "photo-60b51de58cf45c"
+      ],
+      "obj-657305989d1d1fe81237e9e7": [
+        "photo-4539c5085c2477"
+      ],
+      "obj-657305913186869491d7f5fd": [
+        "photo-7e7962d8fdec3c"
+      ],
+      "obj-65730593d4b1bd9359203a74": [
+        "photo-707a81092c84de"
+      ],
+      "obj-6573058b4e3f646b0e364add": [
+        "photo-67e31b3955e2af"
+      ],
+      "obj-65730597d64537696cc661c6": [
+        "photo-35ab905fd0c1d0"
+      ],
+      "obj-6573058f5c2ba64444301c25": [
+        "photo-dbc7c8f8347fb6"
+      ],
+      "obj-65730595fd5ec1426ebd5484": [
+        "photo-741419ad151148"
+      ],
+      "obj-6a26943d55478d73e6b4fadf": [
+        "photo-4053ca308e4ff1",
+        "photo-d4287e47d0eab5",
+        "photo-2d326847effcec",
+        "photo-768e0121ce0ebc",
+        "photo-5336dc6339b36b",
+        "photo-d38eee6d0c8e32",
+        "photo-5853d5876ea847",
+        "photo-5485637024f565"
+      ]
+    },
+    "ground-zero": {
+      "obj-65732ac3c67dcd96adffa3c7": [
+        "photo-7c0b168d57aed1"
+      ],
+      "obj-657333fee3fbaa77d3b5cd7c": [
+        "photo-64acadc5ff091c",
+        "photo-84fb770af8764d",
+        "photo-893850edff3660"
+      ],
+      "obj-6573340403f471fb2bb12df1": [
+        "photo-1ee14594368e85",
+        "photo-4352df3940e548",
+        "photo-540788d37fec0d"
+      ],
+      "obj-6575a64d3fc09bdfb38b713d": [
+        "photo-85248e25af2adc",
+        "photo-9830844df659ca"
+      ],
+      "obj-6575a524a39d2be74e620546": [
+        "photo-ac972f998045fd",
+        "photo-9581038c704411"
+      ],
+      "obj-6575a62a62028c6d5cb43cb7": [
+        "photo-4c25ac435c9ddf",
+        "photo-ac972f998045fd"
+      ],
+      "obj-65817fbbb454159976c91917": [
+        "photo-7ca4df9d595b62",
+        "photo-35951768512b25",
+        "photo-357a3e550e5486",
+        "photo-9830844df659ca",
+        "photo-85248e25af2adc"
+      ],
+      "obj-66dad1d7811532f53e472c13": [
+        "photo-ac9121d0ad385f"
+      ],
+      "obj-66dad1d941756590432b0eaa": [
+        "photo-72f22ab38e951b"
+      ],
+      "obj-66dad1dbb16caebe0e214d89": [
+        "photo-b28dcdcd9bdb43",
+        "photo-84fb770af8764d",
+        "photo-893850edff3660"
+      ],
+      "obj-6575aa67197bd678a0c3f552": [
+        "photo-783e7f60a0a4db"
+      ],
+      "obj-65817cabba2ba6ef71fc72ca": [
+        "photo-8ff88f911714f3",
+        "photo-4c9b82e14bc365",
+        "photo-c2b6840ebe5a15",
+        "photo-e20f1a241ed237",
+        "photo-783e7f60a0a4db"
+      ],
+      "obj-66aa5be8035c6a410dc570b2": [
+        "photo-85d83f75e0008e"
+      ],
+      "obj-66aa5b2cecad9c067780924b": [
+        "photo-2883e2a525cef8"
+      ],
+      "obj-66aa5bb281dff8466b076894": [
+        "photo-85d83f75e0008e"
+      ],
+      "obj-66b38de6a97d8cbafd711846": [
+        "photo-f9fe83d5b2e77e",
+        "photo-e849c51734476c",
+        "photo-bdfdbb4d528d9e",
+        "photo-893850edff3660"
+      ],
+      "obj-67a0a91f4681b4e43d13892b": [
+        "photo-17b3c362163a9d"
+      ],
+      "obj-67a0ab610345d81cb3cbb24c": [
+        "photo-9c0257b5b50752",
+        "photo-224cb6e990efbb",
+        "photo-ebbb20512a27c8",
+        "photo-17b3c362163a9d"
+      ],
+      "obj-67a0bc81fcbc1c559d09b58f": [
+        "photo-3354f1af93fa89"
+      ],
+      "obj-67a0d92a6cf4a5745d0bc94f": [
+        "photo-5f5b8b4941985d",
+        "photo-d5044025c9cbaf",
+        "photo-3cf282fc63199f",
+        "photo-2584cf19eeed68",
+        "photo-25fcbee9256eef",
+        "photo-13c8446dec5feb",
+        "photo-41e522ecc32b35"
+      ]
+    },
+    "the-labyrinth": {
+      "obj-67dbe0f532ff08bfa13237a8": [
+        "photo-1e60c5e82ed0b6",
+        "photo-c80e643403139b"
+      ],
+      "obj-67dbe16ece16a02860ed9d33": [
+        "photo-4b6c15ce34f7e2",
+        "photo-3a9032d69aa79b",
+        "photo-5ef7b299507abc",
+        "photo-049a4af80361a7",
+        "photo-68d873829c02db",
+        "photo-fc79073700263b",
+        "photo-011fc215ae70d4",
+        "photo-0a3834761a35b9",
+        "photo-2bce6973393061"
+      ],
+      "obj-67a0dd7a2519959b187db47f": [
+        "photo-4b6c15ce34f7e2",
+        "photo-3a9032d69aa79b",
+        "photo-5ef7b299507abc",
+        "photo-049a4af80361a7",
+        "photo-68d873829c02db",
+        "photo-fc79073700263b"
+      ],
+      "obj-67a0de2750fdff39d267ea16": [
+        "photo-4b6c15ce34f7e2",
+        "photo-3a9032d69aa79b"
+      ],
+      "obj-67a0de6954c67082e9148328": [
+        "photo-abd68a6a6fc43a"
+      ],
+      "obj-67a0de84e8e35296a13500c8": [
+        "photo-acb23609dc8b8f",
+        "photo-f1d204d6d963ae",
+        "photo-9d3bfa81ccf4f8",
+        "photo-0711358336c5fc",
+        "photo-abd68a6a6fc43a"
+      ],
+      "obj-67a0e4df8cddbe2df31dd1d9": [
+        "photo-4c00b483d07304"
+      ],
+      "obj-67a0e4e399e34c9ffcdc6e00": [
+        "photo-e668f5139582ea"
+      ],
+      "obj-67a0e4e64cb065811d95c6d9": [
+        "photo-109b1cd486385e"
+      ]
+    },
+    "terminal": {
+      "guide-yard": [
+        "photo-f759487693d217",
+        "photo-e93228754a24f1"
+      ],
+      "guide-armory": [
+        "photo-616f72a7342ff7",
+        "photo-e3892d58b0d62c"
+      ],
+      "guide-pass": [
+        "photo-94db4e3a429fcf",
+        "photo-ff3cc2e80f486f"
+      ],
+      "guide-charge": [
+        "photo-8179007fc30a95",
+        "photo-6c7696089db92f",
+        "photo-55b0192cbf5df3",
+        "photo-009de3d794ac36",
+        "photo-d907ad4c600440",
+        "photo-bedf7f73ed18b6"
+      ],
+      "guide-gate": [
+        "photo-c53add02be71cd",
+        "photo-fe1c4a14f2962d"
+      ],
+      "guide-pump": [
+        "photo-04aa5d096eab37",
+        "photo-329d9b81a995b3"
+      ],
+      "guide-drain": [
+        "photo-9b4504e3dc73eb"
+      ],
+      "guide-safe": [
+        "photo-de3fa230f0fcc0",
+        "photo-583e6606ad5750"
+      ],
+      "guide-spawn": [
+        "photo-ed3dee8c59e09a"
+      ],
+      "guide-pipes": [
+        "photo-33590a66b02aab",
+        "photo-9db6449683594e",
+        "photo-798f449e2bbf46"
+      ],
+      "guide-repair": [
+        "photo-798f449e2bbf46",
+        "photo-4b5826fdb77e3d",
+        "photo-56cb540e725fba",
+        "photo-798c210a4f145e",
+        "photo-7bf38d0031bb29",
+        "photo-b14e1e8f9eda93",
+        "photo-3921ff12870fd2",
+        "photo-f788c056d37a33",
+        "photo-fc5ac652811b2d",
+        "photo-bc43607ed70ba4",
+        "photo-61264eeab389fe"
+      ],
+      "guide-pharmacy": [
+        "photo-e1ca09ba9fc731",
+        "photo-63ae3c861ca0b3",
+        "photo-a5545db2e01f4f",
+        "photo-8e9ae95d697bdb",
+        "photo-339b59173c4a5f"
+      ],
+      "guide-truck": [
+        "photo-7bf38d0031bb29",
+        "photo-c5f4a0cbec316d"
+      ],
+      "guide-fence": [
+        "photo-b14e1e8f9eda93",
+        "photo-3921ff12870fd2",
+        "photo-a19bed14b19b16"
+      ],
+      "guide-tools": [
+        "photo-287b997e737ac2",
+        "photo-9cca7dbfb63c83",
+        "photo-e4715dcb1f7d2f"
+      ],
+      "guide-tanks": [
+        "photo-c26d8f6c77650e"
+      ],
+      "guide-return": [
+        "photo-c26d8f6c77650e",
+        "photo-1c4d1b4b25fdd2"
+      ],
+      "guide-crane": [
+        "photo-be7408ee0000c4"
+      ],
+      "guide-pier": [
+        "photo-bab4ef425e95d3",
+        "photo-1108f5a9555e83"
+      ],
+      "terminal-pier": [
+        "photo-bab4ef425e95d3",
+        "photo-1108f5a9555e83"
+      ],
+      "guide-boat": [
+        "photo-e2b3b7be446fbf",
+        "photo-85b3b1ab768381"
+      ],
+      "zubr": [
+        "photo-e2b3b7be446fbf",
+        "photo-85b3b1ab768381"
+      ],
+      "guide-bus": [
+        "photo-bab4ef425e95d3",
+        "photo-1108f5a9555e83"
+      ],
+      "guide-turn": [
+        "photo-e2b3b7be446fbf",
+        "photo-85b3b1ab768381"
+      ],
+      "terminal-power": [
+        "photo-798f449e2bbf46",
+        "photo-4b5826fdb77e3d",
+        "photo-56cb540e725fba",
+        "photo-798c210a4f145e",
+        "photo-7bf38d0031bb29",
+        "photo-b14e1e8f9eda93",
+        "photo-3921ff12870fd2",
+        "photo-f788c056d37a33",
+        "photo-fc5ac652811b2d",
+        "photo-bc43607ed70ba4",
+        "photo-61264eeab389fe"
+      ]
+    },
+    "icebreaker": {
+      "boreas-1-bow": [
+        "photo-cb312263121530"
+      ],
+      "boreas-1-entry": [
+        "photo-644f3674890ff9",
+        "photo-6c84be90584647"
+      ],
+      "boreas-1-engineer": [
+        "photo-dd4cddc440d0e0",
+        "photo-b31719df510a9a",
+        "photo-e6095e21bc8dd4"
+      ],
+      "boreas-1-scientist": [
+        "photo-196f358fb82831",
+        "photo-bd84d80fccbf9d"
+      ],
+      "boreas-1-panel": [
+        "photo-a99890b3506411",
+        "photo-224aac85501cf4"
+      ],
+      "boreas-1-engine": [
+        "photo-d87472e15106b2",
+        "photo-0bfb30904f997b"
+      ],
+      "boreas-1-rise": [
+        "photo-989afd6586aa6e"
+      ],
+      "boreas-1-roof": [
+        "photo-39e9bfa2d11424"
+      ],
+      "boreas-1-chain": [
+        "photo-ab7d6d25e2d17f"
+      ],
+      "boreas-1-heli": [
+        "photo-f3fdb690d19768"
+      ],
+      "boreas-2-bow": [
+        "photo-cb312263121530"
+      ],
+      "boreas-2-entry": [
+        "photo-644f3674890ff9",
+        "photo-6c84be90584647"
+      ],
+      "boreas-2-engineer": [
+        "photo-dd4cddc440d0e0",
+        "photo-b31719df510a9a",
+        "photo-e6095e21bc8dd4"
+      ],
+      "boreas-2-panel": [
+        "photo-a99890b3506411",
+        "photo-224aac85501cf4"
+      ],
+      "boreas-2-engine": [
+        "photo-d87472e15106b2",
+        "photo-0bfb30904f997b"
+      ],
+      "boreas-2-rise": [
+        "photo-989afd6586aa6e"
+      ],
+      "boreas-2-roof": [
+        "photo-39e9bfa2d11424"
+      ],
+      "boreas-2-charge": [
+        "photo-ab7d6d25e2d17f",
+        "photo-f00edb30e9c98c"
+      ],
+      "boreas-2-gym": [
+        "photo-deb9bb2467adb6",
+        "photo-8944deb0d809ee"
+      ],
+      "boreas-2-cutter": [
+        "photo-57e5fce4251abe",
+        "photo-0dcd795242bb52",
+        "photo-424be9e5aff680",
+        "photo-d5634291d24c61"
+      ],
+      "boreas-2-upper": [
+        "photo-2c0fb234274b9a"
+      ],
+      "boreas-2-code": [
+        "photo-6eb24aa9390c9c",
+        "photo-6502e838ecfb7e"
+      ],
+      "boreas-2-hatch": [
+        "photo-3271404154fe20"
+      ],
+      "boreas-2-captain": [
+        "photo-4d1f51a7296fb5",
+        "photo-415506845e9578"
+      ],
+      "boreas-2-report": [
+        "photo-196f358fb82831"
+      ],
+      "boreas-2-heli": [
+        "photo-f3fdb690d19768"
+      ],
+      "boreas-3-bow": [
+        "photo-cb312263121530"
+      ],
+      "boreas-3-entry": [
+        "photo-644f3674890ff9",
+        "photo-6c84be90584647"
+      ],
+      "boreas-3-engineer": [
+        "photo-dd4cddc440d0e0",
+        "photo-b31719df510a9a",
+        "photo-e6095e21bc8dd4"
+      ],
+      "boreas-3-panel": [
+        "photo-a99890b3506411",
+        "photo-224aac85501cf4"
+      ],
+      "boreas-3-engine": [
+        "photo-d87472e15106b2",
+        "photo-0bfb30904f997b"
+      ],
+      "boreas-3-rise": [
+        "photo-989afd6586aa6e"
+      ],
+      "boreas-3-roof": [
+        "photo-39e9bfa2d11424"
+      ],
+      "boreas-3-charge": [
+        "photo-ab7d6d25e2d17f",
+        "photo-f00edb30e9c98c"
+      ],
+      "boreas-3-gym": [
+        "photo-deb9bb2467adb6",
+        "photo-8944deb0d809ee"
+      ],
+      "boreas-3-upper": [
+        "photo-2c0fb234274b9a"
+      ],
+      "boreas-3-code": [
+        "photo-6eb24aa9390c9c",
+        "photo-6502e838ecfb7e"
+      ],
+      "boreas-3-document": [
+        "photo-d3c679eb03ff40",
+        "photo-e3c46413d049e1"
+      ],
+      "boreas-3-drives": [
+        "photo-7f2787e14747ac",
+        "photo-3f2517da71c315",
+        "photo-7f9c630a7224c5"
+      ],
+      "boreas-3-heli": [
+        "photo-f3fdb690d19768"
+      ],
+      "boreas-4-bow": [
+        "photo-cb312263121530"
+      ],
+      "boreas-4-entry": [
+        "photo-644f3674890ff9"
+      ],
+      "boreas-4-heli": [
+        "photo-f3fdb690d19768"
+      ],
+      "boreas-5-bow": [
+        "photo-cb312263121530"
+      ],
+      "boreas-5-entry": [
+        "photo-644f3674890ff9"
+      ],
+      "boreas-5-c3": [
+        "photo-360bee1f56ba29"
+      ],
+      "boreas-5-tape": [
+        "photo-2b321aef3c1dfd"
+      ],
+      "boreas-5-heli": [
+        "photo-f3fdb690d19768"
+      ],
+      "obj-69ce1f84ebbdbf36a200627e": [
+        "photo-35f8b9a4b73e9e",
+        "photo-e4ba3c96969937",
+        "photo-a5c631e1f3e3a1"
+      ],
+      "boreas-4-sweep": [
+        "photo-644f3674890ff9"
+      ],
+      "boreas-4-words": [
+        "photo-644f3674890ff9"
+      ]
+    },
+    "end-of-the-line": {
+      "report": [
+        "photo-8410a1f098f021",
+        "photo-d955ba0a78c1e6"
+      ],
+      "internal": [
+        "photo-eb7ef3c57b9519",
+        "photo-f7bd2a95c3c720"
+      ],
+      "lab-hall": [
+        "photo-eec37a007790af",
+        "photo-09fddd3557c983"
+      ],
+      "screening": [
+        "photo-54a047e52480f1",
+        "photo-4842115f02d959"
+      ],
+      "operating": [
+        "photo-e5e8971585d435",
+        "photo-211b8e72ea9cf4"
+      ],
+      "scientist": [
+        "photo-737600667080bb",
+        "photo-95e2a0f8963217"
+      ],
+      "reactor": [
+        "photo-a961386e2f4bde",
+        "photo-4ccfc0e2303bea",
+        "photo-f6852443c5098b"
+      ],
+      "case": [
+        "photo-306f7a47932705",
+        "photo-c7cb15f3e21aec",
+        "photo-f35b34a1a17037",
+        "photo-82666c9117876b",
+        "photo-57098f08c2b077",
+        "photo-a975f50e3404b9"
+      ],
+      "secret": [
+        "photo-0eac73152cd44a",
+        "photo-8cfc36181d8dc8",
+        "photo-c214ece3acc6a4",
+        "photo-189ea58a667556"
+      ],
+      "tunnel-maps": [
+        "photo-30c29fe3280aa7",
+        "photo-d439de5accff3e",
+        "photo-525e6dfa7eff48",
+        "photo-8084c246d2e801"
+      ],
+      "locomotive": [
+        "photo-ab1fdc4cbea239",
+        "photo-0e34b5795e2181",
+        "photo-97ccd2b46bb346",
+        "photo-55108d7bb66185"
+      ],
+      "servers": [
+        "photo-e81a9cbde0d8be",
+        "photo-c9aa9768161bb2",
+        "photo-4eda3f55979d5e",
+        "photo-e8fc03b8538588"
+      ],
+      "records": [
+        "photo-4244396a575c56",
+        "photo-b7d716b0a6fd53",
+        "photo-51cc77dc69213f",
+        "photo-b297602fddceb9",
+        "photo-7c46d009df2fee",
+        "photo-c29d8c6d8cb3ea"
+      ],
+      "povodyr": [
+        "photo-ccd46f4c54c093",
+        "photo-7d0330ee0faa74",
+        "photo-d367ce92d19852",
+        "photo-a1bb1c080f3f74",
+        "photo-771bcf137cee25",
+        "photo-842832aa023c88",
+        "photo-69a61e816d3912",
+        "photo-4bb7cbdf6dfeb7",
+        "photo-24de3ece99c993"
+      ],
+      "untar-bosses": [
+        "photo-ccd46f4c54c093",
+        "photo-7d0330ee0faa74",
+        "photo-d367ce92d19852",
+        "photo-a1bb1c080f3f74",
+        "photo-771bcf137cee25"
+      ],
+      "followers": [
+        "photo-f3b73f748b29ac",
+        "photo-38151560fba08b"
+      ],
+      "gunner": [
+        "photo-ba521eb53f3171"
+      ],
+      "boris": [
+        "photo-67557b96a094d8",
+        "photo-995f7cf1ef9b6e",
+        "photo-6ccba95e72d0c4"
+      ],
+      "message": [
+        "photo-b65a3e24072a84",
+        "photo-67557b96a094d8"
+      ],
+      "tunnels": [
+        "photo-30c29fe3280aa7",
+        "photo-d439de5accff3e",
+        "photo-525e6dfa7eff48"
+      ]
+    },
+    "interchange": {
+      "camp": [
+        "photo-b4718595556a8c",
+        "photo-cab6ebba11a5b9"
+      ],
+      "untar-ural": [
+        "photo-b4718595556a8c"
+      ],
+      "untar-camp": [
+        "photo-b4718595556a8c"
+      ]
+    }
+  },
+  "supplemental": {
+    "lab": {
+      "test": "Ориентир · лабораторный купол, рядом с оружейной зоной",
+      "experiments": "Зона экспериментов",
+      "sample": "Дверь в комнату Санитара"
+    },
+    "factory": {
+      "obj-5a3fbdb086f7745a554f0c31": "Закрытая комната на третьем этаже"
+    },
+    "lighthouse": {
+      "obj-6a45208043b8d7604d00b8d9": "Зона подачи сигнала на схеме Маяка",
+      "obj-69c2745137b8de0e367891c6": "Ориентир · переход со стороны Леса"
+    },
+    "reserve": {
+      "obj-63aaccae87413d64ae079631": "Зона подачи сигнала на схеме Резерва",
+      "obj-6397ae22e301557ae24cbfe7": "Зона подачи сигнала на схеме Резерва",
+      "obj-608bd0a053b9dd01a116f474": "Ориентир · пример арсенала в казарме",
+      "obj-608bd2465e0ef91ab810f98a": "Ориентир · пример арсенала в казарме",
+      "obj-608bd0c20637f21f9934b6e4": "Ориентир · пример арсенала в казарме",
+      "obj-608bd136c61c4b541b381da3": "Ориентир · пример арсенала в казарме",
+      "obj-608bd149f597ad0a33574d74": "Ориентир · пример арсенала в казарме",
+      "obj-6a5f419a91369c05ae763827": "Ориентир · как выглядит гермозатвор",
+      "obj-6a5f419cca7ba5dbb6dfec49": "Ориентир · как выглядит гермозатвор",
+      "obj-6a5f419eae9bbeb8ca0c46d0": "Ориентир · как выглядит гермозатвор",
+      "obj-6a5f41a021f78bafb63c3d47": "Ориентир · как выглядит гермозатвор",
+      "obj-6a5f41bf54a91e0d977db806": "Ориентир · как выглядит гермозатвор",
+      "obj-5ee8ec5ed72d953f5d2aabd1": "Ориентир · как выглядит гермозатвор",
+      "obj-5ee8ecd75eb3205dae135d17": "Ориентир · как выглядит гермозатвор",
+      "obj-5ee8ed18d72d953f5d2aabd4": "Ориентир · как выглядит гермозатвор",
+      "obj-5ee8eddde932d53763761b2c": "Ориентир · как выглядит гермозатвор",
+      "obj-5ee8edf1500391756d7498a7": "Ориентир · как выглядит гермозатвор"
+    },
+    "shoreline": {
+      "obj-5b478f6886f774464201225a": "Контейнер на Заводе · цель на другой локации"
+    },
+    "terminal": {
+      "guide-bus": "Ориентир · следующий этап, КПП у пирса",
+      "guide-turn": "Ориентир · выход в конце пирса",
+      "guide-yard": "Ключ от арсенала",
+      "guide-charge": "Где искать заряд у ворот",
+      "guide-pump": "Вход в насосную и записка",
+      "guide-safe": "Ключ от пирса в сейфе"
+    },
+    "icebreaker": {
+      "boreas-4-sweep": "Ориентир · вход в надстройку",
+      "boreas-4-words": "Ориентир · вход в надстройку",
+      "boreas-1-bow": "Ориентир · путь от носа судна к надстройке",
+      "boreas-2-bow": "Ориентир · путь от носа судна к надстройке",
+      "boreas-3-bow": "Ориентир · путь от носа судна к надстройке",
+      "boreas-4-bow": "Ориентир · путь от носа судна к надстройке",
+      "boreas-2-upper": "Ориентир · документы на четвёртом ярусе",
+      "boreas-3-upper": "Ориентир · документы на четвёртом ярусе",
+      "boreas-1-heli": "Вертолётная площадка",
+      "boreas-2-heli": "Вертолётная площадка",
+      "boreas-3-heli": "Вертолётная площадка",
+      "boreas-4-heli": "Вертолётная площадка",
+      "boreas-5-heli": "Вертолётная площадка",
+      "boreas-1-engineer": "Ключ-карта в медпункте",
+      "boreas-2-engineer": "Ключ-карта в медпункте",
+      "boreas-3-engineer": "Ключ-карта в медпункте",
+      "boreas-2-captain": "Капитан и ключ-карта С-1",
+      "boreas-3-drives": "Возможные места архивных дисков"
+    },
+    "end-of-the-line": {
+      "followers": "Ориентир · лестница в депо",
+      "gunner": "Ориентир · рубка управления"
+    },
+    "interchange": {
+      "untar-ural": "Ориентир · лагерь у шоссе, не место закладки",
+      "untar-camp": "Ориентир · лагерь у шоссе, не место закладки"
+    },
+    "customs": {
+      "untar-crossroads": "Ориентир · бензовоз за новой заправкой",
+      "untar-gas": "Ориентир · бензовоз за новой заправкой",
+      "obj-66b38e144f2ab7cc530c3fea": "Склад с машиной, перевозившей реагент",
+      "obj-5a3fbc9586f77459d52a16c4": "Склад с машиной, перевозившей реагент",
+      "obj-5a3fc1f286f7744ccc15d643": "Склад с машиной, перевозившей реагент",
+      "obj-5968ec9986f7741ddd6c1012": "Часы и ключ от бензовоза"
+    },
+    "woods": {
+      "obj-5d249a6e86f774791546e952": "Записка под охотничьей вышкой",
+      "obj-63ac18f4972364554162a25c": "Охотничья вышка у разбитого самолёта"
+    }
+  },
+  "captions": {
+    "photo-ed3dee8c59e09a": "Стартовая комната со столом и припасами",
+    "photo-33590a66b02aab": "Тело у выхода из стартового здания",
+    "photo-9db6449683594e": "Оружие и магазины у стены",
+    "photo-798f449e2bbf46": "Щиток 1 у опоры рядом с трубами, слева от выхода",
+    "photo-e3892d58b0d62c": "Шкафы с изъятым снаряжением внутри арсенала",
+    "photo-e1ca09ba9fc731": "Фасад здания MS через дорогу от арсенала",
+    "photo-63ae3c861ca0b3": "Стеклянная дверь сбоку от главного входа",
+    "photo-a5545db2e01f4f": "Зал на пути к оружейному кейсу",
+    "photo-8e9ae95d697bdb": "Оружейный кейс на банкомате напротив аптеки",
+    "photo-339b59173c4a5f": "Кейс с пропуском Black Division крупным планом",
+    "photo-4b5826fdb77e3d": "Щиток 2 у металлической опоры к востоку от арсенала",
+    "photo-56cb540e725fba": "Щиток 3 у переулка между складами",
+    "photo-798c210a4f145e": "Щиток 4 в конце дороги от арсенала",
+    "photo-7bf38d0031bb29": "Щиток 5 у опоры перед зданием морского порта",
+    "photo-c5f4a0cbec316d": "Ориентир · Главный вход в администрацию порта",
+    "photo-ff3cc2e80f486f": "Ориентир · Проход внутри администрации порта",
+    "photo-b14e1e8f9eda93": "Щиток 6 сразу за дверью с картридером, справа",
+    "photo-3921ff12870fd2": "Щиток 7 дальше по правой стороне за проходом",
+    "photo-a19bed14b19b16": "Ориентир · Подход к огороженной территории у ангаров",
+    "photo-fe1c4a14f2962d": "Дверь в металлических воротах для установки заряда",
+    "photo-287b997e737ac2": "Место набора инструментов на бетонном блоке у бронемашины",
+    "photo-9cca7dbfb63c83": "Запасное место набора у основания опоры",
+    "photo-e4715dcb1f7d2f": "Запасное место на бочке у заправочной колонки",
+    "photo-f788c056d37a33": "Щиток 8 у опоры справа на дороге за воротами",
+    "photo-fc5ac652811b2d": "Щиток 9 за углом здания справа от ворот",
+    "photo-bc43607ed70ba4": "Индикатор питания на щитке за воротами",
+    "photo-61264eeab389fe": "Щиток 10 снаружи у двери насосной",
+    "photo-583e6606ad5750": "Комната управления с сейфом в конце коридора",
+    "photo-c26d8f6c77650e": "Ориентир · Лестница у резервуаров на обратном пути",
+    "photo-1c4d1b4b25fdd2": "Ориентир · Калитка в сетчатом ограждении у железной дороги",
+    "photo-be7408ee0000c4": "Ориентир · Проход вдоль состава в железнодорожной зоне",
+    "photo-bab4ef425e95d3": "Дверь к пирсу между контейнерами",
+    "photo-1108f5a9555e83": "Запертая дверь КПП при подходе со стороны контейнеров",
+    "photo-e2b3b7be446fbf": "Катер «Зубр» в конце пирса",
+    "photo-85b3b1ab768381": "Зона эвакуации перед «Зубром»",
+    "photo-37458a446ba3f4": "Красный банкомат Unity Credit Bank за стеклянной дверью рядом с табличкой «Служебный вход». Здесь можно поставить MS2000.",
+    "photo-cc7b1b264f5440": "Ряд красных банкоматов под логотипом Unity Credit Bank.",
+    "photo-60b51de58cf45c": "На втором этаже ТД Климова ищи синий банкомат у проёма в длинный коридор.",
+    "photo-4539c5085c2477": "В подземном переходе ищи синий банкомат рядом с закрытым киоском.",
+    "photo-7e7962d8fdec3c": "Слева от лестницы в ТД Климова, между рекламой хот-дога и кофейным автоматом.",
+    "photo-707a81092c84de": "Справа от лестницы в ТД Климова, рядом с рекламой хот-дога и мешками.",
+    "photo-67e31b3955e2af": "Три синих банкомата в ТД Климова рядом с плакатом с глазом.",
+    "photo-35ab905fd0c1d0": "В подземном переходе ищи банкоматы у решётчатого ограждения напротив светильника.",
+    "photo-dbc7c8f8347fb6": "В проходе за рестораном «Белуга» ищи два синих банкомата у тёмной двери.",
+    "photo-741419ad151148": "В проходе за рестораном «Белуга» ищи банкоматы рядом с прислонёнными к стене щитами."
+  },
+  "landmarks": {
+    "lab": [
+      [
+        "dome",
+        "photo-fc1412145e42f2",
+        "Лабораторный купол"
+      ],
+      [
+        "server",
+        "photo-183f3eb6bcde56",
+        "Серверная"
+      ],
+      [
+        "control",
+        "photo-8c979dfce06430",
+        "Комната управления"
+      ]
+    ],
+    "factory": [
+      [
+        "obj-5ac61adf86f774741c1bf096",
+        "photo-6260cbe5d8e640",
+        "Ворота 3"
+      ],
+      [
+        "obj-5ac61ab986f7746e352cec8c",
+        "photo-0bc841ddf611e1",
+        "Ворота 0"
+      ],
+      [
+        "obj-5ac61a8a86f7743a8d663c77",
+        "photo-6d87f1f211693c",
+        "Подземный выход"
+      ],
+      [
+        "obj-669fb4a56e66d3d79183a5c9",
+        "photo-3a14118f2ca97b",
+        "Вертолёт"
+      ]
+    ],
+    "customs": [
+      [
+        "obj-5968929e86f7740d121082d3",
+        "photo-103cbd907983c7",
+        "Таможенный терминал"
+      ],
+      [
+        "obj-6a574ff78f1b3fc8bdbb8755",
+        "photo-2efe49e3a24052",
+        "Склад № 17"
+      ],
+      [
+        "obj-59c128b986f77415037680df",
+        "photo-ca2aaf2f2f28f6",
+        "Новая заправка"
+      ],
+      [
+        "obj-5968943f86f7740d137ebfc2",
+        "photo-f16ebb18450d3a",
+        "Времянка"
+      ]
+    ],
+    "woods": [
+      [
+        "obj-5fd9fad9c1ce6b1a3b486d03",
+        "photo-34a59cc05cfcb8",
+        "Пропавший конвой"
+      ],
+      [
+        "obj-5fd9fad9c1ce6b1a3b486d05",
+        "photo-3eeb67f17640b0",
+        "Лагерь USEC"
+      ],
+      [
+        "obj-5ae9e1c786f77403fb3f9674",
+        "photo-33f36e0da8d06b",
+        "Лесопилка"
+      ],
+      [
+        "obj-63ac18f4972364554162a25c",
+        "photo-79af18c229dfba",
+        "Вышка Егеря"
+      ],
+      [
+        "obj-6745fe8d48cd7aeda7152b24",
+        "photo-76db4b39fabdcd",
+        "Дом Диких"
+      ]
+    ],
+    "lighthouse": [
+      [
+        "obj-63ac1e0a87413d64ae0ac233",
+        "photo-e60abd1ad27034",
+        "Вертолёт на водоочистной станции"
+      ],
+      [
+        "obj-63ac19f9de609574d97adf78",
+        "photo-29d52c4b843fc5",
+        "Радиолокационная станция"
+      ],
+      [
+        "obj-61952325aa0f643f9a0ae212",
+        "photo-5d17da5d66b2e7",
+        "Бронемашина у шоссе"
+      ],
+      [
+        "obj-6a7ae5f20bc48d094a928d3d",
+        "photo-22d53d010243a8",
+        "Верхнее шале"
+      ]
+    ],
+    "shoreline": [
+      [
+        "obj-5a0317da86f77451cb427295",
+        "photo-09aaeb603123d4",
+        "Вертолёт у санатория"
+      ],
+      [
+        "obj-667bf840981b1c594af358ce",
+        "photo-270adf30803fba",
+        "Маяк на пирсе"
+      ],
+      [
+        "obj-5d357b6c86f774588d4d7e25",
+        "photo-da6bc986283e0e",
+        "Дом председателя"
+      ],
+      [
+        "obj-5ac5e13586f7746074388f93",
+        "photo-a5e4c5a8a9fc8a",
+        "Метеостанция"
+      ]
+    ],
+    "reserve": [
+      [
+        "obj-5d8a05d086f77410b4225d10",
+        "photo-09af4bded4d188",
+        "Склад «Д»"
+      ],
+      [
+        "obj-5ee8eecc0b4ef7326256c660",
+        "photo-1feebea55d0a0a",
+        "Комната управления бункером"
+      ],
+      [
+        "obj-608a94101a66564e74191fc3",
+        "photo-256a9d7a461cac",
+        "Выход Д-2"
+      ],
+      [
+        "guard-first",
+        "photo-687d849cd424ba",
+        "Казармы ВОХР"
+      ]
+    ],
+    "streets-of-tarkov": [
+      [
+        "obj-639135534b15ca31f76bc318",
+        "photo-9d7de8064e5f4a",
+        "Автосалон"
+      ],
+      [
+        "obj-63a98d39da7999196148ba3a",
+        "photo-f4eb2af38a378d",
+        "«Спаржа» у Pinewood"
+      ],
+      [
+        "obj-63a98d60c0f61a5d8731cd9f",
+        "photo-23a3ec9374cc47",
+        "Жилой комплекс Concordia"
+      ],
+      [
+        "obj-6679884cef969161e3e9d64d",
+        "photo-fec29f5be11f29",
+        "Музей"
+      ]
+    ],
+    "ground-zero": [
+      [
+        "obj-65732ac3c67dcd96adffa3c7",
+        "photo-7c0b168d57aed1",
+        "Пункт МЧС"
+      ],
+      [
+        "obj-6575a524a39d2be74e620546",
+        "photo-9581038c704411",
+        "Здание TerraGroup"
+      ],
+      [
+        "obj-6573340403f471fb2bb12df1",
+        "photo-4352df3940e548",
+        "Тарбанк"
+      ]
+    ],
+    "the-labyrinth": [
+      [
+        "obj-67a0de6954c67082e9148328",
+        "photo-abd68a6a6fc43a",
+        "Пыточная"
+      ],
+      [
+        "obj-67a0e4df8cddbe2df31dd1d9",
+        "photo-4c00b483d07304",
+        "Святилище Минотавра"
+      ]
+    ],
+    "icebreaker": [
+      [
+        "boreas-1-heli",
+        "photo-f3fdb690d19768",
+        "Вертолётная площадка"
+      ],
+      [
+        "boreas-1-entry",
+        "photo-644f3674890ff9",
+        "Вход в надстройку"
+      ],
+      [
+        "boreas-2-gym",
+        "photo-deb9bb2467adb6",
+        "Спортзал"
+      ]
+    ],
+    "end-of-the-line": [
+      [
+        "lab-hall",
+        "photo-eec37a007790af",
+        "Вестибюль лаборатории"
+      ],
+      [
+        "reactor",
+        "photo-f6852443c5098b",
+        "Холл реактора"
+      ]
+    ]
+  }
+}

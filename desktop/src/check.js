@@ -12,6 +12,12 @@ window.addEventListener('load',async()=>{
     if((await embedded('/?map=lab')).status!==200)throw Error()
     if(!location.search){
       if(!document.querySelector('.planner') || document.querySelectorAll('.location').length!==14)throw Error()
+      const completed='#quests [data-action=questDone][data-id=sale]'
+      document.querySelector(completed).click()
+      if(document.querySelector(completed)?.getAttribute('aria-checked')!=='true')throw Error()
+      document.querySelector('.completionFilter').click()
+      await new Promise(resolve=>requestAnimationFrame(resolve))
+      if(document.querySelector(completed))throw Error()
       localStorage.setItem('raidpath:lab-done',JSON.stringify(['test']))
       location.replace('/?map=lab&q=crumbs')
       return
@@ -42,6 +48,13 @@ window.addEventListener('load',async()=>{
     if(document.querySelector('.mapTabs [aria-selected=true]')?.dataset.id!=='filters')throw Error()
     if(document.querySelector('.jumps')||document.querySelectorAll('.filterTitle[aria-expanded=false]').length!==3)throw Error()
     if(!document.querySelector('#header #floors')||!document.querySelector('#header [data-action=fit]'))throw Error()
+    document.querySelector('[data-action=routeTab][data-id=quests]').click()
+    document.querySelector('[data-action=focus][data-id=tape]').click()
+    const snapshot=document.querySelector('.goalDialog img')
+    if(!snapshot.src.includes('/assets/quest-photo-'))throw Error()
+    await snapshot.decode()
+    document.querySelector('[aria-label="Закрыть цель"]').click()
+    if(document.querySelector('.goalDialog'))throw Error()
     const photo=await embedded('/assets/quest-book1.webp')
     if(photo.headers.get('Content-Type')!=='image/webp')throw Error()
     const frame=await createImageBitmap(await photo.blob())

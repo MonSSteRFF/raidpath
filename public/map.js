@@ -12,7 +12,7 @@ import {project,unproject,dimensions,routeBounds} from './projection.js'
 import { floorSheets } from './sheets.js'
 
 const isGoal=p=>p?.q||p?.custom
-export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,params}){
+export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleDone,sync,params}){
   const spawns=spawnGroups(m)
   const poi=locations[m.id],groups=filterGroups(m,poi),openGroups=new Set()
   const layers=groups.flatMap(group=>group.rows)
@@ -71,7 +71,6 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
     if(returning&&routing)for(const p of visibleGoals()){
       if(ids.includes(p.id)&&finished(p))trail.add(p.id)
     }
-    goal=null
     dismiss()
     rebuild(returning&&routing&&!route)
   }
@@ -197,7 +196,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
     $('#mobileRoute').innerHTML=routing?'Маршрут и фильтры'+(time?`<small>${meters} · ≈ ${duration(time.seconds)}</small>`:''):'Построить маршрут'
     $('#mobileRoute').dataset.action=routing?'panel':'route'
     $('#mobileRoute').disabled=!pending.length&&!routing
-    renderPanelUI({map:m,tab,chosen:chosen(),pending,expanded,hidden,done,counts,skipped,groups,openGroups,on,spawns,mutedKeys,start,finish,
+    renderPanelUI({map:m,tab,chosen:chosen(),pending,expanded,hidden,done,counts,completed,skipped,groups,openGroups,on,spawns,mutedKeys,start,finish,
       omitted:visibleGoals().filter(p=>skipped.has(p.id)),locked:sheets.locked,hiddenSheets:sheets.hidden,
       chapter,route,routing,custom,time,profile,meters,pace,action,finished,goal,toggleDone,graphReady:!!graph})
   }
@@ -473,11 +472,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
       case 'minus':changeZoom(1/1.35);break
       case 'pin':show(markerOf.get(e.target.closest('.pin')));break
       case 'closeGoal':goal=null;renderPanel();break
-      case 'locateGoal':{
-        const p=goal
-        goal=null;renderPanel();focus(p)
-        break
-      }
+      case 'locateGoal':if(goal)focus(goal);break
       case 'pickPoint':
         dismiss();picking='point'
         if(mobile())root.classList.add('closed')
@@ -491,11 +486,18 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
       }
       case 'togglePoint':togglePoint(id);break
       case 'deletePoint':
+        if(goal?.id===id)goal=null
         skipped.delete(id)
         custom=custom.filter(p=>p.id!==id)
         dismiss();saveCustom();rebuild();break
       case 'focus':{
         const p=points().concat(custom).find(p=>p.id===id)
+        if(!p)break
+        if(p.unlocated){
+          if(mobile())root.classList.add('closed')
+          show(p)
+          break
+        }
         const changed=hidden.delete(p.q)
         if(changed||p.chapter&&p.chapter!==chapter){chapter=p.chapter??chapter;rebuild()}
         if(finished(p))on.add('finished')
@@ -508,7 +510,10 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
         break
       }
       case 'dismiss':dismiss();break
-      case 'escape':if(!goal){picking=false;dismiss();refresh()}break
+      case 'escape':
+        if(goal){goal=null;renderPanel()}
+        else {picking=false;dismiss();refresh()}
+        break
       case 'finish':finish=m.exits.find(e=>e.id===popup.id);dismiss();routing=true;tab='steps';rebuild(true);break
       case 'route':routing=!routing;tab=routing?'steps':'filters';picking=false;dismiss();rebuild(routing)
         if(!routing){if(!split())floor=homeFloor;else resetSheets=true;fit();sync()}
@@ -681,6 +686,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,toggleDone,sync,p
   return {
     action,
     selectionChanged(id,added){
+      if(goal?.q===id&&!added)goal=null
       hidden.delete(id)
       if(added)expanded.add(id)
       else expanded.delete(id)

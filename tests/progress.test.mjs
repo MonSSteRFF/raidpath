@@ -22,13 +22,12 @@ test('Развязка повёрнута на 90° по часовой стре
   }
 })
 
-test('У снимков есть соответствующая цель, загружаются только кадры Развязки',()=>{
+test('У каждой цели есть галерея или явно подписанный ориентир своей локации',()=>{
   const files=new Set()
   for(const map of Object.values(maps)){
     for(const p of map.quests.flatMap(q=>q.points)){
       const gallery=photosFor(map,p)
-      if(map.id!=='interchange'||p.unlocated)assert.equal(gallery.length,0)
-      if(map.id==='interchange'&&!p.limit&&!p.unlocated&&!p.id.startsWith('untar-'))assert.ok(gallery.length,p.name)
+      assert.ok(gallery.length,map.id+' '+p.name)
       for(const [name,caption] of gallery){
         assert.ok(caption)
         files.add('quest-'+name+'.webp')
@@ -46,6 +45,19 @@ test('У снимков есть соответствующая цель, заг
     assert.equal(bytes.readUInt32LE(4)+8,bytes.length)
   }
   assert.deepEqual(photosFor(maps.lab,{q:'success',id:'book1'}),[])
+  assert.deepEqual(photosFor(maps.lab,{id:'point',custom:true}),[])
+  const ultra=maps.interchange.quests.find(q=>q.id==='ultra').points[0]
+  assert.match(photosFor(maps.interchange,ultra)[0][1],/^Ориентир/)
+})
+
+test('Банкоматы на Улицах привязаны к этажам ТД и подземного перехода',()=>{
+  const map=maps['streets-of-tarkov']
+  const points=map.quests.find(q=>q.id==='pyramid-scheme').points
+  for(const [id,floor] of [['obj-6573058d6a542c099ce5d92b',2],['obj-65730597d64537696cc661c6',0]]){
+    const point=points.find(p=>p.id===id)
+    assert.equal(point.floor,floor)
+    assert.match(photosFor(map,point)[0][1],/банкомат/)
+  }
 })
 
 for(const id of ['interchange','lab','terminal','icebreaker']){

@@ -1,5 +1,5 @@
 import { maps, canonicalMapId } from './catalog.js'
-import {ticketPairs} from './ticket.js'
+import {questTracker} from './progress.js'
 import { $, notify, showModal, get, set } from './shared.js'
 import { mountMap } from './map.js'
 import { renderShell, clearView } from './ui.js'
@@ -20,29 +20,18 @@ const params=new URLSearchParams(location.search)
 const mapId=canonicalMapId(params.get('map')??get('lastMap','interchange'))
 let map=Object.hasOwn(maps,mapId)?maps[mapId]:maps.interchange
 let view=params.has('map')||(!history.state?.planner&&get('openedMap',false)&&get('resume',true))?'map':'home'
-let selected,done,controller,counts
+const tracker=questTracker(maps,get,set)
+let selected,done,controller,counts,completed
 const root=$('#root')
 const sessions=new Map()
 function load(link=false){
   const hasSelection=link&&params.has('q')
   const ids=hasSelection?params.get('q').split(','):get(map.id+'-selection',map.defaults)
   selected=new Set(map.quests.filter(q=>ids.includes(q.id)).map(q=>q.id))
-  done=new Set(get(map.id+'-done',[]))
-  const season=get('season-2',{})
-  for(const q of map.quests)for(const p of q.points)if(p.shared&&season[p.id]?.done)done.add(p.id)
-  if(link&&params.has('done'))for(let id of params.get('done').split(',')){
-    if(map.quests.some(q=>q.points.some(p=>p.id===id)))done.add(id)
-  }
-  counts={}
-  const saved=get(map.id+'-counts',{})
-  const shared=new Map((link?params.get('kills')||'':'').split(',').map(s=>s.split(':')))
-  for(const p of map.quests.flatMap(q=>q.points))if(p.limit){
-    const n=Number(shared.get(p.id)??(p.shared?season[p.id]?.count:saved?.[p.id]))
-    counts[p.id]=done.has(p.id)?p.limit:Number.isInteger(n)&&n>0&&n<p.limit?n:0
-  }
-  if(map.id==='terminal')for(const [base,guide] of ticketPairs){
-    if(done.has(base)||done.has(guide)){done.add(base);done.add(guide)}
-  }
+  const progress=tracker.load(map,link?params:null)
+  done=progress.done
+  counts=progress.counts
+  completed=progress.completed
   set('lastMap',map.id)
 }
 load(true)
@@ -51,24 +40,7 @@ const points=()=>chosen().flatMap(q=>q.points)
 function toggleDone(id,delta){
   const p=points().find(v=>v.id===id)
   if(!p)return
-  if(p.limit){
-    const n=counts[id]
-    counts[id]=delta==null?(n===p.limit?0:p.limit):Math.max(0,Math.min(p.limit,n+delta))
-    if(!p.shared)set(map.id+'-counts',counts)
-    if(counts[id]===p.limit)done.add(id);else done.delete(id)
-  }else if(done.has(id))done.delete(id);else done.add(id)
-  if(map.id==='terminal'){
-    const pair=ticketPairs.find(ids=>ids.includes(id))
-    for(const key of pair||[])if(done.has(id))done.add(key);else done.delete(key)
-  }
-  if(p.shared){
-    const season=get('season-2',{})
-    season[id]={done:done.has(id),count:counts[id]}
-    set('season-2',season)
-  }else{
-    const local=map.quests.flatMap(q=>q.points).filter(p=>!p.shared&&done.has(p.id))
-    set(map.id+'-done',local.map(p=>p.id))
-  }
+  tracker.togglePoint(p,delta)
   if(controller)controller.update(id)
   else render()
 }
@@ -114,10 +86,10 @@ window.onpopstate=()=>location.reload()
 function render(state=params){
   document.body.className=view
   document.title='RaidPath • '+(view==='map'?map.name:'Планировщик рейда')
-  renderShell({view,map,selected,done,counts,changeMap:id=>navigate('map',id)})
+  renderShell({view,map,selected,done,counts,completed,changeMap:id=>navigate('map',id)})
   if(view==='map'){
     set('openedMap',true)
-    controller=mountMap({root,map,chosen,points,done,counts,toggleDone,sync,params:state})
+    controller=mountMap({root,map,chosen,points,done,counts,completed,toggleDone,sync,params:state})
     sync()
   }else history.replaceState({planner:true},'',url())
 }
@@ -125,7 +97,7 @@ function render(state=params){
 const about=`<p>Планы этажей — <a href="https://github.com/the-hideout/tarkov-dev-svg-maps/" target="_blank" rel="noopener">Shebuka и участники проекта Tarkov.dev</a>. Адаптация цветов, поворот, подписи и граф проходов распространяются по <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.</p>
 <p>Подложки, задания и координаты — <a href="https://tarkov.dev/api/" target="_blank" rel="noopener">Tarkov.dev</a>, <a href="https://www.tarkovquesting.com/wiki/ru/maps/interchange" target="_blank" rel="noopener">TarkovQuesting</a> и TarkovLab. Расположение объектов может измениться после обновления игры.</p>
 <p>Детальные контуры помещений и планы «Конца пути» предоставлены проектом <a href="https://tarkovmappro.com/maps/end-of-the-line/" target="_blank" rel="noopener">Tarkov Map Pro</a>. Схема Ледокола основана на данных TarkovBOT.eu. Для маршрута по Терминалу использованы <a href="https://www.reddit.com/r/EscapefromTarkov/comments/1qiyr15/my_route_and_guide_to_terminal/" target="_blank" rel="noopener">разбор игрока на Reddit</a> и <a href="https://tarkov.help/en/article/guide-terminal" target="_blank" rel="noopener">прохождение Tarkov.help</a>. Часть остановок указывает район поиска. Описания заданий сверялись с <a href="https://tarkov.help/ru/quest/na-povodu-priglashenie" target="_blank" rel="noopener">Tarkov.help</a> и <a href="https://www.tarkovhead.com/ru/quest/regular/the-ticket" target="_blank" rel="noopener">TarkovHead</a>.</p>
-<p>Снимки квестовых мест Развязки — <a href="https://escapefromtarkov.fandom.com/wiki/Interchange" target="_blank" rel="noopener">Escape from Tarkov Wiki</a>. <a href="https://github.com/MonSSteRFF/raidpath/blob/main/docs/interchange-photos.md" target="_blank" rel="noopener">Авторы и оригиналы</a>.</p>
+<p>Снимки из Escape from Tarkov Wiki, Tarkov.help и руководств игроков. <a href="https://github.com/MonSSteRFF/raidpath/blob/main/docs/quest-photos.md" target="_blank" rel="noopener">Авторы и оригиналы</a>.</p>
 <p>Escape from Tarkov принадлежит Battlestate Games. RaidPath — неофициальный справочник без связи с игровым клиентом.</p>`
 document.addEventListener('click',async e=>{
   const button=e.target.closest('[data-action]')
@@ -143,12 +115,20 @@ document.addEventListener('click',async e=>{
       if(controller)controller.selectionChanged(id,selected.has(id))
       else render()
       break
+    case 'questDone':{
+      const q=map.quests.find(q=>q.id===id)
+      if(!q)break
+      tracker.toggleQuest(q)
+      if(controller)controller.update()
+      else render()
+      break
+    }
     case 'done':toggleDone(id);break
     case 'plusKill':toggleDone(id,1);break
     case 'minusKill':toggleDone(id,-1);break
     case 'resetKill':toggleDone(id,-Infinity);break
-    case 'help':showModal('Как пользоваться',`<p><b>1. Собери план.</b> Выбери локацию и отметь квесты. Раскрой квест в блоке «В рейде», чтобы отметить отдельные цели.</p>
-      <p><b>2. Открой карту.</b> Наведи курсор на метку, чтобы прочитать подсказку. Нажми на цель, чтобы открыть её карточку. Для части мест на Развязке есть снимки из вики. Отметить выполнение можно в карточке или в списке слева. Колесо и жест двумя пальцами меняют масштаб.</p>
+    case 'help':showModal('Как пользоваться',`<p><b>1. Собери план.</b> Выбери локацию и отметь квесты. Галочка «Выполнено» закрывает весь квест на всех его локациях. В поиске можно скрыть выполненные задания. Раскрой квест в блоке «В рейде», чтобы отметить отдельные цели.</p>
+      <p><b>2. Открой карту.</b> Нажми на цель на карте или в списке слева. Перетащи карточку за заголовок, чтобы сверить снимок с картой. Пометка «Ориентир» указывает на знакомое место в районе поиска. Крестик или Esc закроет карточку. Чтобы скрыть выполненные задания, нажми на глаз в поиске.</p>
       <p><b>3. Добавь свои точки.</b> Нажми правой кнопкой на место или значок лута. Проверь этаж, задай название и добавь точку. Повторный ПКМ по своей точке открывает редактирование и удаление. На телефоне нажми «Добавить» в разделе «Мои точки».</p>
       <p><b>4. Построй маршрут.</b> Он учитывает твои точки и видимые цели на всех этажах. Укажи старт, выход или переход на другую локацию. Во вкладке «Квесты» можно менять задания прямо на карте. Вкладка «Фильтры» меняет слои прямо на маршруте.</p>
       <p><b>5. Сравни этажи.</b> В режиме «Рядом» закрой ненужный этаж крестиком. Вернуть его можно в меню «Видимые этажи» рядом с замком. Скрытие этажа сохраняет маршрут через него. Открой замок для раздельного управления картами.</p>
@@ -169,7 +149,7 @@ document.addEventListener('click',async e=>{
 })
 document.addEventListener('keydown',e=>{
   if(e.key==='/'&&!e.target.matches('input,textarea,select')&&!$('#dialog').open){e.preventDefault();$('#query')?.focus()}
-  if(e.key==='Escape')controller?.action('escape')
+  if(e.key==='Escape'&&!document.querySelector('dialog[open],[aria-modal=true]'))controller?.action('escape')
 })
 $('#dialog').onclick=e=>{if(e.target===$('#dialog')&&e.target.getBoundingClientRect().top>e.clientY)e.target.close()}
 render()

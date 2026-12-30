@@ -5,7 +5,7 @@ import {createPortal,flushSync} from 'react-dom'
 import {MantineProvider,createTheme,NativeSelect,Button,UnstyledButton as Plain,Progress,ColorSwatch,Modal,Switch} from '@mantine/core'
 import {maps} from './catalog.js'
 import {$,get,set,countQuests,plural} from './shared.js'
-import {Icon,Small,Search,filterQuests,Choices,Selected} from './quests.jsx'
+import {Icon,Small,Search,useQuestSearch,Choices,Selected} from './quests.jsx'
 import {Panel,Floors,Zoom} from './panel.jsx'
 import {GoalDialog} from './goal.jsx'
 
@@ -64,9 +64,10 @@ function Header({view,map,changeMap,controls}){
   </div>
 }
 
-function Planner({map,selected,done,counts}){
-  const [filter,search]=useState(''),[trader,setTrader]=useState('')
-  const quests=filterQuests(map.quests.filter(q=>!trader||trader===q.trader),filter)
+function Planner({map,selected,done,counts,completed}){
+  const [trader,setTrader]=useState('')
+  const state=useQuestSearch(map.quests.filter(q=>!trader||trader===q.trader),completed)
+  const {filter,quests}=state
   const chosen=map.quests.filter(q=>selected.has(q.id))
   const points=chosen.flatMap(q=>q.points),complete=points.filter(p=>done.has(p.id)).length
   useLayoutEffect(()=>{
@@ -91,10 +92,10 @@ function Planner({map,selected,done,counts}){
           <NativeSelect id="trader" aria-label="Торговец" value={trader} onChange={e=>setTrader(e.currentTarget.value)}
             data={[{value:'',label:'Все торговцы'},...new Set(map.quests.map(q=>q.trader))]} size="sm"/>
         </div>
-        <Search value={filter} change={search} placeholder="Поиск квеста или цели"/>
+        <Search state={state} placeholder="Поиск квеста или цели"/>
         <div id="quests">
-          <Choices {...{quests,filter,selected,done,counts}}/>
-          {!quests.length&&<div className="empty">Ничего не найдено</div>}
+          <Choices {...{quests,filter,selected,done,counts,completed}}/>
+          {!quests.length&&<div className="empty">{state.hiddenCount?'Все найденные квесты выполнены':'Ничего не найдено'}</div>}
         </div>
       </section>
       <aside className="summary" id="plan">
@@ -102,7 +103,7 @@ function Planner({map,selected,done,counts}){
           <Plain className="link" data-action="clear" disabled={!chosen.length}>Очистить</Plain>
         </div>
         <div className="selectedRows">
-          {chosen.map(q=><Selected key={q.id} {...{q,map,done,counts}}/>)}
+          {chosen.map(q=><Selected key={q.id} {...{q,map,done,counts,completed}}/>)}
           {!chosen.length&&<div className="empty">Отметь квесты для этого рейда</div>}
         </div>
         <div className="progressHead">Выполнено целей <strong>{complete} <span>/ {points.length}</span></strong></div>
@@ -122,7 +123,7 @@ function commit(){
     {shell&&createPortal(<Header {...shell} controls={panel}/>,$('#header'))}
     {shell?.view==='home'&&createPortal(<Planner key={shell.map.id} {...shell}/>,$('#root'))}
     {panel&&createPortal(<Panel {...panel}/>,$('#side'))}
-    {panel?.goal&&<GoalDialog key={panel.goal.id} {...panel}/>}
+    {panel?.goal&&<GoalDialog {...panel}/>}
   </MantineProvider>))
 }
 export function renderShell(props){shell=props;commit()}

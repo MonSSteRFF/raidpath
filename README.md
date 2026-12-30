@@ -15,8 +15,8 @@
 
 ### Plan a raid
 
-- Search quests across **14 locations**. Check off individual objectives or update a kill counter as you go.
-- Click a quest marker for details. [Interchange](https://monssterff.github.io/raidpath/?map=interchange&q=success,minibus,files) includes [wiki screenshots](docs/interchange-photos.md) of 33 objectives.
+- Search quests across **14 locations**. Mark a whole quest complete or track individual objectives and kills. Hide completed quests in search without changing your raid plan.
+- Open a quest marker and drag the photo card by its title to compare [guide screenshots](docs/quest-photos.md) with the map. Area objectives use labeled landmarks.
 - Completed stops and the paths leading to them turn green. Reopen the route to plan around the remaining stops.
 - Use the minus button to skip a stop without changing its progress. Restore it from the list below the route.
 - Right-click to add a stop. Pick a starting point and an extract to see the route, distance, and estimated travel time.

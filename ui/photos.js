@@ -1,3 +1,5 @@
+import photos from './photoIndex.json' with {type:'json'}
+
 // First frame is the objective itself. The others are approaches or possible spawns.
 // File credits and the original wiki image pages are in docs/interchange-photos.md.
 const gallery={
@@ -35,12 +37,44 @@ const gallery={
   'container-roll':[['container-roll','Место закладки в контейнере'],['case-door','Красный контейнер #21WS']]
 }
 
-export function photosFor(map,point){
-  if(map.id!=='interchange'||!point.q)return []
-  const frames=gallery[point.id]??[]
-  if(point.id==='tank1'||point.id==='tank2'){
-    const original=map.quests.find(q=>q.id===point.q).points.find(p=>p.id===point.id)
-    if(point.x===original.alternative[0]&&point.y===original.alternative[1])return frames.toReversed()
+const interchange=[
+  ['kiba-cam','kiba-entrance','Магазин KIBA'],
+  ['idea','idea-entry','Офис IDEA'],
+  ['oli','oli-entry','Торговый зал OLI'],
+  ['em-visit','em-visit','КПП за OLI'],
+  ['power-visit','power-visit','ТЭЦ'],
+  ['rail-visit','rail-visit','Железнодорожный мост']
+]
+
+// Area objectives (e.g. kills anywhere on the map) have no single item spawn.
+// Only use named landmarks for orientation. Never imply an exact spawn.
+function landmarks(map,point){
+  const choices=map.id==='interchange'?interchange:photos.landmarks[map.id]??[]
+  const points=new Map(map.quests.flatMap(q=>q.points.map(p=>[p.id,p])))
+  const distance=([id])=>{
+    const p=points.get(id)
+    if(point.unlocated||!p)return 0
+    return Math.hypot(point.x-p.x,point.y-p.y)+(point.floor===p.floor?0:map.width)
   }
-  return frames
+  return choices.toSorted((a,b)=>distance(a)-distance(b)).slice(0,3)
+    .map(([,file,name])=>[file,'Ориентир на локации · '+name])
+}
+
+export function photosFor(map,point){
+  if(!point.q||point.custom)return []
+  const quest=map.quests.find(q=>q.id===point.q)
+  const original=quest?.points.find(p=>p.id===point.id)
+  if(!original)return []
+  if(map.id==='interchange'&&gallery[point.id]){
+    const frames=gallery[point.id]
+    if(original.alternative){
+      const [x,y]=original.alternative
+      if(point.x===x&&point.y===y)return frames.toReversed()
+    }
+    return frames
+  }
+  const shots=photos.index[map.id]?.[point.id]
+  if(!shots)return landmarks(map,original)
+  const caption=photos.supplemental[map.id]?.[point.id]
+  return shots.map(id=>[id,photos.captions[id]||caption||'Снимок из руководства'])
 }

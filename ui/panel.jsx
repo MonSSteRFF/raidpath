@@ -3,7 +3,7 @@ import {Fragment,useState} from 'react'
 import {Button,Checkbox,UnstyledButton as Plain,NativeSelect,Tabs,Switch,Tooltip,Popover} from '@mantine/core'
 import {floorLabel,goals} from './shared.js'
 import {duration} from './pace.js'
-import {Icon,Small,Search,Choices,filterQuests,Selected,Objective,Counter,RouteToggle} from './quests.jsx'
+import {Icon,Small,Search,Choices,useQuestSearch,Selected,Objective,Counter,RouteToggle} from './quests.jsx'
 
 export function Floors({map,action,route,hiddenSheets}){
   if(map.floors.length===1)return null
@@ -61,15 +61,15 @@ export function Zoom({map,locked=true,hiddenSheets}){
       .map(([action,icon,label])=><Small className="tool" key={action} {...{action,icon,label}} size={34}/>)}
   </>
 }
-function Quests({map,chosen,done,counts,expanded,hidden,skipped}){
-  const [filter,search]=useState('')
-  const remaining=filterQuests(map.quests.filter(q=>!chosen.includes(q)),filter)
+function Quests({map,chosen,done,counts,completed,expanded,hidden,skipped}){
+  const state=useQuestSearch(map.quests.filter(q=>!chosen.includes(q)),completed)
+  const {filter,quests}=state
   return <>
     <div className="questBrowse">
-      <Search value={filter} change={search} placeholder="Поиск среди доступных"/>
+      <Search state={state} placeholder="Поиск среди доступных"/>
       <div className="available" aria-label="Доступные квесты">
-        <Choices compact quests={remaining} {...{filter,done,counts}}/>
-        {!remaining.length&&<p className="caption">{filter?'Квесты не найдены':'Все квесты выбраны'}</p>}
+        <Choices compact {...{quests,filter,done,counts,completed}}/>
+        {!quests.length&&<p className="caption">{state.hiddenCount?'Все найденные квесты выполнены':filter?'Квесты не найдены':'Все квесты выбраны'}</p>}
       </div>
     </div>
     <div className="grip y questDivider" role="separator" aria-orientation="horizontal" aria-label="Высота списка квестов" tabIndex={0} title="Потяни, чтобы изменить высоту. Двойной щелчок — сброс."/>
@@ -77,7 +77,7 @@ function Quests({map,chosen,done,counts,expanded,hidden,skipped}){
       {!!chosen.length&&<Plain data-action="hideAll" className="link">{hidden.size?'Показать все':'Скрыть все'}</Plain>}
     </div>
     <div className="sideScroll picked" aria-label="В рейде">
-      {chosen.map(q=><Selected key={q.id} {...{q,map,done,counts,expanded,hidden,skipped}}/>)}
+      {chosen.map(q=><Selected key={q.id} {...{q,map,done,counts,completed,expanded,hidden,skipped}}/>)}
     </div>
   </>
 }

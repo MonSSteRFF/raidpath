@@ -208,6 +208,8 @@ for(const [id,data] of Object.entries(atlas)){
   for(const q of data.quests){
     const original=known.get(normalize(q.name))
     if(!original){m.quests.push(q);continue}
+    // Keep legacy URLs while matching the same task on other maps by catalogue ID.
+    original.progressId=q.id
     if(q.wiki)original.wiki=q.wiki
     original.aliases.push(...q.aliases)
     if(original.id==='crumbs')original.points.push(hunt('crumbs-kills','Устранить любые цели',1,327,375,20,80,anywhere))
@@ -215,6 +217,12 @@ for(const [id,data] of Object.entries(atlas)){
   }
   for(const k of ['keys','padlocks','art','main','base','labels'])m[k]=data[k]
   if(id==='interchange')m.exits.push(...data.exits.filter(e=>e[1]==='Трансформаторы'))
+}
+// The shopping centre and the pedestrian tunnel overlap the street plan.
+// Bank_points_9 is at Y=6.08 and Bank_points_14 is at Y=-2.74.
+for(const p of maps['streets-of-tarkov'].quests.find(q=>q.id==='pyramid-scheme').points){
+  if(p.id==='obj-6573058d6a542c099ce5d92b')p.floor=2
+  if(p.id==='obj-65730597d64537696cc661c6')p.floor=0
 }
 // Recent story objectives missing from the regular task feed. Points refer to
 // rooms and search areas. Keep objectives with no reliable coordinates off the route.
