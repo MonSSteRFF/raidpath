@@ -37,6 +37,7 @@ try{
   await page.locator('#query').fill('секрет усп')
   assert.ok((await page.locator('.quest').first().innerText()).includes('The Key to Success'))
   await page.locator('#query').fill('')
+  assert.doesNotMatch(await page.locator('.planner').innerText(),/[а-яё]/i)
   await shot('planner')
   assert.equal(await page.locator('html').getAttribute('lang'),'en')
   await open('lab&floor=1&q=&layers=keys,switches')

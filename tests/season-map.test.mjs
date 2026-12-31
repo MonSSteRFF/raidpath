@@ -83,7 +83,8 @@ test('Английские названия и подсказки для все�
     for(const [label] of [...m.labels,...m.keys,...m.padlocks,...m.switches,...m.bosses||[]])check(label)
     for(const e of m.exits){check(e.name);check(e.tip)}
     for(const q of m.quests){
-      check(q.name);check(q.trader)
+      check(q.name);check(q.trader);check(q.season)
+      q.chapters?.forEach(check)
       for(const p of q.points){
         check(p.name);check(p.area)
         check(p.tip?.startsWith(p.name)?p.tip.slice(p.name.length).trim():p.tip?.trim())

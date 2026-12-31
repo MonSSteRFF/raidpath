@@ -40,6 +40,7 @@ export function localize(m){
     if(!english)continue
     q.name=txt(original)
     q.trader=txt(q.trader)
+    if(q.season)q.season=txt(q.season)
     if(q.chapters)q.chapters=q.chapters.map(txt)
     for(const p of q.points){
       if(p.tip)p.tip=p.tip.startsWith(p.name)?[txt(p.name),txt(p.tip.slice(p.name.length).trim())].filter(Boolean).join(' '):txt(p.tip.trim())

@@ -1,5 +1,7 @@
 // English display text. Game names and objectives use the Tarkov.dev dictionaries.
 export const translations={
+ "Зимние задания": "Winter quests",
+ "На поводу": "The Guiding Hand",
  "Развязка": "Interchange",
  "Паркинг и улица": "Parking & exterior",
  "1 этаж": "Floor 1",
