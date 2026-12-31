@@ -56,6 +56,55 @@ function contains(points,x,y){
   }
   return inside
 }
+
+export function rectangle([x,y],[u,v]){
+  return [[x,y],[u,y],[u,v],[x,v]]
+}
+export function isRectangle(points){
+  return points.length===4&&points.every(([x,y],i)=>{
+    const [u,v]=points[(i+1)%4]
+    return (x===u)!==(y===v)
+  })
+}
+// The handle radius comes from the screen, expressed in unrotated map
+// coordinates. Keep the centre available even on a small rectangle.
+export function areaHandle(points,[x,y],radius){
+  const box=isRectangle(points)
+  let edge,nearest=Infinity
+  for(let i=0;i<points.length;i++){
+    const [a,b]=points[i],[c,d]=points[(i+1)%points.length]
+    if(box)radius=Math.min(radius,Math.hypot(c-a,d-b)*.28)
+    const t=Math.max(0,Math.min(1,((x-a)*(c-a)+(y-b)*(d-b))/((c-a)**2+(d-b)**2||1)))
+    const distance=Math.hypot(x-a-t*(c-a),y-b-t*(d-b))
+    if(distance<nearest){nearest=distance;edge=i}
+  }
+  const vertex=points.findIndex(([a,b])=>Math.hypot(x-a,y-b)<=radius*1.25)
+  if(vertex!==-1)return {kind:'vertex',i:vertex}
+  if(nearest<=radius)return {kind:'edge',i:edge}
+  if(contains(points,x,y))return {kind:'move'}
+}
+
+// Each move starts from the same immutable points to avoid drift and to
+// support cancellation without touching the stored correction or route.
+export function adjustArea(map,points,{kind,i},dx,dy){
+  const box=isRectangle(points)
+  const next=(i+1)%points.length
+  const shift=[dx,dy].map((delta,axis)=>{
+    const affected=points.map((p,j)=>{
+      if(kind==='move')return true
+      if(box){
+        if(kind==='edge'&&points[i][axis]!==points[next][axis])return false
+        return p[axis]===points[i][axis]
+      }
+      return j===i||kind==='edge'&&j===next
+    })
+    const values=points.filter((_,j)=>affected[j]).map(p=>p[axis])
+    const limit=axis?map.height:map.width
+    const amount=Math.max(-Math.min(...values),Math.min(delta,limit-Math.max(...values)))
+    return affected.map(hit=>hit?amount:0)
+  })
+  return points.map((p,j)=>p.map((v,k)=>Math.round((v+shift[k][j])*100)/100))
+}
 function region(record){
   const {type,points}=record
   const shape=type==='oneway'?gate(points):points

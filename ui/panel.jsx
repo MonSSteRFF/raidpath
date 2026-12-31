@@ -1,5 +1,5 @@
 import {txt} from './i18n.js'
-import {ExitPicker,StopRow,ModeButton,LootBudget} from './RouteTools.jsx'
+import {ExitPicker,StopRow,ModeButton,RaidSummary} from './RouteTools.jsx'
 import {exitLabel} from './extraction.js'
 import {spawnLayer} from './layers.js'
 import {Fragment,useState} from 'react'
@@ -143,62 +143,66 @@ function Filters({groups,openGroups,map:m,on,spawns,mutedKeys,bossNames,shownBos
 }
 function Route({map,route,chosen,custom,start,exits,manual,pending,counts,skipped,omitted,action,graphReady,on,chapter,done,finished}){
   const guide=chosen.find(q=>q.chapters)
-  return <div className="sideScroll routeBody">
-    {guide&&<NativeSelect label={txt("Борей · этап прохождения")} id="raidChoice" value={String(chapter)} onChange={e=>action('chapter',e.currentTarget.value)}
-      data={guide.chapters.map((name,i)=>({value:String(i+1),label:(i+1)+'. '+name+(guide.points.every(p=>p.chapter!==i+1||done.has(p.id))?` ${txt("· готово")}`:'')}))}/>}
-    <div className="sideHead"><h3>{txt("Старт и выход")}</h3></div>
-    <div className="startRow">
-      <Button variant="default" fullWidth disabled={!graphReady} data-action="start">{start?txt("Изменить старт"):txt("Указать старт")}</Button>
-      {start&&<Small action="unset" label={txt("Убрать старт")} icon="x"/>}
+  return <>
+    <div className="sideScroll routeBody">
+      {guide&&<NativeSelect label={txt("Борей · этап прохождения")} id="raidChoice" value={String(chapter)} onChange={e=>action('chapter',e.currentTarget.value)}
+        data={guide.chapters.map((name,i)=>({value:String(i+1),label:(i+1)+'. '+name+(guide.points.every(p=>p.chapter!==i+1||done.has(p.id))?` ${txt("· готово")}`:'')}))}/>}
+      <div className="sideHead"><h3>{txt("Старт и выход")}</h3></div>
+      <div className="startRow">
+        <Button variant="default" fullWidth disabled={!graphReady} data-action="start">{start?txt("Изменить старт"):txt("Указать старт")}</Button>
+        {start&&<Small action="unset" label={txt("Убрать старт")} icon="x"/>}
+      </div>
+      <ExitPicker {...{map,exits,on,action,graphReady}}/>
+      {manual&&<div className="between orderReset"><span>{txt("Ручной порядок")}</span>
+        <Plain className="link" data-action="autoOrder">{txt("Вернуть автопорядок")}</Plain></div>}
+      {!!route&&<>
+        <div className="caption">{!pending.length&&exits.length?txt("Выходы в маршруте")+' · '+exits.length:!pending.length?(omitted.length?txt("Нет оставшихся целей на пути"):txt("Все цели выполнены")):route.distance===0?txt("Укажи старт или выход, чтобы рассчитать путь"):goals(pending.length)+' · '+(route.guided?(guide?`${txt("Борей · этап")} `+chapter:txt("Билет · южный обход")):route.safe?txt("С обходом опасных зон PvE"):route.exact===false?txt("Приближённый порядок"):map.estimated?txt("Порядок по расстоянию"):map.id==='lab'?txt("С учётом лестниц и узких проходов"):txt("Кратчайший путь по схеме"))}</div>
+        <div className="stepList" key={chapter}>{route.steps.map((s,i)=>{
+          if(!s.stop)return <Plain className={'stairStep'+(finished(s.target)?' completed':'')} key={i} data-action="step" data-id={i}>
+            <Icon name={s.to>s.floor?'arrow-up':'arrow-down'} size={16}/> {map.stairs[s.stairs][6]} → {map.floors[s.to]}
+          </Plain>
+          const p=s.stop,q=chosen.find(t=>t.id===p.q),checked=finished(p)
+          return <Fragment key={p.id}>
+            <StopRow {...{p,checked,action}}>
+              <Plain data-action="step" data-id={i}><strong>{s.number}</strong>
+                <span>{p.side?exitLabel(map,p):p.name}<small>{p.stage!=null?p.tip:floorLabel(map,p)+(q?' · '+q.name:p.custom?` ${txt("· Моя точка")}`:'')}</small></span>
+                {p.loot&&<small className="lootHint">{txt("Лут")} · ≈ {duration(p.detour)}
+                  {p.lock&&<b>{txt("Рядом запертая дверь")} · {p.lock}</b>}
+                  {p.exposed&&<b>{txt("Высокий риск PvE")}</b>}</small>}
+              </Plain>
+              {p.custom&&<Small action="editPoint" id={p.id} label={txt("Изменить точку")} icon="sliders-horizontal"/>}
+              {p.id!=='start'&&!p.loot&&<Plain className="stepCheck" role="checkbox" aria-checked={checked} aria-label={`${txt("Выполнено ·")} `+p.name}
+                data-action={p.custom?'togglePoint':p.q?'done':'visit'} data-id={p.id}>
+                <Checkbox.Indicator size="sm" checked={checked} color="var(--completed)" iconColor="#101619"/>
+              </Plain>}
+              {(p.q||p.custom)&&<RouteToggle {...{p,skipped}}/>}
+              {p.loot&&<Small action="omitLoot" id={p.id} icon="minus" label={txt("Убрать из маршрута")}/>}
+            </StopRow>
+            <Counter {...{p,counts}}/>
+          </Fragment>
+        })}</div>
+      </>}
+      {!!omitted.length&&<section className="excludedStops" aria-label={txt("Вне маршрута")}>
+        <div className="sideHead"><h3>{txt("Вне маршрута")} <span className="count">{omitted.length}</span></h3></div>
+        {omitted.map(p=><Plain key={p.id} className="addStop" data-action="skip" data-id={p.id}
+          aria-label={`${txt("Вернуть в маршрут ·")} `+p.name}>
+          <span><s>{p.name}</s>{p.limit?' · '+counts[p.id]+'/'+p.limit:''}</span>
+          {txt("Вернуть")}
+        </Plain>)}
+      </section>}
     </div>
-    <ExitPicker {...{map,exits,on,action,graphReady}}/>
-    {manual&&<div className="between orderReset"><span>{txt("Ручной порядок")}</span>
-      <Plain className="link" data-action="autoOrder">{txt("Вернуть автопорядок")}</Plain></div>}
-    {!!route&&<>
-      <div className="caption">{!pending.length&&exits.length?txt("Выходы в маршруте")+' · '+exits.length:!pending.length?(omitted.length?txt("Нет оставшихся целей на пути"):txt("Все цели выполнены")):route.distance===0?txt("Укажи старт или выход, чтобы рассчитать путь"):goals(pending.length)+' · '+(route.guided?(guide?`${txt("Борей · этап")} `+chapter:txt("Билет · южный обход")):route.safe?txt("С обходом опасных зон PvE"):route.exact===false?txt("Приближённый порядок"):map.estimated?txt("Порядок по расстоянию"):map.id==='lab'?txt("С учётом лестниц и узких проходов"):txt("Кратчайший путь по схеме"))}</div>
-      <div className="stepList" key={chapter}>{route.steps.map((s,i)=>{
-        if(!s.stop)return <Plain className={'stairStep'+(finished(s.target)?' completed':'')} key={i} data-action="step" data-id={i}>
-          <Icon name={s.to>s.floor?'arrow-up':'arrow-down'} size={16}/> {map.stairs[s.stairs][6]} → {map.floors[s.to]}
-        </Plain>
-        const p=s.stop,q=chosen.find(t=>t.id===p.q),checked=finished(p)
-        return <Fragment key={p.id}>
-          <StopRow {...{p,checked,action}}>
-            <Plain data-action="step" data-id={i}><strong>{s.number}</strong>
-              <span>{p.side?exitLabel(map,p):p.name}<small>{p.stage!=null?p.tip:floorLabel(map,p)+(q?' · '+q.name:p.custom?` ${txt("· Моя точка")}`:'')}</small></span>
-              {p.loot&&<small className="lootHint">{txt("Лут")} · ≈ {duration(p.detour)}
-                {p.lock&&<b>{txt("Рядом запертая дверь")} · {p.lock}</b>}
-                {p.exposed&&<b>{txt("Высокий риск PvE")}</b>}</small>}
-            </Plain>
-            {p.custom&&<Small action="editPoint" id={p.id} label={txt("Изменить точку")} icon="sliders-horizontal"/>}
-            {p.id!=='start'&&!p.loot&&<Plain className="stepCheck" role="checkbox" aria-checked={checked} aria-label={`${txt("Выполнено ·")} `+p.name}
-              data-action={p.custom?'togglePoint':p.q?'done':'visit'} data-id={p.id}>
-              <Checkbox.Indicator size="sm" checked={checked} color="var(--completed)" iconColor="#101619"/>
-            </Plain>}
-            {(p.q||p.custom)&&<RouteToggle {...{p,skipped}}/>}
-            {p.loot&&<Small action="omitLoot" id={p.id} icon="minus" label={txt("Убрать из маршрута")}/>}
-          </StopRow>
-          <Counter {...{p,counts}}/>
-        </Fragment>
-      })}</div>
-      <div className="grip y routeDivider" role="separator" aria-orientation="horizontal" aria-label={txt("Высота списка маршрута")} tabIndex={0} title={txt("Высота списка маршрута · Двойной щелчок — сброс")}/>
-    </>}
-    {!!omitted.length&&<section className="excludedStops" aria-label={txt("Вне маршрута")}>
-      <div className="sideHead"><h3>{txt("Вне маршрута")} <span className="count">{omitted.length}</span></h3></div>
-      {omitted.map(p=><Plain key={p.id} className="addStop" data-action="skip" data-id={p.id}
-        aria-label={`${txt("Вернуть в маршрут ·")} `+p.name}>
-        <span><s>{p.name}</s>{p.limit?' · '+counts[p.id]+'/'+p.limit:''}</span>
-        {txt("Вернуть")}
-      </Plain>)}
-    </section>}
-    <div className="sideHead customHead"><h3>{txt("Мои точки")} <span className="count">{custom.length}</span></h3>
+    <div className="grip y routeDivider" role="separator" aria-orientation="horizontal" aria-label={txt("Высота списка маршрута")} tabIndex={0} title={txt("Высота списка маршрута · Двойной щелчок — сброс")}/>
+    <div className="sideHead selectedTitle customHead"><h3>{txt("Мои точки")} <span className="count">{custom.length}</span></h3>
       <Plain className="link" disabled={!graphReady} data-action="pickPoint">{txt("Добавить")}</Plain></div>
-    {custom.map(p=><Objective key={p.id} {...{p,map,skipped}}>
-      <Small action="editPoint" id={p.id} icon="sliders-horizontal" label={txt("Изменить точку")}/>
-      <Small action="deletePoint" id={p.id} icon="trash-2" label={txt("Удалить точку")}/>
-    </Objective>)}
-    {!custom.length&&<p className="caption">{txt("Нажми ПКМ на карте, чтобы добавить остановку.")}</p>}
-    {route&&<p className="hint">{txt("Проверь ключи и доступность выхода в рейде. На схеме нет мелких преград.")}</p>}
-  </div>
+    <div className="sideScroll customList" aria-label={txt("Мои точки")}>
+      {custom.map(p=><Objective key={p.id} {...{p,map,skipped}}>
+        <Small action="editPoint" id={p.id} icon="sliders-horizontal" label={txt("Изменить точку")}/>
+        <Small action="deletePoint" id={p.id} icon="trash-2" label={txt("Удалить точку")}/>
+      </Objective>)}
+      {!custom.length&&<p className="caption">{txt("Нажми ПКМ на карте, чтобы добавить остановку.")}</p>}
+      {route&&<p className="hint">{txt("Проверь ключи и доступность выхода в рейде. На схеме нет мелких преград.")}</p>}
+    </div>
+  </>
 }
 
 export function Panel(props){
@@ -211,11 +215,11 @@ export function Panel(props){
       </Tabs.List>
       <Tabs.Panel value="quests" className="questPanel"><Quests {...props}/></Tabs.Panel>
       <Tabs.Panel value="filters"><Filters {...props}/></Tabs.Panel>
-      <Tabs.Panel value="steps"><Route {...props}/></Tabs.Panel>
+      <Tabs.Panel value="steps" className="stepsPanel"><Route {...props}/></Tabs.Panel>
     </Tabs>
     <div className="sideBottom">
       {tab==='steps'&&<ModeButton {...props}/>}
-      <LootBudget {...props}/>
+      <RaidSummary {...props}/>
       {time&&<Plain className="tripStats" data-action="pace" aria-haspopup="dialog" title={txt("Расчёт времени и настройки темпа")}>
         <span className="between"><span className="distance">{meters}</span><strong className="travelTime">≈ {duration(time.seconds)}</strong></span>
         <span className="between"><span>{profile}</span><span>{pace.reserve?`${txt("С запасом")} `+duration(time.budget):txt("Настроить темп")}</span></span>

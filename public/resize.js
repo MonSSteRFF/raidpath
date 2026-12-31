@@ -54,7 +54,7 @@ export function initPanelResize(root){
   apply()
   return listen(panel,target=>{
     const key=target===width?'width':target===height?'height':target.classList.contains('questDivider')?'quests':'route'
-    const content=key==='quests'?panel.querySelector('.questBrowse'):key==='route'?panel.querySelector('.stepList'):panel
+    const content=key==='quests'?panel.querySelector('.questBrowse'):key==='route'?panel.querySelector('.routeBody'):panel
     const parent=content.parentElement
     const total=parent.clientHeight
     const initial=key==='width'?panel.offsetWidth:content.offsetHeight

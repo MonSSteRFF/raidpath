@@ -65,6 +65,9 @@ function build(m){
     if(m.id==='lab'&&f===2){
       for(let y=138;y<=282;y+=6)snap(463,y)
       snap(463,146)
+      // Narrow paired entrances beside the Security stair. Sample the two
+      // door axes so a straight walk does not zigzag across the vestibule.
+      for(const x of [418.5,453])for(let y=96;y<=132;y+=6)snap(x,y)
     }
     for(const [a,x,y,b,u,v] of m.stairs){
       if(a===f)snap(x,y,40*scale)

@@ -166,6 +166,27 @@ function labFlights(ground,matrix){
   const stairs=ground.match(/<path class="stair(?:step)?"[^>]*>/g).join('').replaceAll('class="stair','class="flight')
   return `<defs><clipPath id="flights">${clip}</clipPath></defs><g clip-path="url(#flights)"><g transform="matrix(${matrix.join(' ')})">${stairs}</g></g>`
 }
+// The upper survey includes the doors but drops the adjoining walls by
+// Security. Match the room outlines in Labs.svg to the surveyed thresholds.
+// Each piece is solid geometry so the routing mask uses the same gaps.
+function labSecurityWalls(){
+  const walls=[
+    // West washroom, shared wall with Security and the inner/outer doors.
+    'M404 65H423.6V124.5H422.4V66.2H405.2V124.2H404Z',
+    'M405 105.8H417.25V107.1H405Z M420.15 105.8H423V107.1H420.15Z',
+    'M404.4 123.9H417.25V125.1H404.4Z M420.15 123.9H423.8V125.1H420.15Z',
+    // East washroom. Leave the stair landing between the two rooms free.
+    'M439 65H458.5V124.8H457.3V66.2H440.2V124.8H439Z',
+    'M440 105.8H451.95V107.1H440Z M454.6 105.8H458V107.1H454.6Z',
+    'M438 124.1H451.95V125.35H438Z M454.6 124.1H458V125.35H454.6Z',
+    // East service corridor, including the north wall of the cafeteria.
+    'M469.5 124.5H498.5V125.8H469.5Z M466.1 148.7H498.5V150H466.1Z',
+    'M469.5 149H470.7V175H469.5Z',
+  ]
+  const ink=walls.map(d=>`<path class="fwall" fill="#e0e1d3" d="${d}"/>`).join('')
+  // Glazed partition along the west side of the cafeteria.
+  return ink+'<path class="fwall" fill="#a8d1d9" d="M414.3 148.4H425.5V149.7H415.4V212H414.3Z"/>'
+}
 function labMedicalStairs(){
   return [[100,533],[344,498]].map(([x,y])=>
     `<g transform="translate(${x} ${y})"><path class="flight" d="M0 0h8v11H0Z" fill="#417686" stroke="#a1def2" stroke-width=".65"/><path class="flightstep" d="M0 2H8M0 4H8M0 6H8M0 8H8M0 10H8" stroke="#c8ebf3" stroke-width=".5"/></g>`
@@ -186,7 +207,7 @@ for(const m of Object.values(maps)){
     if(k!=='ground')body=await slab(m,f,body)+body
     // South doorway between the cafeteria and the east service passage.
     if(m.id==='lab'&&f===2)body+='<path class="door" fill="#ffca78" d="M509.3 257h1.7v7h-1.7Z"/>'
-    if(m.id==='lab'&&f===2)body+=labFlights(extract(parts[parts.indexOf('ground')+1],m),matrix)
+    if(m.id==='lab'&&f===2)body+=labSecurityWalls()+labFlights(extract(parts[parts.indexOf('ground')+1],m),matrix)
     if(m.id==='lab'&&f>0)body+=labMedicalStairs()
     // Building 2 at water treatment, above the south steps.
     if(m.id==='lighthouse'&&!f)body+='<path class="door" fill="#f5ba66" stroke="#ffcd88" stroke-width=".14" d="M621.8 269.8h2.5v1.6h-2.5Z"/>'

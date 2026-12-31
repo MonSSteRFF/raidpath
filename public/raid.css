@@ -1,4 +1,5 @@
-.profilePicker{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.profilePicker,.settingsTitle:has(+.raidDetails){margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.settingsTitle:has(+.raidDetails){margin-bottom:6px}
 .profilePicker .settingsTitle{margin:0 0 7px}
 .profilePicker .caption,.profilePicker .between{margin-top:7px;line-height:1.45;font-size:12px}
 .profilePicker .between{gap:6px;overflow-wrap:anywhere}
@@ -24,7 +25,23 @@
 #routeStyle{user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 [data-action=loot][aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--accent-tint)}
 .lootBudget{color:var(--muted);font-size:12px;line-height:1.6;margin:0 0 9px}
-.lootBudget .between{margin-bottom:4px;gap:6px}
+.raidDetails{font-size:13px;line-height:1.55;color:#b9c3c6;display:grid;gap:4px}
+.raidDetails b{color:#f3f5f6}
+.timeWarning{border-left:2px solid #ffb36b;padding-left:9px;font-size:12px;line-height:1.45;color:#d4d9dd;margin-bottom:10px}
+.timeWarning b{color:#ffb36b;font-size:13px}
+.timeWarning div{color:#f3f5f6}
+.timeWarning p{margin:0}
+.timeWarning .link{color:var(--accent);font:inherit;text-decoration:underline;text-underline-offset:2px}
+.routeStyle [data-action=loot]{height:30px;font:550 13px Golos,sans-serif;padding-inline:9px;min-width:0;flex:1}
+#side{container:sidebar / size}
+@container sidebar (max-width:330px){
+  .routeStyle #routeStyle,.routeStyle [data-action=loot]{font-size:12px;padding-inline:7px}
+}
+@container sidebar (max-height:540px){
+  #side .sideBottom{max-height:45%;overflow:auto;padding-block:7px}
+  .mapTabs .mantine-Tabs-tab{height:36px}
+  .sideBottom .routeStyle,.sideBottom .tripStats{margin-bottom:5px}
+}
 @media(max-height:650px){.sideBottom{max-height:52vh;overflow:auto}.sideBottom:has(.comparePaths){overflow:visible}}
 .kitButton{display:grid;place-items:center;flex:none;width:32px;height:34px;color:#c0c8ce;border-radius:5px}
 .kitButton:hover,.kitButton:focus-visible{color:var(--accent);background:var(--accent-tint)}

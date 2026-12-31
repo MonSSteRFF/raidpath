@@ -21,7 +21,7 @@
 - Click an [extract or transit](docs/exit-photos.md) to check its surroundings, set it as your destination or open the next map.
 - Hover over the route mode or hold it on touchscreens to compare distance, time and exposure on the [PvE heatmap](docs/pve.md). Drag stops to set your own order.
 - Add exits in sequence. RaidPath inserts known switches and locked doors before each exit. Open the chest in the header to check [keys, supplies, fees and quest pickups](docs/extraction-requirements.md).
-- Turn on **With loot** in Filters and enter the minutes left in your raid. The planner budgets time for searches and keeps a configurable reserve for combat and healing.
+- Toggle **With loot** next to the routing mode. The planner uses the map’s raid duration and includes time for searches. Set the minimum time you want left in Settings. A warning shows the shortfall if the route exceeds your budget.
 - Completed stops and the paths leading to them turn green. Reopen the route to plan around the remaining stops.
 - Use the minus button to skip a stop without changing its progress. Restore it from the list below the route.
 - Right-click to add a stop. Pick a starting point and an extract to see the route, distance, and estimated travel time.

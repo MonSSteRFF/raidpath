@@ -115,7 +115,15 @@ footer button.mantine-UnstyledButton-root{color:#909ba1;font-size:12px}
 .mapTabs .mantine-Tabs-tab[data-active]{color:var(--accent)}
 .mapTabs .mantine-Tabs-panel:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:0}
 .mapTabs .mantine-Tabs-panel[hidden]{display:none}
-.questBrowse{display:flex;flex-direction:column;flex:0 1 var(--rp-quests,calc(50% - 5px));min-height:105px}
+.questBrowse{display:flex;flex-direction:column;flex:0 0 var(--rp-quests,calc(50% - 5px));min-height:0;overflow:auto}
+.questPanel,.stepsPanel{container:panelSplit / size}
+.questBrowse,.routeBody{max-height:calc(100% - min(45%,140px) - 10px)}
+.questPanel .selectedTitle,.stepsPanel .selectedTitle{flex:none}
+@container panelSplit (max-height:260px){
+  .mapTabs .sideHead.selectedTitle{padding-block:5px}
+  .mapTabs .sideHead h3{font-size:14px}
+  .mapTabs .questBrowse>.mantine-TextInput-root{margin-block:4px}
+}
 .questBrowse>.mantine-TextInput-root{margin:16px 16px 6px}
 .questPanel .mantine-Input-input{height:37px;min-height:37px;font-size:13px}
 .available{overflow:auto;min-height:50px;flex:1;padding:0 16px}
@@ -128,7 +136,7 @@ footer button.mantine-UnstyledButton-root{color:#909ba1;font-size:12px}
 .sideHead.selectedTitle{margin:0;padding:14px 18px 10px;border-top:1px solid #34393d;border-bottom:1px solid #2a3033;background:#1a1e20}
 .sideHead h3{font-size:16px}
 .sideScroll{padding-inline:17px}
-.sideScroll.picked{padding-top:0;flex:1;min-height:60px}
+.sideScroll.picked,.sideScroll.customList{padding-top:0;flex:1;min-height:0}
 .mapQuest .summaryRow .flex{gap:6px;min-height:46px}
 .mapQuest .summaryRow .flex>.icon{margin-left:0}
 .mapQuest .summaryRow .mantine-ActionIcon-root{width:24px}
@@ -208,7 +216,6 @@ footer button.mantine-UnstyledButton-root{color:#909ba1;font-size:12px}
   .sideBottom{padding-block:8px}
   .questBrowse>.mantine-TextInput-root{margin-block:7px}
   .sideHead.selectedTitle{padding-block:6px}
-  .mapTabs .questPanel{overflow:auto}
 }
 
 
@@ -226,8 +233,9 @@ footer button.mantine-UnstyledButton-root{color:#909ba1;font-size:12px}
 .panelWidth{inset:0 -4px 0 auto}
 .panelHeight{inset:auto 0 0}
 .grip.questDivider,.grip.routeDivider{position:relative;flex:none;width:100%;margin:1px auto;background:#1f2428}
-.routeBody .stepList{height:var(--rp-route,auto);max-height:var(--rp-route,56%);min-height:75px;overflow:auto;resize:none}
-.routeBody .customHead{border:0;margin:6px 0 8px;padding:8px 0}
+.sideScroll.routeBody{flex:0 0 var(--rp-route,68%);display:flex;flex-direction:column;padding-bottom:0}
+.routeBody>*{flex:none}
+.routeBody .stepList{flex:1 0 95px;overflow:auto}
 #viewport.split{display:grid;grid-auto-rows:minmax(0,1fr);gap:8px}
 #viewport.split .sheet{min-height:0}
 #viewport:not(.split)>.grip,#sheetColumns{display:none}
@@ -382,12 +390,9 @@ body:has(#viewport.split) #sheetColumns{display:block;appearance:auto;padding:0 
 }
 @media(max-height:500px){
   .sideBottom{max-height:49%;overflow:auto}
-  #side[data-mode=steps] .sideBottom{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px}
-  #side[data-mode=steps] .sideBottom :is(.routeStyle,.tripStats){margin:0}
-  .sideBottom .routeStyle>span{display:none}
-  #side[data-mode=steps] .sideBottom :is(.routeWarning,.hint,button[data-action=route],.between){grid-column:1/-1}
+  #side[data-mode=steps] .sideBottom :is(.routeStyle,.tripStats){margin-bottom:5px}
   .sideBottom .tripStats .between:last-child{display:none}
-  .sideBottom .tripStats .between{flex-direction:column;align-items:flex-end;gap:0}
+  .sideBottom .tripStats .between{gap:0}
   .sideBottom .tripStats :is(.distance,.travelTime){font-size:13px}
   .sideBottom .routeWarning{margin-bottom:0;font-size:11px}
   .sideBottom button[data-action=route]{height:34px}

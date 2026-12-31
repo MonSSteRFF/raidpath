@@ -52,6 +52,15 @@ export function floorSheets(viewport,map,refresh,release,params){
       v.auto=source.auto
     }
   }
+  function restoreCamera(source){
+    const target=views.find(v=>v.floor===source.floor)??active
+    if(!target)return
+    target.zoom=source.zoom
+    target.tx=source.tx+(target.width-source.width)/2
+    target.ty=source.ty+(target.height-source.height)/2
+    target.auto=false
+    align(target)
+  }
   function toggleLock(){
     locked=!locked
     if(active)align(active)
@@ -132,5 +141,6 @@ export function floorSheets(viewport,map,refresh,release,params){
     align(view)
   }
   return {get views(){return views},byFloor:i=>allViews[i],hidden,toggle,serialize,
-    at,layout,fit,pan,toggleLock,get locked(){return locked},zoomBy,focus,destroy:grid.destroy}
+    at,layout,fit,pan,toggleLock,get locked(){return locked},get active(){return active},
+    restoreCamera,zoomBy,focus,destroy:grid.destroy}
 }

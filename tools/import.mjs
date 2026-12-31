@@ -28,7 +28,7 @@ for(const m of Object.values(db.maps)){
   const [a,b,c,d]=v?.transform||[1,110,1,115]
   const vector=v&&!v.tilePath,[[west,north],[east,south]]=v?.bounds||[[200,-148],[-178,174]]
   const width=ship?round(units*256/c):mall?947:lab?720:round(units*(vector||!v?west-east:256/a))
-  const height=ship?round(units*64/a):!v?644:mall?1128:lab?586:round(units*(vector||!v?south-north:256/c))
+  const height=ship?round(units*64/a):!v?644:mall?1128:lab?640:round(units*(vector||!v?south-north:256/c))
   const layers=v?.layers||[]
   const underground=layers.filter(l=>['Technical','Bunkers','Tunnels','Underground','Garage'].includes(l.name)||ship&&l.name.includes('(-'))
   const ordered=[...underground,null,...layers.filter(l=>!underground.includes(l))]

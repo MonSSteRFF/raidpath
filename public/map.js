@@ -12,7 +12,7 @@ import { defaultPace,paceFields,validPace,travelTime,duration } from './pace.js'
 import { nearestPassage,defaultFloor,savedFloor,encodePoint,decodePoints,maxWaypoints,escapeText } from './waypoints.js'
 import {scene,renderer,paintPaths,paintPins,markerOf,regionOf} from './canvas.js'
 import {project,unproject,dimensions,routeBounds} from './projection.js'
-import {itinerary,moveStop,addLoot,comparePaths,balance,roomTime} from './raid.js'
+import {itinerary,moveStop,addLoot,comparePaths,raidBudget,roomTime} from './raid.js'
 import {correctionEditor} from './corrections.js'
 import {exitLabel,exitActions,addExitDoors} from './extraction.js'
 import { floorSheets } from './sheets.js'
@@ -52,24 +52,8 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
   const visited=new Set((params.get('visited')||'').split(',').filter(Boolean))
   const excludedLoot=new Set((params.get('omitLoot')||'').split(',').filter(id=>/^loot-[a-z]+-\d+$/.test(id)))
   let loot=params.get('loot')==='1'
-  let remaining=params.has('minutes')?Math.min(180,Math.max(0,Number(params.get('minutes'))||0)):35
-  let deadline=0,ticker
-  function stopTimer(){
-    clearInterval(ticker)
-    deadline=0
-  }
-  function clockTick(){
-    const minutes=Math.max(0,Math.ceil((deadline-Date.now())/60000))
-    if(minutes===remaining)return
-    remaining=minutes
-    if(!remaining)stopTimer()
-    // Time only decreases. Re-evaluate the expensive candidates when the
-    // current detours no longer fit, never on a pan or every clock tick.
-    if(route&&loot&&route.stops.some(p=>p.loot)&&
-      travelTime(distanceLeft(route,finished),pace).seconds+searchTime()+reserve*60>remaining*60){
-      rebuild(false,{autoFitSheets:false})
-    }else{renderPanel();sync()}
-  }
+  let night=!!m.nightDuration&&params.get('night')==='1'
+  const raidLength=()=>night?m.nightDuration:m.raidDuration
   let reserve=get('raidReserve',10)
   const tail=()=>exits.flatMap(exit=>[...exitActions(m,exit).map(point=>{
     if(graph.estimated)return point
@@ -199,6 +183,25 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
     initial=!full
     refresh()
   }
+  // Preserve the world point at the centre, even when a pane changes size.
+  let pendingCamera
+  function switchFloor(next){
+    dismiss()
+    if(split()){
+      if(next==='split')next=homeFloor
+      const pane=sheets.views.find(v=>v.floor===next)??sheets.active
+      if(pane){
+        zoom=pane.zoom
+        tx=pane.tx+(viewport.clientWidth-pane.width)/2
+        ty=pane.ty+(viewport.clientHeight-pane.height)/2
+      }
+    }else if(next==='split'&&!initial){
+      pendingCamera={floor,zoom,tx,ty,width:viewport.clientWidth,height:viewport.clientHeight}
+    }
+    floor=next
+    initial=false
+    refresh();sync()
+  }
   function revealSheet(level){
     if(sheets.hidden.has(String(level))){
       sheets.toggle(String(level))
@@ -285,10 +288,11 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
     const canRoute=!!(pending.length||start&&exits.length||exits.length>1)
     $('#mobileRoute').disabled=!canRoute&&!routing
     const search=searchTime()
-    const free=balance(remaining,reserve,time?.seconds||0,search)
-    renderPanelUI({map:m,tab,chosen:chosen(),pending,expanded,hidden,done,counts,completed,skipped,groups,openGroups,on,spawns,mutedKeys,start,exits,canRoute,comparison,loot,remaining,reserve,search,free,manual:order.length>0,
+    const minutes=raidLength()
+    const budget=time?raidBudget(minutes,reserve,time.seconds,search):null
+    renderPanelUI({map:m,tab,chosen:chosen(),pending,expanded,hidden,done,counts,completed,skipped,groups,openGroups,on,spawns,mutedKeys,start,exits,canRoute,comparison,loot,minutes,night,search,budget,manual:order.length>0,
       omitted:visibleGoals().filter(p=>skipped.has(p.id)),locked:sheets.locked,hiddenSheets:sheets.hidden,bossNames,shownBosses,
-      chapter,route,routing,mode,heat,custom,time,profile,meters,pace,action,finished,goal,toggleDone,visited,clockRunning:!!deadline,graphReady:!!graph})
+      chapter,route,routing,mode,heat,custom,time,profile,meters,pace,action,finished,goal,toggleDone,visited,graphReady:!!graph})
   }
   function fitRoute(){
     if(!route?.stops.length)return
@@ -306,7 +310,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
     const base=itinerary(graph,stops,start,tail(),selectedMode,order)
     if(!loot)return base
     const walk=travelTime(distanceLeft(base,finished),pace).seconds
-    const free=balance(remaining,reserve,walk,roomTime(stops.filter(p=>!finished(p))))
+    const {free}=raidBudget(raidLength(),reserve,walk,roomTime(stops.filter(p=>!finished(p))))
     return addLoot(m,graph,base,selectedMode,pace,finished,free,excludedLoot)
   }
   function routePoints(){
@@ -424,6 +428,8 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
       if(split()){
         canvas.release(main)
         sheets.layout(scene,route,resetSheets)
+        if(pendingCamera)sheets.restoreCamera(pendingCamera)
+        pendingCamera=null
         resetSheets=false
       }else for(const v of sheets.views)canvas.release(v)
       const input=$('#floorChoice')
@@ -576,7 +582,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
         const door=access.find(p=>p.access==='keys'&&p.index===Number(id))
         focus(door);show(door);break
       }
-      case 'floor':dismiss();floor=id==='split'&&split()?homeFloor:id;if(m.bounds&&!split())fit();else refresh();sync();break
+      case 'floor':switchFloor(id);break
       case 'chapter':dismiss();chapter=Number(id);rebuild(true);break
       case 'sheetLock':sheets.toggleLock();renderPanel();refresh();break
       case 'sheet':dismiss();sheets.toggle(id);renderPanel();refresh();sync();break
@@ -598,21 +604,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
       case 'autoOrder':order=[];rebuild();break
       case 'loot':loot=!loot;excludedLoot.clear();rebuild();break
       case 'omitLoot':excludedLoot.add(id);rebuild();break
-      case 'timer':
-        if(deadline)stopTimer()
-        else if(remaining){
-          deadline=Date.now()+remaining*60000
-          ticker=setInterval(clockTick,1000)
-        }
-        renderPanel();break
-      case 'minutes':{
-        const next=Math.max(0,Math.min(180,Number(id)||0))
-        if(next===remaining)break
-        remaining=next
-        if(!remaining)stopTimer()
-        else if(deadline)deadline=Date.now()+remaining*60000
-        rebuild();break
-      }
+      case 'night':night=!!m.nightDuration&&id;rebuild();break
       case 'reserve':reserve=id;set('raidReserve',id);rebuild();break
       case 'compare':{
         if(!route||!id)comparison=null
@@ -711,7 +703,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
       }
       case 'goto':{
         const p=popup
-        if(p.to!=null){floor=String(p.to);dismiss();refresh();sync()}
+        if(p.to!=null)switchFloor(String(p.to))
         else focus(p)
         break
       }
@@ -925,7 +917,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
       dismiss();rebuild()
     },
     update:statusChanged,
-    destroy(){paused=true;stopTimer();edits.destroy();clearTimeout(zoomTimer);theme.disconnect();canvas.destroy();disposeResize();sheets.destroy();observer.disconnect();cancelAnimationFrame(frame);root.onpointerdown=null;root.className=''},
+    destroy(){paused=true;edits.destroy();clearTimeout(zoomTimer);theme.disconnect();canvas.destroy();disposeResize();sheets.destroy();observer.disconnect();cancelAnimationFrame(frame);root.onpointerdown=null;root.className=''},
     serialize(p){
       if(ship)p.set('decks','2')
       if(guide&&chosen().includes(guide))p.set('raid',chapter)
@@ -947,7 +939,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
       if(visited.size)p.set('visited',[...visited].join(','))
       if(loot)p.set('loot','1')
       if(excludedLoot.size)p.set('omitLoot',[...excludedLoot].join(','))
-      if(remaining!==35)p.set('minutes',remaining)
+      if(night)p.set('night','1')
     }
   }
 }

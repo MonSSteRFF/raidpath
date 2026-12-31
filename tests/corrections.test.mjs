@@ -2,8 +2,28 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {maps} from '../public/catalog.js'
 import {applyCorrections,prepare,plan} from '../public/routing.js'
-import {readCorrections,saveCorrections} from '../public/correction-data.js'
+import {readCorrections,saveCorrections,areaHandle,adjustArea,isRectangle,rectangle} from '../public/correction-data.js'
 import {correctionCount,correctionReport} from '../public/corrections.js'
+
+test('Rectangle handles resize the selected edge or corner and preserve the original',()=>{
+  const map={width:100,height:90}
+  const box=rectangle([40,40],[10,20])
+  const drag=(p,x,y)=>adjustArea(map,box,areaHandle(box,p,5),x,y)
+  assert.deepEqual(drag([40,30],15,-20),rectangle([55,40],[10,20]))
+  assert.deepEqual(drag([24,40],10,10),rectangle([40,50],[10,20]))
+  assert.deepEqual(drag([10,20],-20,8),rectangle([40,40],[0,28]))
+  assert.deepEqual(drag([22,30],80,-50),rectangle([100,20],[70,0]))
+  assert.deepEqual(box,rectangle([40,40],[10,20]))
+  assert.equal(areaHandle(box,[70,70],5),undefined)
+  assert.equal(areaHandle(rectangle([2,2],[6,6]),[4,4],7).kind,'move')
+})
+
+test('A polygon keeps its original vertices when translated, and one edge can move independently',()=>{
+  const map={width:100,height:90},poly=[[10,20],[30,20],[20,40]]
+  assert.equal(isRectangle(poly),false)
+  assert.deepEqual(adjustArea(map,poly,areaHandle(poly,[20,28],2),8,9),[[18,29],[38,29],[28,49]])
+  assert.deepEqual(adjustArea(map,poly,areaHandle(poly,[20,20],2),1,-7),[[11,13],[31,13],[20,40]])
+})
 
 // Two parallel corridors with a stair beside each end and an identical
 // corridor upstairs. The middle of the long edge has no surveyed node.
@@ -35,6 +55,16 @@ test('Personal barriers clip edges and display shortcuts, undo restores cached r
   applyCorrections(graph,[])
   assert.equal(graph.adj,original)
   assert.equal(route(1,0,'safe').distance,10)
+  assert.equal(route().distance,10)
+})
+
+test('Moving an existing rectangle releases the old corridor after the route is recalculated',()=>{
+  const {graph,route}=fixture()
+  const points=rectangle([4,4],[6,6])
+  applyCorrections(graph,[{type:'blocked',floor:0,points}])
+  assert.equal(route().distance,16)
+  const moved=adjustArea({width:10,height:10},points,areaHandle(points,[5,5],.1),0,-3)
+  applyCorrections(graph,[{type:'blocked',floor:0,points:moved}])
   assert.equal(route().distance,10)
 })
 

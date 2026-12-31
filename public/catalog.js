@@ -141,7 +141,7 @@ export const maps = {
   },
   lab: {
     name: 'Лаборатория', en: 'The Lab', floors:['Техэтаж','1 этаж','2 этаж'], short:['Т','1','2'],
-    width:720, height:586, units:3, center:[352,290], fit:[735,615],
+    width:720, height:640, units:3, center:[352,320], fit:[735,660],
     defaults: ['streets','quality'],
     quests:[
       quest('streets','Непарадный Тарков',therapist,'building-2','gold','Beneath_The_Streets',[
@@ -292,9 +292,18 @@ maps['end-of-the-line'].quests.push(
 addSeason(maps)
 landmarks(maps)
 const sharedExits=new Set(['rail','emer','coop','pipeline'])
+// Minutes from the map snapshot (Tarkov.dev raidDuration). Both Factory
+// variants share the same floor plans and quest progress.
+const raidMinutes={
+  interchange:40,lab:30,factory:20,customs:35,woods:35,lighthouse:40,
+  shoreline:45,reserve:40,'streets-of-tarkov':40,'ground-zero':30,
+  terminal:50,'the-labyrinth':30,icebreaker:50,'end-of-the-line':40
+}
+maps.factory.nightDuration=25
 export const allMaps = Object.keys(maps)
 for (const [id,m] of Object.entries(maps)) {
   m.id = id
+  m.raidDuration=raidMinutes[id]
   if(surveys[m.base]){
     m.bounds=surveys[m.base].bounds
     m.stairs=surveys[m.base].stairs

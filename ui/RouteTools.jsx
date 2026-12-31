@@ -1,5 +1,5 @@
-import {useEffect,useRef,useState} from 'react'
-import {Button,NativeSelect,NumberInput,UnstyledButton as Plain} from '@mantine/core'
+import {useEffect,useRef} from 'react'
+import {Button,NativeSelect,UnstyledButton as Plain} from '@mantine/core'
 import {english,txt} from './i18n.js'
 import {exitGroup,visibleExit} from './layers.js'
 import {exitLabel} from './extraction.js'
@@ -90,9 +90,12 @@ export function StopRow({p,checked,action,children}){
   </div>
 }
 
-export function ModeButton({mode,route,comparison,action}){
+const routeName=safe=>safe?txt("Самый сейвовый"):txt("Самый короткий")
+const lootName=loot=>loot?t('С лутом','With loot'):t('Без лута','Without loot')
+export const modeLabel=({mode,loot})=>routeName(mode==='safe')+' · '+lootName(loot)
+
+export function ModeButton({mode,loot,route,comparison,action}){
   const safe=mode==='safe'
-  const name=s=>s?txt("Самый сейвовый"):txt("Самый короткий")
   const press=useRef({}),timer=useRef()
   useEffect(()=>()=>clearTimeout(timer.current),[])
   const show=()=>{clearTimeout(timer.current);if(route)action('compare',true)}
@@ -101,10 +104,9 @@ export function ModeButton({mode,route,comparison,action}){
     const value=comparison.other[key]-comparison.current[key]
     return (value>0?'+':'')+value+' '+unit
   }
-  return <div className="routeStyle">
-    <span>{txt("Тип маршрута")}</span>
+  return <div className="routeStyle" role="group" aria-label={txt("Тип маршрута")}>
     <Button id="routeStyle" size="compact-sm" variant="default" data-id={safe?'short':'safe'}
-      aria-pressed={safe} aria-label={name(safe)} title={t('Удерживай для сравнения','Hold to compare')}
+      aria-pressed={safe} aria-label={routeName(safe)} title={t('Удерживай для сравнения','Hold to compare')}
       onPointerEnter={e=>{if(e.pointerType==='mouse')timer.current=setTimeout(show,240)}}
       onPointerLeave={hide} onBlur={hide} onPointerCancel={hide}
       onPointerDown={e=>{
@@ -118,10 +120,13 @@ export function ModeButton({mode,route,comparison,action}){
       onContextMenu={e=>e.preventDefault()}
       onClick={()=>{clearTimeout(timer.current);if(press.current.long){press.current.long=false;hide()}else action('mode',safe?'short':'safe')}}
       rightSection={<Icon name="arrow-down-up" size={14}/>}>
-      {name(safe)}
+      {routeName(safe)}
+    </Button>
+    <Button size="compact-sm" variant="default" data-action="loot" aria-pressed={loot}>
+      {lootName(loot)}
     </Button>
     {comparison&&<div className="comparePaths" role="status">
-      <strong>{name(!safe)}</strong>
+      <strong>{routeName(!safe)}</strong>
       <div>{delta('distance',txt("м"))} · {delta('seconds',t('с','s'))}</div>
       {comparison.other.exposure!=null&&<div>{t('В зоне высокого риска','High-risk exposure')} {delta('exposure',t('с','s'))}</div>}
       <small>{t('Разница с текущим путём. Цветом выделены отличия.','Compared with your path. Differences are highlighted.')}</small>
@@ -129,29 +134,20 @@ export function ModeButton({mode,route,comparison,action}){
   </div>
 }
 
-export function LootBudget({loot,remaining,reserve,action,free,time,search,route,tab,clockRunning}){
-  const [minutes,setMinutes]=useState(remaining)
-  useEffect(()=>setMinutes(remaining),[remaining])
-  const count=route?.stops.filter(p=>p.loot).length||0
+export function RaidSummary(props){
+  const {budget,search,tab,loot,route}=props
+  if(!budget)return null
+  const count=route.stops.filter(p=>p.loot).length
   return <>
-    {tab==='filters'&&<Button fullWidth mb={8} size="compact-md" variant="default" data-action="loot" aria-pressed={loot}
-      leftSection={<Icon name="backpack" size={16}/>}>{loot?t('С лутом','With loot'):t('Без лута','Without loot')}</Button>}
-    {(tab==='filters'&&loot||tab==='steps'&&(loot||search>0))&&<div className="lootBudget">
-      <div className="between">
-        <label htmlFor="raidMinutes">{t('Осталось в рейде, мин','Raid left, min')}</label>
-        <div className="flex">
-          <NumberInput id="raidMinutes" size="xs" w={70} min={0} max={180} allowDecimal={false} value={minutes}
-            onChange={setMinutes} onBlur={()=>{action('minutes',minutes);setMinutes(Math.min(180,Math.max(0,Number(minutes)||0)))}}
-            onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur()}}/>
-          <Button size="compact-xs" variant="default" data-action="timer" disabled={!remaining} aria-pressed={clockRunning}>
-            {clockRunning?t('Пауза','Pause'):t('Таймер','Timer')}
-          </Button>
-        </div>
-      </div>
-      <div>{t('Запас','Reserve')} {reserve} {t('мин','min')} · {t('Обыск','Search')} {search?duration(search):'—'}</div>
-      {time&&<div>{loot&&t('Мест с лутом','Loot stops')+' '+count+' · '}
-        {time.seconds+search+reserve*60>remaining*60?<span className="orange">{t('Не хватает времени','Over budget')}</span>:
-        t('Свободно','Spare')+' '+(free?duration(free):'0')}</div>}
+    {tab==='steps'&&(loot||search>0)&&<div className="lootBudget">
+      {loot&&t('Мест с лутом','Loot stops')+' '+count}
+      {loot&&search>0&&' · '}
+      {search>0&&t('Обыск','Search')+' '+duration(search)}
+    </div>}
+    {budget.shortfall>0&&<div className="timeWarning" role="alert">
+      <b>{t('Не хватает времени','Not enough time')} · {duration(budget.shortfall)}</b>
+      {tab!=='steps'&&<div>{modeLabel(props)}</div>}
+      <p>{t('С заданным минимумом','With your minimum time left')} (<Plain className="link" onClick={props.editReserve}>{txt("Настройки")}</Plain>)</p>
     </div>}
   </>
 }

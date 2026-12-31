@@ -9,10 +9,44 @@ import {nearestPassage} from '../public/waypoints.js'
 const load=id=>prepare(maps[id],JSON.parse(readFileSync('public/assets/'+id+'.graph.json')))
 const lab=load('lab'),mall=load('interchange')
 
+test('Лаба · доступ к обеим комнатам южного крыла за старой границей карты',()=>{
+  const [start,a,b]=[[109,520],[30,607],[66,608]].map(([x,y])=>nearestPassage(lab,x,y,1))
+  assert.ok(a.distance<2&&b.distance<2)
+  for(const mode of ['short','safe']){
+    const trip=plan(lab,[a,b],start,null,mode)
+    assert.equal(trip.segments.length,2)
+    for(const {displayPts:pts,floor} of trip.segments){
+      assert.equal(floor,1)
+      assert.ok(pts.at(-1)[1]>600)
+      for(let i=1;i<pts.length;i++)assert.ok(lab.clear(pts[i-1],pts[i],floor))
+    }
+  }
+})
+
 test('Лаба · центральный стол изолирован, проход вокруг него доступен',()=>{
   assert.equal(lab.clear([323,179],[323,179],2),false)
   assert.equal(lab.clear([323,166],[323,166],2),true)
   assert.equal(lab.clear([323,166],[323,191],2),false)
+})
+
+test('Лаба · двери по обе стороны восточной лестницы и вход в кафетерий',()=>{
+  const across=(x,y)=>lab.clear([x,y-3],[x,y+3],2)
+  assert.ok(!lab.clear([402,94],[410,94],2))
+  for(const y of [106,124]){
+    for(const x of [414,450])assert.ok(!across(x,y))
+    for(const x of [418.5,453])assert.ok(across(x,y))
+  }
+  assert.ok(!across(418,149)&&!across(468,149))
+  assert.ok(across(409,149)&&across(463,149))
+  const [a,b]=[414,449].map(x=>nearestPassage(lab,x,97,2))
+  for(const mode of ['short','safe'])for(const [start,end] of [[a,b],[b,a]]){
+    const legs=plan(lab,[end],start,null,mode).segments
+    assert.deepEqual(legs.map(s=>s.floor),[2])
+    const {displayPts:pts}=legs[0]
+    // Both rooms open onto the hall, with no shortcut through the stairwell.
+    assert.ok(pts.some(([,y])=>y>=126))
+    for(let i=1;i<pts.length;i++)assert.ok(lab.clear(pts[i-1],pts[i],2))
+  }
 })
 
 test('Развязка · ограждение у ТЦ и тонкие стены обоих этажей не пропускают срезы',()=>{

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {maps} from '../public/catalog.js'
 import {prepare,plan,distanceLeft} from '../public/routing.js'
-import {moveStop,itinerary,comparePaths,balance,roomTime,addLoot} from '../public/raid.js'
+import {moveStop,itinerary,comparePaths,raidBudget,roomTime,addLoot} from '../public/raid.js'
 import {travelTime,defaultPace} from '../public/pace.js'
 import {profiles,namespace,updateProfiles} from '../public/profiles.js'
 
@@ -42,9 +42,18 @@ test('room searches and raid reserve reduce the automatic loot allowance',()=>{
   const p={custom:true,x:10,y:15,floor:0,place:{access:'keys'}}
   assert.equal(roomTime([p,{...p},{...p,custom:false,exitAction:true}]),120)
   assert.equal(roomTime([p,{...p,floor:1}]),240)
-  assert.equal(balance(25,10,8*60,120),300)
-  assert.equal(balance(25,15,8*60,120),0)
-  assert.equal(balance(1,10,100,50),0)
+  assert.deepEqual(raidBudget(25,10,8*60,120),{left:900,free:300,shortfall:0})
+  assert.deepEqual(raidBudget(25,15,8*60,120),{left:900,free:0,shortfall:0})
+  assert.deepEqual(raidBudget(25,15,8*60+1,120),{left:899,free:0,shortfall:1})
+  assert.deepEqual(raidBudget(1,10,100,50),{left:-90,free:0,shortfall:690})
+})
+
+test('all maps have raid lengths including both Factory variants',()=>{
+  for(const m of Object.values(maps))assert.ok(Number.isInteger(m.raidDuration)&&m.raidDuration>0,m.id)
+  assert.equal(maps.factory.raidDuration,20)
+  assert.equal(maps.factory.nightDuration,25)
+  assert.equal(maps.lab.raidDuration,30)
+  assert.equal(maps.interchange.raidDuration,40)
 })
 
 test('automatic loot fits the time budget without replacing manual stops',()=>{

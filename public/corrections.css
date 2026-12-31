@@ -1,4 +1,4 @@
-#viewport.correcting{cursor:crosshair}
+#viewport.correcting{cursor:var(--correction-cursor,crosshair)}
 #viewport.correcting .pin{pointer-events:none}
 #mapView:has(.correcting) #pinTip{display:none}
 .correctionPreview{position:absolute;inset:0;pointer-events:none}
@@ -19,6 +19,9 @@
 .split~.correctionEditor.above{top:52px}
 .correctionEditor .flex{gap:7px;flex-wrap:wrap}
 .correctionEditor .flex strong{font-weight:500;overflow-wrap:anywhere}
+.correctionShapes:not([hidden]){display:flex;gap:4px;padding:3px;margin-top:8px;background:#111619;border-radius:7px}
+.correctionShapes button.secondary{flex:1;padding:0 4px;justify-content:center;border:none;background:none;min-width:0;font-size:12px}
+.correctionShapes button[aria-pressed=true]{color:var(--accent);background:#2b3236}
 .correctionEditor select{
   flex:1;min-width:125px;max-width:100%;border:1px solid #454e53;
   padding:7px;border-radius:6px;background:#111619;

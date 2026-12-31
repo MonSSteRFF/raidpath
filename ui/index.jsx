@@ -11,6 +11,8 @@ import {maps} from './catalog.js'
 import {$,get,set,countQuests,plural} from './shared.js'
 import {Icon,Small,Search,useQuestSearch,Choices,Selected} from './quests.jsx'
 import {Panel,Floors,Zoom} from './panel.jsx'
+import {modeLabel} from './RouteTools.jsx'
+import {duration} from './pace.js'
 import {GoalDialog} from './goal.jsx'
 export {bossZones} from './zones.js'
 
@@ -21,7 +23,7 @@ const theme=createTheme({
   scale:16/14,components:{Button:Button.extend({defaultProps:{autoContrast:true}})}
 })
 
-function Settings({opened,close,controls}){
+function Settings({opened,close,controls,map}){
   const [reserve,adjust]=useState(()=>get('raidReserve',10))
   const saveReserve=()=>{
     const value=reserve===''?10:Math.min(180,Math.max(0,Number(reserve)))
@@ -33,7 +35,8 @@ function Settings({opened,close,controls}){
   const [accent,change]=useState(()=>Object.values(palette).includes(get('accent'))?get('accent'):palette.Оливковый)
   const [resume,update]=useState(()=>get('resume',true))
   useLayoutEffect(()=>{document.documentElement.style.setProperty('--accent',accent)},[accent])
-  return <Modal title={txt("Настройки")} opened={opened} onClose={close} centered size="sm" closeButtonProps={{'aria-label':txt("Закрыть настройки")}}>
+  const finish=()=>{saveReserve();close()}
+  return <Modal title={txt("Настройки")} opened={!!opened} onClose={finish} centered size="sm" closeButtonProps={{'aria-label':txt("Закрыть настройки")}}>
     <p className="settingsTitle">{txt("Акцентный цвет")}</p>
     <div className="swatches">
       {Object.entries(palette).map(([name,value])=><ColorSwatch key={name} component="button" color={value} size={34}
@@ -43,14 +46,27 @@ function Settings({opened,close,controls}){
     </div>
     <Switch label={txt("Открывать последнюю карту при запуске")} color="var(--accent)" checked={resume}
       onChange={e=>{update(e.target.checked);set('resume',e.target.checked)}}/>
-    <NumberInput mt="md" id="raidReserve" min={0} max={180} allowDecimal={false} value={reserve}
-      onChange={adjust} onBlur={saveReserve} label={english?'Time reserve, min':'Запас времени, мин'}
-      description={english?'For combat, healing and inventory management':'На бои, лечение и инвентарь'}/>
+    <p className="settingsTitle">{english?'Raid time':'Время рейда'}</p>
+    <div className="raidDetails">
+      <div className="between"><b>{map.name}</b><b>{controls?.minutes??map.raidDuration} {txt('мин')}</b></div>
+      {controls&&map.nightDuration&&<Switch label={english?'Night raid':'Ночной рейд'} color="var(--accent)" checked={controls.night}
+        onChange={e=>controls.action('night',e.currentTarget.checked)}/>}
+      {controls&&<div>{modeLabel(controls)}</div>}
+      {controls?.budget&&<div className="between">
+        {controls.budget.left>=0?(english?'After route and searches':'После пути и обыска'):(english?'Over raid time':'Сверх времени рейда')}
+        <strong className={controls.budget.shortfall?'orange':'lime'}>{duration(Math.abs(controls.budget.left))}</strong>
+      </div>}
+    </div>
+    <NumberInput mt="xs" id="raidReserve" min={0} max={180} allowDecimal={false} value={reserve}
+      data-autofocus={opened==='reserve'||undefined}
+      onChange={adjust} onBlur={saveReserve} onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur()}}
+      label={english?'Minimum time left after the route, min':'Минимум времени после маршрута, мин'}
+      description={english?'Applies to all maps. Warn me if the route leaves less time.':'Для всех карт. Если останется меньше, появится предупреждение.'}/>
     <ProfilePicker/>
     <Button fullWidth mt="md" variant="default" id="exportCorrections" onClick={()=>downloadCorrections()}>
       {english?'Export map edits':'Выгрузить исправления'} · JSON ({opened?correctionCount():0})
     </Button>
-    <Button fullWidth mt="xl" color={accent} onClick={()=>{saveReserve();close()}}>{txt("Готово")}</Button>
+    <Button fullWidth mt="xl" color={accent} onClick={finish}>{txt("Готово")}</Button>
   </Modal>
 }
 
@@ -67,8 +83,7 @@ function PanelToggle(){
       aria-controls="side" aria-expanded={open} icon={open?'panel-left-close':'panel-left-open'}/>
   </div>
 }
-function Header({view,map,changeMap,controls,selected,done}){
-  const [settings,show]=useState(false)
+function Header({view,map,changeMap,controls,selected,done,settings,show}){
   const [inventory,openKit]=useState(false)
   const [suggestProfile,suggest]=useState(()=>!location.search&&!get('profiles')&&!get('profileSuggested',false))
   useLayoutEffect(()=>{
@@ -149,7 +164,7 @@ function Header({view,map,changeMap,controls,selected,done}){
       </Plain>
       <Small icon="x" label={txt("Закрыть")} onClick={()=>suggest(false)}/>
     </div>}
-    <Settings opened={settings} close={()=>show(false)} controls={controls}/>
+    <Settings opened={settings} close={()=>show(false)} controls={controls} map={map}/>
     {inventory&&<Inventory map={map} points={controls?.pending??map.quests.filter(q=>selected.has(q.id)).flatMap(q=>q.points).filter(p=>!done.has(p.id))}
       exits={controls?.exits??[]} visited={controls?.visited} onClose={()=>openKit(false)}/>}
   </div>
@@ -209,12 +224,18 @@ function Planner({map,selected,done,counts,completed}){
 
 const root=createRoot($('#uiHost'))
 let shell=null,panel=null
+function Shell({shell,panel}){
+  const [settings,show]=useState(false)
+  return <>
+    {createPortal(<Header {...shell} controls={panel} settings={settings} show={show}/>,$('#header'))}
+    {shell.view==='home'&&createPortal(<Planner key={shell.map.id} {...shell}/>,$('#root'))}
+    {panel&&createPortal(<Panel {...panel} editReserve={()=>show('reserve')}/>,$('#side'))}
+    {panel?.goal&&<GoalDialog {...panel} changeMap={shell.changeMap}/>}
+  </>
+}
 function commit(){
   flushSync(()=>root.render(<MantineProvider theme={theme} forceColorScheme="dark">
-    {shell&&createPortal(<Header {...shell} controls={panel}/>,$('#header'))}
-    {shell?.view==='home'&&createPortal(<Planner key={shell.map.id} {...shell}/>,$('#root'))}
-    {panel&&createPortal(<Panel {...panel}/>,$('#side'))}
-    {panel?.goal&&<GoalDialog {...panel} changeMap={shell.changeMap}/>}
+    {shell&&<Shell shell={shell} panel={panel}/>}
   </MantineProvider>))
 }
 export function renderShell(props){shell=props;commit()}

@@ -81,8 +81,11 @@ export function roomTime(stops){
   for(const p of stops)if(p.custom&&p.place?.access==='keys')rooms.add([p.floor,p.x,p.y].join())
   return rooms.size*120
 }
-export function balance(remaining,reserve,walk,search){
-  return Math.max(0,Math.floor((remaining-reserve)*60-walk-search))
+// The plan starts at raid start. Browsing the map never consumes raid time.
+export function raidBudget(minutes,reserve,walk,search){
+  const left=minutes*60-walk-search
+  const margin=left-reserve*60
+  return {left,free:Math.max(0,margin),shortfall:Math.max(0,-margin)}
 }
 
 const values={pc:4,meds:4,weapons:4,bags:3,supplies:3,caches:5,drawers:2,loose:1}

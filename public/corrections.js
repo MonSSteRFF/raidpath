@@ -2,7 +2,7 @@ import {english} from './i18n.js'
 import {maps} from './catalog.js'
 import {notify} from './shared.js'
 import {project,clockwise} from './projection.js'
-import {gate,isArea,readCorrections,saveCorrections,validCorrection} from './correction-data.js'
+import {gate,isArea,readCorrections,saveCorrections,validCorrection,rectangle,isRectangle,areaHandle,adjustArea} from './correction-data.js'
 
 const t=(ru,en)=>english?en:ru
 const labels={
@@ -62,15 +62,6 @@ export function downloadCorrections(){
   setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 }
 
-// Two opposite corners for a rectangle, three or more clicks for a polygon.
-function boundary(type,points){
-  if(isArea(type)&&points.length===2){
-    const [[x,y],[u,v]]=points
-    return [[x,y],[u,y],[u,v],[x,v]]
-  }
-  return points
-}
-
 function draw(ctx,map,view,{floor,type,points},draft){
   if(!view.enabled({floor})||!points.length)return
   const projectPoint=([x,y])=>{
@@ -78,7 +69,7 @@ function draw(ctx,map,view,{floor,type,points},draft){
     return [view.tx+u*view.zoom,view.ty+v*view.zoom]
   }
   const color=type==='oneway'?'#75ceff':type==='danger'?'#ffb964':type==='floor'?'#c5adff':'#ff8480'
-  const screen=boundary(type,points).map(projectPoint)
+  const screen=points.map(projectPoint)
   ctx.save()
   ctx.lineWidth=2
   ctx.strokeStyle=color
@@ -104,8 +95,13 @@ function draw(ctx,map,view,{floor,type,points},draft){
     ctx.setLineDash([])
     ctx.fillStyle=draft?'#fff':color
     ctx.strokeStyle='#151c21'
-    for(const p of points){
-      ctx.beginPath();ctx.arc(...projectPoint(p),draft?4:2.5,0,Math.PI*2);ctx.stroke();ctx.fill()
+    for(const [i,p] of screen.entries()){
+      ctx.beginPath();ctx.arc(...p,draft?4:2.5,0,Math.PI*2);ctx.stroke();ctx.fill()
+      if(draft&&isArea(type)&&screen.length>=3){
+        const [u,v]=screen[(i+1)%screen.length]
+        if(Math.hypot(u-p[0],v-p[1])<28)continue
+        ctx.beginPath();ctx.rect((p[0]+u)/2-3,(p[1]+v)/2-3,6,6);ctx.stroke();ctx.fill()
+      }
     }
   }
   ctx.restore()
@@ -131,6 +127,8 @@ export function correctionEditor({map,viewport,worldPoint,refresh,dismiss,apply}
 
   function close(){
     draft=down=null
+    panel.onsubmit=null
+    viewport.style.removeProperty('--correction-cursor')
     preview?.remove()
     preview=null
     panel.classList.remove('above')
@@ -179,65 +177,97 @@ export function correctionEditor({map,viewport,worldPoint,refresh,dismiss,apply}
       panel.append(item)
     }
   }
-  function start(x,y,floor){
-    // Keep the control strip away from the first point, even when the map
-    // is in split view or the click was near the bottom of the window.
-    const anchor=viewport.parentElement.querySelector('#draftPin')?.getBoundingClientRect()
-    panel.classList.toggle('above',anchor?.top>viewport.getBoundingClientRect().bottom-240)
+  function start(x,y,floor,index=-1,clientY){
+    const original=records[index]
+    const anchor=clientY??viewport.parentElement.querySelector('#draftPin')?.getBoundingClientRect().top
+    panel.classList.toggle('above',anchor>viewport.getBoundingClientRect().bottom-240)
     open()
     viewport.classList.add('correcting')
-    draft={floor,type:'blocked',points:[[x,y]]}
+    // A context click only opens the area tool. Its location is the starting
+    // point for line tools (wall, door and one-way passage) exclusively.
+    draft={floor,index,type:original?.type??'blocked',points:original?.points??[]}
     preview=document.createElement('canvas')
     preview.className='correctionPreview'
     preview.setAttribute('aria-hidden','true')
     viewport.parentElement.insertBefore(preview,panel)
     const type=document.createElement('select')
     type.setAttribute('aria-label',t('Вид исправления','Correction type'))
-    for(const [id,title] of Object.entries(labels))type.add(new Option(title,id))
+    for(const [id,title] of Object.entries(labels)){
+      if(!original||isArea(id))type.add(new Option(title,id))
+    }
+    type.value=draft.type
     const title=document.createElement('strong')
     title.textContent=map.floors[floor]
     const row=document.createElement('div')
     row.className='flex';row.append(type,title)
+    const shapes=document.createElement('div')
+    shapes.className='correctionShapes'
+    const box=button(t('Прямоугольник','Rectangle'),()=>selectShape(true))
+    const polygon=button(t('Многоугольник','Polygon'),()=>selectShape(false))
+    shapes.append(box,polygon)
     const hint=document.createElement('p')
     hint.setAttribute('role','status')
     const saveButton=button(t('Применить','Apply'),null,'primary')
     saveButton.type='submit'
+    const history=[]
     const undo=button(t('Шаг назад','Step back'),()=>{
-      if(draft.points.length>1)draft.points.pop()
+      if(history.length)draft.points=history.pop()
       update()
     })
-    const flip=button(t('Развернуть','Reverse'),()=>{draft.points.reverse();update()})
+    const flip=button(t('Развернуть','Reverse'),()=>draft.change([...draft.points].reverse()))
     const buttons=document.createElement('div')
     buttons.className='flex'
     buttons.append(button(t('Отмена','Cancel'),close,'minimal'),undo,flip,saveButton)
-    panel.append(row,hint,buttons)
+    panel.append(row,shapes,hint,buttons)
     type.onchange=()=>{
+      if(isArea(draft.type)!==isArea(type.value)){
+        draft.points=isArea(type.value)?[]:[[x,y]]
+        history.length=0
+      }
       draft.type=type.value
-      if(!isArea(type.value))draft.points.splice(2)
       update()
     }
-    const record=()=>({...draft,points:boundary(draft.type,draft.points)})
+    function selectShape(rect){
+      if(draft.rect===rect)return
+      history.length=0
+      draft.rect=rect
+      draft.points=[]
+      update()
+    }
     function update(){
       preview.hidden=true
       const area=isArea(draft.type)
-      saveButton.disabled=!validCorrection(map,record())
-      undo.disabled=draft.points.length===1
+      shapes.hidden=!area||!!original
+      box.setAttribute('aria-pressed',String(draft.rect))
+      polygon.setAttribute('aria-pressed',String(!draft.rect))
+      saveButton.disabled=!validCorrection(map,draft)
+      undo.disabled=!history.length
       flip.hidden=draft.type!=='oneway'||draft.points.length<2
       const help=draft.type==='danger'?t('Зона останется проходимой. ','This area remains walkable. '):
         draft.type==='floor'?t('Обведи неверные лестницы. ','Mark incorrect stairs. '):''
-      hint.textContent=area?help+(draft.points.length===1?
-        t('Укажи противоположный угол или расставь вершины по контуру.','Click the opposite corner or mark the outline point by point.'):
-        t('Добавь вершины по контуру или примени выделение.','Mark more corners or apply the selection.')):
-        draft.type==='oneway'?t('Укажи конец стрелки по ходу движения. Пунктир показывает ширину прохода.','Click the arrow tip in the allowed direction. The dashed line marks the crossing.'):
+      let guide
+      if(!area)guide=draft.type==='oneway'?t('Укажи конец стрелки по ходу движения. Пунктир показывает ширину прохода.','Click the arrow tip in the allowed direction. The dashed line marks the crossing.'):
         t('Укажи второй конец преграды.','Click the other end of the barrier.')
+      else if(original||draft.rect&&draft.points.length===4)guide=t('Тяни за край или угол, чтобы изменить границы. За середину — чтобы переместить зону.','Drag an edge or corner to resize. Drag inside to move the area.')
+      else if(!draft.rect)guide=t('Отметь три или больше вершин по контуру.','Click at least three points around the outline.')
+      else if(draft.points.length)guide=t('Укажи противоположный угол.','Click the opposite corner.')
+      else guide=t('Протяни прямоугольник на карте или отметь два угла по диагонали.','Drag to draw a rectangle or click two opposite corners.')
+      hint.textContent=help+guide
       refresh()
     }
-    draft.update=update
+    draft.rect=!original||isRectangle(original.points)
+    draft.change=points=>{
+      history.push(draft.points)
+      draft.points=points
+      update()
+    }
     panel.onsubmit=e=>{
       e.preventDefault()
       if(!draft||saveButton.disabled)return
-      const {floor,type,points}=record()
-      save([...records,{floor,type,points}])
+      const {floor,type,points}=draft
+      const next=records.slice()
+      next[original?index:next.length]={floor,type,points}
+      save(next)
     }
     update()
   }
@@ -254,19 +284,16 @@ export function correctionEditor({map,viewport,worldPoint,refresh,dismiss,apply}
     if(f==null||x<0||x>map.width||y<0||y>map.height)return
     const base=viewport.classList.contains('split')?
       viewport.querySelector('.sheet[data-level="'+f+'"] .art'):viewport.querySelector('#base')
-    if(!base||base.dataset.floor!=='all'&&f!==draft.floor)return
-    return {x,y,px,py,base,rect}
+    if(!base)return
+    const all=base.dataset.floor==='all'
+    if(draft&&!all&&f!==draft.floor)return
+    const point=[x,y].map(n=>Math.round(n*100)/100)
+    return {x,y,f,all,point,px,py,base,rect,zoom:Number(base.dataset.zoom)}
   }
-  // Only the small draft changes as the cursor moves. Leave the expensive
-  // cached canvases (map, route, labels and all markers) untouched.
-  viewport.addEventListener('pointermove',e=>{
-    if(!draft)return
-    preview.hidden=true
-    if(e.buttons||e.pointerType==='touch'||draft.points.length===2||e.target.closest('.sheetBar,.grip'))return
-    const hit=pointer(e)
-    if(!hit)return
-    const {x,y,px,py,base,rect}=hit
-    const zoom=Number(base.dataset.zoom),[u,v]=project(map,x,y)
+  // Pointer motion updates a transparent overlay only. The route and the
+  // floor canvases stay cached until the user applies the edit.
+  function showPreview(hit,points){
+    const {x,y,px,py,base,rect,zoom}=hit,[u,v]=project(map,x,y)
     const bounds=base.parentElement.getBoundingClientRect()
     if(preview.width!==viewport.clientWidth)preview.width=viewport.clientWidth
     if(preview.height!==viewport.clientHeight)preview.height=viewport.clientHeight
@@ -276,35 +303,106 @@ export function correctionEditor({map,viewport,worldPoint,refresh,dismiss,apply}
     ctx.beginPath()
     ctx.rect(bounds.left-rect.left,bounds.top-rect.top,bounds.width,bounds.height)
     ctx.clip()
-    ctx.globalAlpha=.7
-    draw(ctx,map,{tx:px-u*zoom,ty:py-v*zoom,zoom,enabled:()=>true},
-      {...draft,points:[...draft.points,[x,y]]},true)
+    draw(ctx,map,{tx:px-u*zoom,ty:py-v*zoom,zoom,enabled:()=>true},{...draft,points},true)
     ctx.restore()
     preview.hidden=false
-  },options)
+  }
   function hidePreview(){if(preview)preview.hidden=true}
+  function editable(){
+    return draft.index>=0||isArea(draft.type)&&draft.rect&&draft.points.length===4
+  }
+  function pick(points,hit,e){
+    return areaHandle(points,hit.point,(e.pointerType==='touch'?13:7)/hit.zoom)
+  }
+  function shapeCursor(handle){
+    if(!handle)return 'grab'
+    if(handle.kind==='move')return 'move'
+    const {points}=draft,i=handle.i
+    if(handle.kind==='vertex'&&!draft.rect)return 'crosshair'
+    const [x,y]=project(map,...points[i]),[u,v]=project(map,...points[(i+(handle.kind==='edge'?1:2))%points.length])
+    if(handle.kind==='vertex')return (x-u)*(y-v)>0?'nwse-resize':'nesw-resize'
+    return Math.abs(x-u)>Math.abs(y-v)?'ns-resize':'ew-resize'
+  }
+  function nextPoints(hit){
+    const {points,type,rect}=draft
+    if(down?.handle)return adjustArea(map,points,down.handle,hit.x-down.hit.x,hit.y-down.hit.y)
+    if(!isArea(type))return [points[0],hit.point]
+    if(!rect)return [...points,hit.point]
+    if(!points.length&&!down?.drag)return [hit.point]
+    return rectangle(points[0]??down.hit.point,hit.point)
+  }
+  viewport.addEventListener('pointermove',e=>{
+    if(!draft)return
+    hidePreview()
+    if(e.target.closest('.sheetBar,.grip')||down&&down.id!==e.pointerId)return
+    const hit=pointer(e)
+    if(!hit)return
+    if(down){
+      e.stopImmediatePropagation()
+      if(Math.hypot(e.clientX-down.x,e.clientY-down.y)<4&&!down.drag)return
+      if(!down.handle&&(!isArea(draft.type)||!draft.rect))return
+      if(!down.drag){
+        down.drag=true
+        refresh()
+      }
+      showPreview(hit,nextPoints(hit))
+    }else if(editable()){
+      viewport.style.setProperty('--correction-cursor',shapeCursor(pick(draft.points,hit,e)))
+    }else if(!e.buttons&&e.pointerType!=='touch'&&draft.points.length&&(isArea(draft.type)||draft.points.length===1)){
+      showPreview(hit,nextPoints(hit))
+    }
+  },options)
   viewport.addEventListener('pointerleave',hidePreview,options)
   viewport.addEventListener('wheel',hidePreview,options)
-  // Retain the existing pan and zoom handlers. A non-drag click extends the
-  // shape instead of opening a map pin, including in the side-by-side view.
   viewport.addEventListener('pointerdown',e=>{
     if(!panel.hidden&&!draft)close()
-    if(!draft||e.button!==0||e.target.closest('.sheetBar,.grip'))return
-    down={x:e.clientX,y:e.clientY,id:e.pointerId}
+    if(e.button!==0||e.target.closest('.sheetBar,.grip,.pin')||viewport.classList.contains('picking'))return
+    if(!draft&&!records.length)return
+    if(down){e.stopImmediatePropagation();return}
+    const hit=pointer(e)
+    if(!hit)return
+    let handle
+    if(!draft){
+      // Last drawn area is on top in all-floor mode.
+      for(let i=records.length-1;i>=0;i--){
+        const r=records[i]
+        if(!isArea(r.type)||!hit.all&&r.floor!==hit.f)continue
+        handle=pick(r.points,hit,e)
+        if(handle){start(hit.x,hit.y,r.floor,i,e.clientY);break}
+      }
+      if(!handle)return
+    }else if(editable()){
+      handle=pick(draft.points,hit,e)
+      if(!handle)return
+    }
+    e.stopImmediatePropagation()
+    viewport.setPointerCapture(e.pointerId)
+    down={x:e.clientX,y:e.clientY,id:e.pointerId,hit,handle}
   },options)
-  viewport.addEventListener('pointercancel',()=>{down=null},options)
+  viewport.addEventListener('pointercancel',e=>{
+    if(e.pointerId!==down?.id)return
+    down=null
+    hidePreview()
+    refresh()
+  },options)
   viewport.addEventListener('pointerup',e=>{
     if(!draft||down?.id!==e.pointerId)return
-    const drag=Math.hypot(e.clientX-down.x,e.clientY-down.y)
-    down=null
-    if(drag>=4)return
+    e.stopImmediatePropagation()
+    hidePreview()
     const hit=pointer(e)
+    const drag=Math.hypot(e.clientX-down.x,e.clientY-down.y)>=4
+    down.drag||=drag
+    const moved=down.handle?down.drag:!drag||isArea(draft.type)&&draft.rect
+    const points=hit&&moved?nextPoints(hit):null
+    down=null
+    refresh()
     if(!hit){notify(t('Продолжи на этаже ','Continue on ')+map.floors[draft.floor]);return}
-    const {x,y}=hit
-    const point=[x,y].map(n=>Math.round(n*100)/100)
-    if(!isArea(draft.type))draft.points.splice(1)
-    draft.points.push(point)
-    draft.update()
+    if(!points)return
+    if((editable()||draft.rect&&isArea(draft.type)&&points.length===4)&&!validCorrection(map,{...draft,points})){
+      notify(t('Область слишком мала','Area is too small'))
+      return
+    }
+    draft.change(points)
   },options)
   viewport.addEventListener('contextmenu',e=>{
     if(!draft)return
@@ -317,8 +415,8 @@ export function correctionEditor({map,viewport,worldPoint,refresh,dismiss,apply}
   return {
     attach,
     paint(ctx,view){
-      for(const r of records)draw(ctx,map,view,r,false)
-      if(draft)draw(ctx,map,view,draft,true)
+      records.forEach((r,i)=>{if(i!==draft?.index)draw(ctx,map,view,r,false)})
+      if(draft&&!down?.drag)draw(ctx,map,view,draft,true)
     },
     destroy(){
       controller.abort()
