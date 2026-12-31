@@ -5,16 +5,13 @@ import {planMask} from './plan-mask.mjs'
 
 function build(m){
   const nodes=[],edges=[],masks=[],ids={},anchors=[]
-  const parents=[]
+  const parents=[],keep=new Set()
   const find=i=>parents[i]===i?i:parents[i]=find(parents[i])
   for(let f=0;f<3;f++){
     const begin=edges.length
     const {w,h,walk,scale}=planMask(m,f)
     const clear=sight(w,walk)
-    const step=m.id==='lab'?12:f?8:12
-    const bits=Buffer.alloc(Math.ceil(w*h/8))
-    for(let i=0;i<walk.length;i++)if(walk[i])bits[i>>3]|=1<<(i&7)
-    masks.push({scale,bits:bits.toString('base64')})
+    const step=scale*(m.id==='lab'?6:f?4:12)
     const used=new Map(),buckets=new Map(),width=Math.ceil(w/step)+10
     function add(x,y){
       if(used.has(x+y*w))return used.get(x+y*w)
@@ -78,7 +75,7 @@ function build(m){
       addStop(p.id,p.x,p.y)
       if(p.alternative)addStop(p.id+'-alt',...p.alternative)
     }
-    for(const [,x,y,z] of m.keys)if(z===f)snap(x,y)
+    for(const [,x,y,z] of [...m.keys,...m.switches,...m.padlocks])if(z===f)snap(x,y)
     // Flood from all samples simultaneously to find narrow doorways that
     // fell between lattice lines. Keep only links with a walkable pixel trail.
     for(let i=begin;i<edges.length;i++){
@@ -112,14 +109,23 @@ function build(m){
         }
       }
     }
-  }
-  const sizes=new Map()
-  for(let i=0;i<nodes.length;i++)sizes.set(find(i),(sizes.get(find(i))||0)+1)
-  const keep=new Set()
-  for(let f=0;f<3;f++){
-    const parts=[...sizes].filter(([i])=>nodes[i][2]===f).sort((a,b)=>b[1]-a[1])
+    // Keep exactly the same connected floor in the graph, line-of-sight
+    // mask and PvE field. An isolated slab is not an accessible room.
+    const sizes=new Map()
+    for(const id of used.values()){
+      const root=find(id)
+      sizes.set(root,(sizes.get(root)||0)+1)
+    }
+    const parts=[...sizes].sort((a,b)=>b[1]-a[1])
     console.log(m.id,f,parts.slice(0,6).map(([id,n])=>n+'@'+nodes[id].slice(0,2)).join(' '))
-    keep.add(parts[0][0])
+    const main=parts[0][0]
+    keep.add(main)
+    const bits=Buffer.alloc(Math.ceil(w*h/8))
+    for(let i=0;i<n;i++){
+      const k=queue[i]
+      if(find(owner[k])===main)bits[k>>3]|=1<<(k&7)
+    }
+    masks.push({scale,bits:bits.toString('base64')})
   }
   // Reject isolated patches, even if they are closer to a marker.
   const available=nodes.map((_,i)=>keep.has(find(i)))

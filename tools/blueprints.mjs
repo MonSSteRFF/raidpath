@@ -190,6 +190,12 @@ for(const m of Object.values(maps)){
     if(m.id==='lab'&&f>0)body+=labMedicalStairs()
     // Building 2 at water treatment, above the south steps.
     if(m.id==='lighthouse'&&!f)body+='<path class="door" fill="#f5ba66" stroke="#ffcd88" stroke-width=".14" d="M621.8 269.8h2.5v1.6h-2.5Z"/>'
+    // Make the edges of the narrow lake pier visible on either side
+    // of the route line, including the connector to the floating walkway.
+    if(m.id==='lighthouse'&&!f){
+      const pier='M890.5 368V356 M879.5 373L879 378L880 380'
+      body+='<path class="pier" fill="none" stroke="#a4b3b6" stroke-width="2.1" d="'+pier+'"/><path class="pier" fill="none" stroke="#596b70" stroke-width="1.7" d="'+pier+'"/>'
+    }
     if(!body)throw Error('No geometry for '+m.id+' '+k)
     const file=wrap(m,'<!-- Geometry adapted from Tarkov Map Pro and tarkov.dev, CC BY-NC-SA 4.0. See docs/maps.md -->\n'+body)
     fs.writeFileSync(`public/assets/plan-${m.id}-${f}.svg`,file)

@@ -475,6 +475,8 @@ export const translations={
  "Брод у деревни": "Village Ford",
  "Горный тайник": "Mountain Stash",
  "Проход у ЛЭП (Сигнал)": "Power Line Passage (Flare)",
+ "Дождись уведомления о зоне сигнала и запусти зелёную ракету перед выходом.": "Wait for the signal area notification and fire a green flare before extracting.",
+ "Во двор можно попасть через окно офиса на первом этаже.": "Enter the courtyard through the ground-floor office window.",
  "Окраины": "Outskirts",
  "Ворота ВС РФ": "RUAF Gate",
  "ЗБ-014": "ZB-014",

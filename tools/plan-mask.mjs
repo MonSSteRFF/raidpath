@@ -6,7 +6,7 @@ import {closures} from './plan-closures.mjs'
 // "deck" behind a storey is a decorative border, not a walkable floor.
 export function planMask(m,floor){
   const lab=m.id==='lab'
-  const scale=lab||floor?2:1,w=m.width*scale,h=m.height*scale
+  const scale=2,w=m.width*scale,h=m.height*scale
   const plan=readFileSync('public/assets/plan-'+m.id+'-'+floor+'.svg','utf8')
   const floorLayers=['ground','gbuilding','bridge','stair','fslab','roadramp','g-asphalt','g-roaddirt','g-earth','g-dirt','g-gravel','g-stone','g-forest']
   const walls=['iwall','fwall','bwall','gwall','obj','veh','cont','furn','bin','pipe','heap']
@@ -26,13 +26,18 @@ export function planMask(m,floor){
     const door=layer==='door',solid=walls.includes(layer)
     if(!solid&&!door&&!floorLayers.includes(layer))return ''
     const color=solid?'black':'white'
-    // Sample first-floor partitions at least one raster pixel wide.
-    const width=!lab&&floor===1&&layer==='fwall'?10:door?6:solid?2:0
+    // Thin partitions and fences otherwise disappear between samples.
+    // Door ink is applied last so a real doorway still interrupts the wall.
+    const partition=!lab&&['gfence','gwall','bwall','iwall','fwall'].includes(layer)
+    const width=partition?(floor?11:10):door?(lab?6:8):solid?2:0
     return path.replace(/fill="[^"]+"/,'fill="'+color+'"')
       .replace(/stroke="[^"]+"/,'stroke="'+color+'"')
       .replace(/stroke-width="[^"]+"/,'stroke-width="'+(width*(path.includes('scale(.05)')?1:.05))+'"')
   }).replace('</svg>',openings[floor]?'<path stroke="white" fill="none" stroke-width="4" d="'+openings[floor]+'"/></svg>':'</svg>')
   if(closed)svg=svg.replace('</svg>',`<path fill="black" d="${closed}"/></svg>`)
+  // Graph points use integer sample coordinates. Centre the raster on
+  // those points so a line parallel to a thin wall stays on its own side.
+  if(!lab)svg=svg.replace(/<svg[^>]*>/,s=>s+'<g transform="translate(.25 .25)">').replace('</svg>','</g></svg>')
   const pixels=new Resvg(svg,{background:'black',fitTo:{mode:'zoom',value:scale}}).render().pixels
   const walk=new Uint8Array(w*h)
   // Keep the centre of the route off the painted edges of walls.

@@ -225,6 +225,7 @@ for(const [id,data] of Object.entries(atlas)){
     if(original.id==='consolation')original.points.push(...q.points.filter(p=>p.unlocated))
   }
   for(const k of ['keys','padlocks','art','main','base','labels'])m[k]=data[k]
+  m.padlocks=m.padlocks.filter(([,x,y])=>x>=0&&y>=0&&x<m.width&&y<m.height)
   if(id==='interchange')m.exits.push(...data.exits.filter(e=>e[1]==='Трансформаторы').map(e=>[e[0],e[1],0,166,180,...e.slice(5)]))
 }
 // The shopping centre and the pedestrian tunnel overlap the street plan.
@@ -299,6 +300,16 @@ for (const [id,m] of Object.entries(maps)) {
     m.stairs=surveys[m.base].stairs
   }
   m.exits = m.exits.map(([id,name,floor,x,y,tip,variants,transit,faction])=>{
+    // The source pin is beyond the yard. Stop between the open gate leaves.
+    if(id==='exit-b1e817c368'){x=29.5;y=245.5}
+    // Keep the Mira Avenue pin in the lane beside the median.
+    if(id==='exit-22f281b913')x=104
+    // Stop before the eastern edge of the Klimov signal area.
+    if(id==='exit-d93214582e')x=585
+    if(['exit-d71465c843','exit-1dd5cede4f','exit-d93214582e','exit-22f281b913'].includes(id))
+      tip='Дождись уведомления о зоне сигнала и запусти зелёную ракету перед выходом.'
+    if(m.id==='factory'&&['exit-b1e817c368','transit-12'].includes(id))
+      tip='Во двор можно попасть через окно офиса на первом этаже.'
     const side=transit?'transit':m.id==='lab'?'pmc':faction||(sharedExits.has(id)?'shared':'pmc')
     const label={pmc:'Выход ЧВК',scav:'Выход Диких',shared:'Выход ЧВК и Диких',transit:''}[side]
     return {...point(id,name,floor,x,y,[label,tip].filter(Boolean).join(' · '),variants),transit:!!transit,side}

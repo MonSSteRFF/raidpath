@@ -63,7 +63,8 @@ test('Лаба · галерея у кафетерия безопаснее за
   assert.ok(risk(226,250,2)>.78&&risk(441,208,2)<.3)
   assert.ok(risk(452,242,1)<.25&&risk(320,208,1)>.9)
   assert.ok(risk(317,526,0)>.8)
-  for(const [x,y] of [[323,179],[280,218],[370,219]]){
+  // Sample the aisle north of the round table, outside its sealed centre.
+  for(const [x,y] of [[323,166],[280,218],[370,219]]){
     const value=risk(x,y,2)
     assert.ok(value>.4&&value<.62,String([x,y,value]))
   }

@@ -1,5 +1,7 @@
 import fs from 'node:fs'
 import {sealedCorridor} from './plan-closures.mjs'
+import {outdoorPassages} from './outdoor-passages.mjs'
+import {urbanPassages} from './urban-passages.mjs'
 import {Resvg} from '@resvg/resvg-js'
 
 // Keep an odd number of samples so the centre of every cell has its own pixel.
@@ -35,7 +37,11 @@ export function sample(m,f,w,h){
   }
   // Ticket opens the starting house and checkpoint, then drains the pump station.
   // Retain the narrow stair between the tanks and the pump room.
-  if(m.id==='terminal')src=src.replace('</svg>','<path d="M667 894L679 891L692 887M235 802L238 808L246 810H284V812 M285 779L281.2 782V787L286 790 M292.5 135L293.6 140L294 143" stroke="white" fill="none" stroke-width="4"/></svg>')
+  if(m.id==='terminal'){
+    // The crane's overhead frame covers the narrow exit between the fence
+    // ends. Keep both fences and the rail cars on the other side solid.
+    src=src.replace('</svg>','<path d="M667 894L679 891L692 887M235 802L238 808L246 810H284V812 M285 779L281.2 782V787L286 790 M292.5 135L293.6 140L294 143" stroke="white" fill="none" stroke-width="4"/><path d="M371 683H375" stroke="white" stroke-width="1.5"/></svg>')
+  }
   // The transverse treads across the Shoreline lighthouse footbridge are not
   // partitions. Follow its centreline up to the circular landing.
   if(m.id==='shoreline'&&f===m.main)src=src.replace('</svg>','<path d="M962 1236L974 1255" stroke="white" fill="none" stroke-width="2"/></svg>')
@@ -90,6 +96,16 @@ export function sample(m,f,w,h){
     }[f]
     if(blocked)src=src.replace('</svg>',`<path d="${blocked}" fill="black" fill-rule="nonzero"/></svg>`)
   }
+  if(m.id==='the-labyrinth'){
+    // The ground outline extends past the steam trap walls. Enter through
+    // the short connecting passage and the interior key door.
+    src=src.replace('</svg>','<path d="M10 195H16V282H10Z M38.5 203H46L40 268V280H38.5Z M15 280H39V284H15Z M31 231H39V233H31Z" fill="black"/><path d="M41 201H34" stroke="white" stroke-width="2"/></svg>')
+    // Narrow aisle beside the barricade in the Key 01 spawn and the
+    // drained channel directly beyond the southern sluice door.
+    src=src.replace('</svg>','<path d="M352 87L356 88L362 86 M393 92H401 M412 92H420 M434 95V102 M327 345L328 379" stroke="white" fill="none" stroke-width="2.4"/></svg>')
+  }
+  src=outdoorPassages(m,f,src)
+  src=urbanPassages(m,f,src)
   const pixels=new Resvg(src,{background:'black'}).render().pixels
   const cells=new Uint8Array(w*h),access=new Set()
   for(let j=0;j<w*h;j++){

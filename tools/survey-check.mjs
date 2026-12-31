@@ -27,6 +27,10 @@ for(const m of Object.values(maps)){
     pairs.push([{x,y,floor:1},{x:u,y:v,floor:3}])
   }
   const routes=[]
+  if(m.id==='terminal'){
+    const {points}=m.quests.find(q=>q.id==='ticket-route')
+    routes.push(plan(graph,points),plan(graph,points.filter(p=>p.id!=='guide-charge')))
+  }
   if(m.id==='icebreaker'){
     const guide=m.quests.find(q=>q.id==='boreas-route')
     for(let i=1;i<=guide.chapters.length;i++)for(const mode of ['short','safe']){
@@ -58,7 +62,7 @@ for(const m of Object.values(maps)){
         throw Error(m.id+' floor '+f+' blocked segment '+[x,y,u,v].join(','))
     }
     for(let i=0;i<nodes.length;i++)if(nodes[i][2]===f){
-      for(const [j,,stair] of adj[i])if(j>i&&stair==null){
+      for(const [j,,stair] of adj[i])if(stair==null&&(j>i||!adj[j].some(([back])=>back===i))){
         test(nodes[i],nodes[j])
         edges++
       }
