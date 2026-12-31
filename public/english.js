@@ -2940,5 +2940,11 @@ export const translations={
  "Гермодверь до и после включения питания": "Hermetic door before and after restoring power",
  "Ориентир · здание на причале": "Landmark · pier office",
  "Ориентир · подход к бункеру": "Landmark · bunker approach",
+ "Рядом запертая дверь": "Locked door nearby",
+ "Ручной порядок": "Manual order",
+ "Вернуть автопорядок": "Restore auto order",
+ "Выходы в маршруте": "Exits on route",
+ "Добавить выход": "Add exit",
+ "Высокий риск PvE": "High PvE risk",
  "Снимок": "Photo"
 }

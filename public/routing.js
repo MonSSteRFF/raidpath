@@ -4,7 +4,14 @@ import {trace,sight,displayLine} from './passages.js'
 import {fineSight,linkPortals} from './survey-portals.js'
 import {surveys} from './surveys.js'
 import {ticketPairs,ticketLeg} from './ticket.js'
+import {readCorrections,correctedPassages} from './correction-data.js'
+export {correctedPassages as applyCorrections} from './correction-data.js'
 export function prepare(m,graph) {
+  const result=baseGraph(m,graph)
+  correctedPassages(result,readCorrections(m))
+  return result
+}
+function baseGraph(m,graph) {
   if(m.estimated)return {grid:makeGrid(m),estimated:true,nodes:[],width:m.width,height:m.height,units:m.units,floors:m.floors}
   const {nodes,edges,ids,masks}=graph
   // Attach new objectives after the surveyed nodes to preserve old start links.
@@ -68,7 +75,7 @@ function treatmentDetour(x,y,u,v){
 // the displayed distance or the stamina-based time estimate.
 function weights(g){
   if(g.costs)return g.costs
-  const {risk}=g.danger
+  const {risk,crossing}=g.danger
   const prices=g.nodes.map(([x,y,f])=>risk(x,y,f))
   const penalty=r=>1+3*r*r+15*r**5
   g.costs=g.adj.map((edges,i)=>{
@@ -79,6 +86,7 @@ function weights(g){
       const n=stairs!=null||g.portal?1:Math.max(1,Math.ceil(length/(g.resolution>1.5?.5:1.5)))
       let cost=(penalty(prices[i])+penalty(prices[v]))/2
       for(let j=1;j<n;j++)cost+=penalty(risk(x+(u-x)*j/n,y+(w-y)*j/n,f))
+      if(crossing&&stairs==null&&crossing(x,y,u,w,f))cost=Math.max(cost,penalty(1))
       const detour=f===g.treatmentFloor&&stairs==null?treatmentDetour(x,y,u,w):0
       return travel*cost/n+detour
     })
@@ -154,7 +162,7 @@ export function orderStops(matrix, initial, terminal) {
           if(s<cost-1e-6){seq.splice(0,n,...trial);cost=s;changed=true}
         }
       }
-      if(cost<best){best=cost;order=seq}
+      if(!order.length||cost<best){best=cost;order=seq}
     }
     return order
   }
@@ -199,24 +207,38 @@ function meters(g,row,a,b,safe){
   for(let i=b;i!==a;i=row.prev[i])length+=g.adj[row.prev[i]].find(e=>e[0]===i)[1]
   return length
 }
-export function plan(graph, points, start=null, finish=null, mode='short') {
+// The optimiser may permute ordinary goals, never the ordered extraction
+// chain (including its doors and switches). A manual order pins both.
+export function plan(graph, points, start=null, finish=null, mode='short', options={}) {
+  const {fixed=false,after=[]}=options
   const safe=mode==='safe'&&!!(graph.grid||graph).danger
   points=routeGoals(points)
-  if(graph.estimated)return approximate(graph,points,start,finish,safe)
+  if(graph.estimated)return approximate(graph,points,start,finish,safe,fixed,after)
   const {ids,nodes,adj}=graph
   const choice=points.find(p=>p.alternative)
   if(choice){
     const [x,y]=choice.alternative
     const trials=[{...choice,alternative:null},{...choice,alternative:null,x,y,node:ids[choice.id+'-alt']}]
-    return trials.map(option=>plan(graph,points.map(p=>p===choice?option:p),start,finish,mode))
-      .reduce((a,b)=>a.cost<=b.cost?a:b)
+    let best,error
+    for(const option of trials){
+      try{
+        const path=plan(graph,points.map(p=>p===choice?option:p),start,finish,mode,options)
+        if(!best||path.cost<best.cost)best=path
+      }catch(e){error=e}
+    }
+    if(!best)throw error
+    return best
   }
   const node=p=>p.node??ids[p.id]
-  if([start,...points,finish].some(p=>p && !nodes[node(p)]))throw Error(txt("Для точки не найден проход"))
-  const rows=points.map(p=>dijkstra(graph,node(p),safe).dist)
-  const order=orderStops(rows.map(r=>points.map(p=>r[node(p)])),
-    rows.map(r=>start?r[node(start)]:0), rows.map(r=>finish?r[node(finish)]:0))
-  const stops=[start,...order.map(i=>points[i]),finish].filter(Boolean)
+  if([start,...points,finish,...after].some(p=>p && !nodes[node(p)]))throw Error(txt("Для точки не найден проход"))
+  if(!fixed&&points.length>1){
+    const initial=start?dijkstra(graph,node(start),safe).dist:null
+    const rows=points.map(p=>dijkstra(graph,node(p),safe).dist)
+    const order=orderStops(rows.map(r=>points.map(p=>r[node(p)])),
+      points.map(p=>initial?initial[node(p)]:0), rows.map(r=>finish?r[node(finish)]:0))
+    points=order.map(i=>points[i])
+  }
+  const stops=[start,...points,finish,...after].filter(Boolean)
   const segments=[],steps=[]
   let distance=0,cost=0
   for(let i=0;i<stops.length;i++){
@@ -362,27 +384,28 @@ function guideOrder(points,cost){
   }
   return seq
 }
-function approximate(graph,points,start,finish,safe){
+function approximate(graph,points,start,finish,safe,fixed,after){
   const g=graph.grid
-  const all=[...new Set([start,...points,finish].filter(Boolean))]
+  const all=[...new Set([start,...points,finish,...after].filter(Boolean))]
   const snapped=new Map(all.map(p=>[p,g?g.snap(p):-1]))
   const node=p=>snapped.get(p)
   const dist=(a,b)=>Math.hypot((a.x-b.x)/graph.units,(a.y-b.y)/graph.units,(a.floor-b.floor)*4)
   const offset=p=>node(p)<0?0:Math.hypot(p.x-g.nodes[node(p)][0],p.y-g.nodes[node(p)][1])/graph.units
   const lengths=new Map()
   const scripted=points.length>0&&points.every(p=>p.stage!=null)
-  if(!scripted)for(const a of all){
+  if(!fixed&&!scripted&&points.length>1)for(const a of [start,...points].filter(Boolean)){
     const row=node(a)>=0?dijkstra(g,node(a),safe).dist:null
     lengths.set(a,new Map(all.map(b=>{
       const length=row?.[node(b)]
+      if(g?.corrections&&!Number.isFinite(length))return [b,Infinity]
       return [b,node(a)===node(b)||!Number.isFinite(length)?dist(a,b):length+offset(a)+offset(b)]
     })))
   }
   const distanceTo=(a,b)=>lengths.get(a)?.get(b)??dist(a,b)
-  const guide=guideOrder(points,distanceTo)
-  const order=guide??orderStops(points.map(a=>points.map(b=>distanceTo(a,b))),
+  const guide=fixed?null:guideOrder(points,distanceTo)
+  const order=fixed?points.map((_,i)=>i):guide??orderStops(points.map(a=>points.map(b=>distanceTo(a,b))),
     points.map(a=>start?distanceTo(start,a):0),points.map(a=>finish?distanceTo(a,finish):0))
-  const stops=[start,...order.map(i=>points[i]),finish].filter(Boolean)
+  const stops=[start,...order.map(i=>points[i]),finish,...after].filter(Boolean)
   const segments=[],steps=[]
   let distance=0,direct=false,approach=false
   function approachLine(p){
@@ -395,7 +418,8 @@ function approximate(graph,points,start,finish,safe){
     const before=distance
     if(i){
       const a=stops[i-1]
-      const traced=ticketLeg(a,p)
+      let traced=ticketLeg(a,p)
+      if(traced&&g?.corrections?.conflicts(traced,0,safe))traced=null
       const row=!traced&&node(a)>=0?dijkstra(g,node(a),safe):null
       if(traced){
         segments.push({target:p,floor:0,pts:traced,traced:true})
@@ -404,6 +428,7 @@ function approximate(graph,points,start,finish,safe){
           distance+=Math.hypot(u-x,v-y)/graph.units
         }
       }else if(!Number.isFinite(row?.dist[node(p)])){
+        if(g?.corrections)throw Error(txt("Нет связного прохода до цели «")+p.name+'»')
         distance+=dist(a,p)
         direct=true
       }else{

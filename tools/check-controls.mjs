@@ -218,6 +218,7 @@ try{
     })
     assert.ok(fits,'map header at '+width+'px')
   }
+  await page.click('#mobileMenu')
   await page.selectOption('#floorChoice','all')
   await page.waitForSelector('#base:visible')
   assert.deepEqual(errors,[])

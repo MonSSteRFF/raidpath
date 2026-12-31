@@ -4,6 +4,10 @@ The heatmap and the safer route share one risk estimate for each floor. Green me
 
 ## How to read the map
 
+- Hover over the route mode button, or press and hold on touchscreens. Blue dashes show the alternative. The numbers are differences from the selected route. Exposure estimates movement through the upper end of the PvE scale (0.72 and above), excluding time spent searching or fighting. The automatic order may differ between modes. Drag a stop to fix the order or restore automatic ordering from the route list.
+- The loot planner estimates value from container type, possible spawns and nearby loot density. It checks up to eight nearby candidates on the walking graph. It has no live price, spawn or inventory feed. Lock warnings indicate nearby doors and may include a neighbouring room.
+- Set the actual minutes left in Filters or Route. The initial 35 minutes are a planning example. The optional timer runs locally while the map is open. Ten minutes are reserved by default. Allow two minutes per manually selected locked room, 25 seconds per container and 12 seconds per loose spawn. The pace dialog estimates movement only.
+
 - The fire button turns the overlay on and off. Select a floor to see that level, or compare the floors side by side. The overview uses the main floor, with the outdoor base also visible on Interchange.
 - The enemy filters control individual markers and areas. Hiding them does not make the route planner ignore the risk.
 - Exposure fades out around hazardous areas and at the edges of firing arcs. Each floor has its own cached overlay. Smoothing happens before the colour scale is applied, with missing floor cells excluded from the average. Route planning uses the original resolution so narrow hazards keep their full cost.

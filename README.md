@@ -19,7 +19,9 @@
 - Browse each quest’s [photo gallery](docs/quest-photos.md). Drag the card to compare a screenshot with the map while you move around.
 - Open [door and switch photos](docs/access-photos.md), add a stop and mark it complete. A close-up of the floor plan appears when a photo is unavailable.
 - Click an [extract or transit](docs/exit-photos.md) to check its surroundings, set it as your destination or open the next map.
-- Choose the shortest route or use the [PvE heatmap](docs/pve.md) to plan a quieter approach around boss areas, sniper positions and open ground.
+- Hover over the route mode or hold it on touchscreens to compare distance, time and exposure on the [PvE heatmap](docs/pve.md). Drag stops to set your own order.
+- Add exits in sequence. RaidPath inserts known switches and locked doors before each exit. Open the chest in the header to check [keys, supplies, fees and quest pickups](docs/extraction-requirements.md).
+- Turn on **With loot** in Filters and enter the minutes left in your raid. The planner budgets time for searches and keeps a configurable reserve for combat and healing.
 - Completed stops and the paths leading to them turn green. Reopen the route to plan around the remaining stops.
 - Use the minus button to skip a stop without changing its progress. Restore it from the list below the route.
 - Right-click to add a stop. Pick a starting point and an extract to see the route, distance, and estimated travel time.
@@ -27,7 +29,8 @@
 - Filter loot, locked doors, boss areas, and transits without leaving a route. Search for `UNTAR` to find season tasks.
 - Follow [The Ticket on Terminal](https://monssterff.github.io/raidpath/?map=terminal&q=ticket-route&route=1) in story order, or track the base quest separately.
 - Explore all 13 decks of [Icebreaker](https://monssterff.github.io/raidpath/?map=icebreaker&q=boreas-route&raid=1&route=1) with a five-part Boreas walkthrough (beta).
-- Share your plan with a link. Progress and preferences stay on your device.
+- Right-click a blocked passage to mark a wall, one-way crossing or restricted area. Export your corrections as JSON from Settings.
+- Share your plan with a link. Switch between local progress profiles in Settings.
 
 | Quest planner | The Lab · Three floors |
 | :---: | :---: |

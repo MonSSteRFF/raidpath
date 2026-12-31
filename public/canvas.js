@@ -213,7 +213,7 @@ function paintHeat(ctx,m,view,model){
   ctx.restore()
 }
 
-export function paintPaths(ctx,m,view,{route,bosses,heat,selected,graph,accent,finished}){
+export function paintPaths(ctx,m,view,{route,bosses,heat,selected,graph,accent,finished,comparison}){
   const {floor,zoom,tx,ty,enabled,split}=view
   const model=graph?.grid?.danger||graph?.danger
   if(heat&&model)paintHeat(ctx,m,view,model)
@@ -273,6 +273,15 @@ export function paintPaths(ctx,m,view,{route,bosses,heat,selected,graph,accent,f
     }
     if(floor==='all')for(const s of route.steps)if(s.end&&finished(s.target)===complete){
       line([[s.x,s.y],s.end]);stroke(complete?colors.mint:'#87cfee',2.5,[3,4])
+    }
+  }
+  if(comparison){
+    for(const [lines,color,dash] of [[comparison.active,accent,[]],[comparison.lines,'#67d7ff',[8,4]]]){
+      for(const s of lines){
+        if(floor!=='all'&&s.floor!==Number(floor))continue
+        line(s.pts);stroke('#101619cc',8);stroke(color,4.5,dash)
+        directions(s.pts,color)
+      }
     }
   }
   ctx.setLineDash([])

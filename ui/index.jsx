@@ -3,7 +3,10 @@ import '@mantine/core/styles.css'
 import {useLayoutEffect,useState,useSyncExternalStore} from 'react'
 import {createRoot} from 'react-dom/client'
 import {createPortal,flushSync} from 'react-dom'
-import {MantineProvider,createTheme,NativeSelect,Button,UnstyledButton as Plain,Progress,ColorSwatch,Modal,Switch} from '@mantine/core'
+import {Burger,MantineProvider,createTheme,NativeSelect,Button,UnstyledButton as Plain,Progress,ColorSwatch,Modal,Switch,NumberInput} from '@mantine/core'
+import {ProfilePicker} from './ProfilePicker.jsx'
+import {Inventory} from './Inventory.jsx'
+import {correctionCount,downloadCorrections} from './corrections.js'
 import {maps} from './catalog.js'
 import {$,get,set,countQuests,plural} from './shared.js'
 import {Icon,Small,Search,useQuestSearch,Choices,Selected} from './quests.jsx'
@@ -18,7 +21,15 @@ const theme=createTheme({
   scale:16/14,components:{Button:Button.extend({defaultProps:{autoContrast:true}})}
 })
 
-function Settings({opened,close}){
+function Settings({opened,close,controls}){
+  const [reserve,adjust]=useState(()=>get('raidReserve',10))
+  const saveReserve=()=>{
+    const value=reserve===''?10:Math.min(180,Math.max(0,Number(reserve)))
+    adjust(value)
+    if(value===get('raidReserve',10))return
+    if(controls)controls.action('reserve',value)
+    else set('raidReserve',value)
+  }
   const [accent,change]=useState(()=>Object.values(palette).includes(get('accent'))?get('accent'):palette.Оливковый)
   const [resume,update]=useState(()=>get('resume',true))
   useLayoutEffect(()=>{document.documentElement.style.setProperty('--accent',accent)},[accent])
@@ -32,7 +43,14 @@ function Settings({opened,close}){
     </div>
     <Switch label={txt("Открывать последнюю карту при запуске")} color="var(--accent)" checked={resume}
       onChange={e=>{update(e.target.checked);set('resume',e.target.checked)}}/>
-    <Button fullWidth mt="xl" color={accent} onClick={close}>{txt("Готово")}</Button>
+    <NumberInput mt="md" id="raidReserve" min={0} max={180} allowDecimal={false} value={reserve}
+      onChange={adjust} onBlur={saveReserve} label={english?'Time reserve, min':'Запас времени, мин'}
+      description={english?'For combat, healing and inventory management':'На бои, лечение и инвентарь'}/>
+    <ProfilePicker/>
+    <Button fullWidth mt="md" variant="default" id="exportCorrections" onClick={()=>downloadCorrections()}>
+      {english?'Export map edits':'Выгрузить исправления'} · JSON ({opened?correctionCount():0})
+    </Button>
+    <Button fullWidth mt="xl" color={accent} onClick={()=>{saveReserve();close()}}>{txt("Готово")}</Button>
   </Modal>
 }
 
@@ -49,37 +67,91 @@ function PanelToggle(){
       aria-controls="side" aria-expanded={open} icon={open?'panel-left-close':'panel-left-open'}/>
   </div>
 }
-function Header({view,map,changeMap,controls}){
+function Header({view,map,changeMap,controls,selected,done}){
   const [settings,show]=useState(false)
+  const [inventory,openKit]=useState(false)
+  const [suggestProfile,suggest]=useState(()=>!location.search&&!get('profiles')&&!get('profileSuggested',false))
+  useLayoutEffect(()=>{
+    if(!suggestProfile)return
+    set('profileSuggested',true)
+    const hide=e=>{if(!e.target.closest('.profileHint'))suggest(false)}
+    document.addEventListener('pointerdown',hide)
+    return ()=>document.removeEventListener('pointerdown',hide)
+  },[suggestProfile])
+  const [menu,toggleMenu]=useState(false)
+  useLayoutEffect(()=>{
+    if(!menu)return
+    const media=matchMedia('(max-width:890px)')
+    const close=()=>toggleMenu(false)
+    function escape(event){
+      if(event.key!=='Escape'||document.querySelector('.sheetMenu'))return
+      event.stopPropagation()
+      close()
+      $('#mobileMenu').focus()
+    }
+    media.addEventListener('change',close)
+    document.addEventListener('keydown',escape,true)
+    return ()=>{
+      media.removeEventListener('change',close)
+      document.removeEventListener('keydown',escape,true)
+    }
+  },[menu])
   const inMap=view==='map'
-  return <div className="top wrap">
+  return <div className="top wrap" onClick={e=>{
+    if(menu&&e.target.closest('[data-action]:not([data-action=sheet]),#inventory,a'))toggleMenu(false)
+  }}>
     {inMap&&<PanelToggle/>}
+    <Burger id="mobileMenu" opened={menu} onClick={()=>toggleMenu(!menu)} color="currentColor" size={19}
+      aria-label={english?'Menu':'Меню'} aria-expanded={menu} aria-controls="headerMenu"/>
     <a className="brand" href="./" data-action="home" aria-label={txt("RaidPath · Планировщик")}>
       <svg width="33" height="33" viewBox="0 0 42 42" fill="var(--accent)" aria-hidden="true"><path d="M22 1 41 38 22 29 3 38l4.7-9.4L22 22l6.6 3.2L22 12l-5.3 10.1-7.5 3.4z"/></svg>
       <b>RAID<span>PATH</span></b>
     </a>
-    <nav>
-      <Plain data-action="home" className={!inMap?'current':''}>{txt("Планировщик")}</Plain>
-      <Plain data-action="map" className={inMap?'current':''}>{txt("Карта")}</Plain>
-    </nav>
-    {inMap&&<NativeSelect className="mapPicker" id="locationSelect" aria-label={txt("Локация")} value={map.id}
-      onChange={e=>changeMap(e.currentTarget.value)} data={destinations.map(m=>({value:m.id,label:m.name}))}/>}
-    {inMap&&<div className="mapControls">
-      <Floors map={map} action={controls?.action} route={controls?.route} hiddenSheets={controls?.hiddenSheets}/>
-      <div className="mapButtons" role="group" aria-label={txt("Масштаб и вид карты")}>
-        <Zoom heat={controls?.heat} map={map} locked={controls?.locked} hiddenSheets={controls?.hiddenSheets}/>
+    {menu&&<div className="menuShade" onClick={()=>toggleMenu(false)}/>}
+    <div id="headerMenu" data-open={menu} onChange={e=>{
+      if(e.target.matches('select'))toggleMenu(false)
+    }}>
+      <nav>
+        <Plain data-action="home" className={!inMap?'current':''}>{txt("Планировщик")}</Plain>
+        <Plain data-action="map" className={inMap?'current':''}>{txt("Карта")}</Plain>
+      </nav>
+      {inMap&&<NativeSelect className="mapPicker" id="locationSelect" aria-label={txt("Локация")} value={map.id}
+        onChange={e=>changeMap(e.currentTarget.value)} data={destinations.map(m=>({value:m.id,label:m.name}))}/>}
+      {inMap&&<div className="mapControls">
+        <Floors map={map} action={controls?.action} route={controls?.route} hiddenSheets={controls?.hiddenSheets}/>
+        <div className="mapButtons" role="group" aria-label={txt("Масштаб и вид карты")}>
+          <Zoom heat={controls?.heat} map={map} locked={controls?.locked} hiddenSheets={controls?.hiddenSheets}/>
+        </div>
+      </div>}
+      <div className="rightActions flex">
+        <Plain id="inventory" className="kitButton" aria-haspopup="dialog" title={english?'Raid inventory':'Инвентарь рейда'}
+          aria-label={english?'Raid inventory':'Инвентарь рейда'} onClick={()=>openKit(true)}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
+            <path d="M2 11V8a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v3M2 11h8m4 0h8v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-8M6 4v16M18 4v16"/>
+            <rect x="10" y="9" width="4" height="5" rx="1"/>
+          </svg>
+        </Plain>
+        <Plain className="language" data-action="language" aria-label={english?'Переключить на русский':'Switch to English'}
+          title={english?'Переключить на русский':'Switch to English'}>{english?'RU':'EN'}</Plain>
+        <Small component="a" label={txt("Сообщить об ошибке")} icon="bug" size={34} target="_blank" rel="noopener noreferrer"
+          href="https://github.com/MonSSteRFF/raidpath/issues/new?template=bug_report.yml"/>
+        <Small action="help" label={txt("Как пользоваться")} icon="circle-help" size={34}/>
+        {inMap&&<Button variant="default" data-action="share" aria-label={txt("Поделиться")} leftSection={<Icon name="share-2" size={16}/>}>{txt("Поделиться")}</Button>}
       </div>
-    </div>}
-    <div className="rightActions flex">
-      <Plain className="language" data-action="language" aria-label={english?'Переключить на русский':'Switch to English'}
-        title={english?'Переключить на русский':'Switch to English'}>{english?'RU':'EN'}</Plain>
-      <Small component="a" label={txt("Сообщить об ошибке")} icon="bug" size={34} target="_blank" rel="noopener noreferrer"
-        href="https://github.com/MonSSteRFF/raidpath/issues/new?template=bug_report.yml"/>
-      <Small action="help" label={txt("Как пользоваться")} icon="circle-help" size={34}/>
-      {inMap&&<Button variant="default" data-action="share" aria-label={txt("Поделиться")} leftSection={<Icon name="share-2" size={16}/>}>{txt("Поделиться")}</Button>}
+    </div>
+    <div className="headerSettings">
       <Small action="settings" label={txt("Настройки")} icon="settings-2" size={34} onClick={()=>show(true)}/>
     </div>
-    <Settings opened={settings} close={()=>show(false)}/>
+    {suggestProfile&&<div className="profileHint">
+      <Plain onClick={()=>{suggest(false);show(true)}}>
+        {english?'Progress is saved in Default.':'Прогресс сохранён в профиле «Основной».'}
+        <span>{english?'Name this profile':'Дать профилю имя'}</span>
+      </Plain>
+      <Small icon="x" label={txt("Закрыть")} onClick={()=>suggest(false)}/>
+    </div>}
+    <Settings opened={settings} close={()=>show(false)} controls={controls}/>
+    {inventory&&<Inventory map={map} points={controls?.pending??map.quests.filter(q=>selected.has(q.id)).flatMap(q=>q.points).filter(p=>!done.has(p.id))}
+      exits={controls?.exits??[]} visited={controls?.visited} onClose={()=>openKit(false)}/>}
   </div>
 }
 

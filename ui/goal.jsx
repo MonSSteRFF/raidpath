@@ -162,7 +162,7 @@ function ExitGallery({map,point}){
     onMissing={file=>setMissing(previous=>[...previous,file])}/>
 }
 
-export function GoalDialog({map,goal:p,chosen,counts,skipped,action,finished,toggleDone,graphReady,finish,changeMap}){
+export function GoalDialog({map,goal:p,chosen,counts,skipped,action,finished,toggleDone,graphReady,exits,changeMap}){
   if(p.exit){
     const destination=p.transit&&destinations[p.id]
     return <GoalWindow title={p.name} close={()=>action('closeGoal')} closeLabel={txt("Закрыть")} wide>
@@ -172,9 +172,9 @@ export function GoalDialog({map,goal:p,chosen,counts,skipped,action,finished,tog
       <ExitGallery key={p.id} map={map} point={p}/>
       {p.tip&&p.tip!==p.name&&<p>{p.tip}</p>}
       <div className="between goalFooter">
-        {finish?.id===p.id?
-          <Button variant="subtle" color="gray" data-action="exit" data-id="">{txt("Убрать из маршрута")}</Button>:
-          <Button disabled={!graphReady} data-action="finish" data-id={p.id}>{txt("Завершить здесь")}</Button>}
+        {exits.some(e=>e.id===p.id)?
+          <Button variant="subtle" color="gray" data-action="removeExit" data-id={p.id}>{txt("Убрать из маршрута")}</Button>:
+          <Button disabled={!graphReady} data-action="finish" data-id={p.id}>{exits.length?txt("Добавить выход"):txt("Завершить здесь")}</Button>}
         <Button variant="default" onClick={()=>action('locateGoal')}>{txt("На карте")}</Button>
         {destination&&<Button variant="default" onClick={()=>changeMap(destination)}>{txt("Открыть карту")}</Button>}
       </div>
@@ -187,7 +187,7 @@ export function GoalDialog({map,goal:p,chosen,counts,skipped,action,finished,tog
       txt('Гермодверь до и после включения питания'):txt('Снимок')+' '+(i+1)])
     :questGallery(map,quest,p).map(([file,text,source])=>[file,txt(text),txt(source)])
   const type={keys:txt("Запертая дверь"),padlocks:txt("Навесной замок"),switches:txt("Кнопки и питание")}[p.access]
-  const toggle=()=>p.custom?action('togglePoint',p.id):toggleDone(p.id)
+  const toggle=()=>p.exitAction?action('visit',p.id):p.custom?action('togglePoint',p.id):toggleDone(p.id)
   return <GoalWindow title={p.name} close={()=>action('closeGoal')} wide={!!frames.length||!!p.access}>
     <div className="between goalMeta">
       <span>{quest?.name||type||txt("Моя точка")} · {floorLabel(map,p)}</span>
@@ -199,7 +199,7 @@ export function GoalDialog({map,goal:p,chosen,counts,skipped,action,finished,tog
     {p.tip&&p.tip!==p.name&&<p>{p.tip}</p>}
     <Counter {...{p,counts}}/>
     <div className="between goalFooter">
-      {p.access&&!p.custom?<Button disabled={!graphReady} onClick={()=>action('addAccess')}>{txt("Добавить в маршрут")}</Button>:
+      {p.access&&!p.exitAction&&!p.custom?<Button disabled={!graphReady} onClick={()=>action('addAccess')}>{txt("Добавить в маршрут")}</Button>:
         <Checkbox label={txt("Выполнено")} checked={finished(p)} onChange={toggle} color="var(--completed)" iconColor="#101619"/>}
       {!p.unlocated&&(!p.access||p.custom)&&<Button variant="subtle" color="gray" data-action="skip" data-id={p.id}>
         {skipped.has(p.id)?txt("Вернуть в маршрут"):txt("Убрать из маршрута")}

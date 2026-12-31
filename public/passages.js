@@ -36,7 +36,7 @@ export function displayLine(pts,floor,g,safe){
   if(pts.length<3||!g.clear)return pts
   const out=[pts[0]],unit=g.resolution
   const risk=safe?g.danger.risk:null
-  const ok=(a,b)=>g.clear(a,b,floor)
+  const ok=(a,b)=>g.clear(a,b,floor,safe)
   for(let i=0;i<pts.length-1;){
     const a=pts[i]
     if(g.portal?.has(a)||g.portal?.has(pts[i+1])){out.push(pts[++i]);continue}

@@ -1,5 +1,7 @@
 import {txt} from './i18n.js'
-import {visibleExit,exitGroup,spawnLayer} from './layers.js'
+import {ExitPicker,StopRow,ModeButton,LootBudget} from './RouteTools.jsx'
+import {exitLabel} from './extraction.js'
+import {spawnLayer} from './layers.js'
 import {Fragment,useState} from 'react'
 import {Button,Checkbox,UnstyledButton as Plain,NativeSelect,Tabs,Switch,Tooltip,Popover} from '@mantine/core'
 import {floorLabel,goals} from './shared.js'
@@ -139,7 +141,7 @@ function Filters({groups,openGroups,map:m,on,spawns,mutedKeys,bossNames,shownBos
     })}
   </div>
 }
-function Route({map,route,chosen,custom,start,finish,pending,counts,skipped,omitted,action,graphReady,on,chapter,done,finished}){
+function Route({map,route,chosen,custom,start,exits,manual,pending,counts,skipped,omitted,action,graphReady,on,chapter,done,finished}){
   const guide=chosen.find(q=>q.chapters)
   return <div className="sideScroll routeBody">
     {guide&&<NativeSelect label={txt("Борей · этап прохождения")} id="raidChoice" value={String(chapter)} onChange={e=>action('chapter',e.currentTarget.value)}
@@ -149,32 +151,32 @@ function Route({map,route,chosen,custom,start,finish,pending,counts,skipped,omit
       <Button variant="default" fullWidth disabled={!graphReady} data-action="start">{start?txt("Изменить старт"):txt("Указать старт")}</Button>
       {start&&<Small action="unset" label={txt("Убрать старт")} icon="x"/>}
     </div>
-    <NativeSelect id="exit" aria-label={txt("Завершить у выхода или перехода")} value={finish?.id||''} onChange={e=>action('exit',e.currentTarget.value)}>
-      <option value="">{txt("Без выхода")}</option>
-      {Object.entries(exitGroup).map(([side,label])=>{
-        const exits=map.exits.filter(e=>e.side===side&&(visibleExit(e,on)||e===finish))
-        return exits.length?<optgroup key={side} label={label}>{exits.map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</optgroup>:null
-      })}
-    </NativeSelect>
+    <ExitPicker {...{map,exits,on,action,graphReady}}/>
+    {manual&&<div className="between orderReset"><span>{txt("Ручной порядок")}</span>
+      <Plain className="link" data-action="autoOrder">{txt("Вернуть автопорядок")}</Plain></div>}
     {!!route&&<>
-      <div className="caption">{!pending.length?(omitted.length?txt("Нет оставшихся целей на пути"):txt("Все цели выполнены")):route.distance===0?txt("Укажи старт или выход, чтобы рассчитать путь"):goals(pending.length)+' · '+(route.guided?(guide?`${txt("Борей · этап")} `+chapter:txt("Билет · южный обход")):route.safe?txt("С обходом опасных зон PvE"):route.exact===false?txt("Приближённый порядок"):map.estimated?txt("Порядок по расстоянию"):map.id==='lab'?txt("С учётом лестниц и узких проходов"):txt("Кратчайший путь по схеме"))}</div>
+      <div className="caption">{!pending.length&&exits.length?txt("Выходы в маршруте")+' · '+exits.length:!pending.length?(omitted.length?txt("Нет оставшихся целей на пути"):txt("Все цели выполнены")):route.distance===0?txt("Укажи старт или выход, чтобы рассчитать путь"):goals(pending.length)+' · '+(route.guided?(guide?`${txt("Борей · этап")} `+chapter:txt("Билет · южный обход")):route.safe?txt("С обходом опасных зон PvE"):route.exact===false?txt("Приближённый порядок"):map.estimated?txt("Порядок по расстоянию"):map.id==='lab'?txt("С учётом лестниц и узких проходов"):txt("Кратчайший путь по схеме"))}</div>
       <div className="stepList" key={chapter}>{route.steps.map((s,i)=>{
         if(!s.stop)return <Plain className={'stairStep'+(finished(s.target)?' completed':'')} key={i} data-action="step" data-id={i}>
           <Icon name={s.to>s.floor?'arrow-up':'arrow-down'} size={16}/> {map.stairs[s.stairs][6]} → {map.floors[s.to]}
         </Plain>
         const p=s.stop,q=chosen.find(t=>t.id===p.q),checked=finished(p)
-        return <Fragment key={i}>
-          <div className={'routeStep'+(p.custom?' own':'')+(checked?' completed':'')}>
+        return <Fragment key={p.id}>
+          <StopRow {...{p,checked,action}}>
             <Plain data-action="step" data-id={i}><strong>{s.number}</strong>
-              <span>{p.name}<small>{p.stage!=null?p.tip:floorLabel(map,p)+(q?' · '+q.name:p.custom?` ${txt("· Моя точка")}`:'')}</small></span>
+              <span>{p.side?exitLabel(map,p):p.name}<small>{p.stage!=null?p.tip:floorLabel(map,p)+(q?' · '+q.name:p.custom?` ${txt("· Моя точка")}`:'')}</small></span>
+              {p.loot&&<small className="lootHint">{txt("Лут")} · ≈ {duration(p.detour)}
+                {p.lock&&<b>{txt("Рядом запертая дверь")} · {p.lock}</b>}
+                {p.exposed&&<b>{txt("Высокий риск PvE")}</b>}</small>}
             </Plain>
             {p.custom&&<Small action="editPoint" id={p.id} label={txt("Изменить точку")} icon="sliders-horizontal"/>}
-            {(p.q||p.custom)&&<Plain className="stepCheck" role="checkbox" aria-checked={checked} aria-label={`${txt("Выполнено ·")} `+p.name}
-              data-action={p.custom?'togglePoint':'done'} data-id={p.id}>
+            {p.id!=='start'&&!p.loot&&<Plain className="stepCheck" role="checkbox" aria-checked={checked} aria-label={`${txt("Выполнено ·")} `+p.name}
+              data-action={p.custom?'togglePoint':p.q?'done':'visit'} data-id={p.id}>
               <Checkbox.Indicator size="sm" checked={checked} color="var(--completed)" iconColor="#101619"/>
             </Plain>}
             {(p.q||p.custom)&&<RouteToggle {...{p,skipped}}/>}
-          </div>
+            {p.loot&&<Small action="omitLoot" id={p.id} icon="minus" label={txt("Убрать из маршрута")}/>}
+          </StopRow>
           <Counter {...{p,counts}}/>
         </Fragment>
       })}</div>
@@ -199,18 +201,6 @@ function Route({map,route,chosen,custom,start,finish,pending,counts,skipped,omit
   </div>
 }
 
-function RouteStyle({mode}){
-  const safe=mode==='safe'
-  const shortest=txt("Самый короткий"),safest=txt("Самый сейвовый")
-  return <div className="routeStyle">
-    <span>{txt("Тип маршрута")}</span>
-    <Button id="routeStyle" size="compact-sm" variant="default" data-action="mode" data-id={safe?'short':'safe'}
-      aria-pressed={safe} title={'→ '+(safe?shortest:safest)} rightSection={<Icon name="arrow-down-up" size={14}/>}>
-      {safe?safest:shortest}
-    </Button>
-  </div>
-}
-
 export function Panel(props){
   const {tab,map,pending,routing,time,meters,profile,route,pace,chosen,done,graphReady}=props
   return <>
@@ -224,7 +214,8 @@ export function Panel(props){
       <Tabs.Panel value="steps"><Route {...props}/></Tabs.Panel>
     </Tabs>
     <div className="sideBottom">
-      {tab==='steps'&&<RouteStyle mode={props.mode}/>}
+      {tab==='steps'&&<ModeButton {...props}/>}
+      <LootBudget {...props}/>
       {time&&<Plain className="tripStats" data-action="pace" aria-haspopup="dialog" title={txt("Расчёт времени и настройки темпа")}>
         <span className="between"><span className="distance">{meters}</span><strong className="travelTime">≈ {duration(time.seconds)}</strong></span>
         <span className="between"><span>{profile}</span><span>{pace.reserve?`${txt("С запасом")} `+duration(time.budget):txt("Настроить темп")}</span></span>
@@ -234,7 +225,7 @@ export function Panel(props){
       {!routing&&<div className="between"><span>{txt("Целей в маршруте")}</span><strong>{pending.length}</strong></div>}
       {routing&&tab!=='steps'?<Button fullWidth size="md" className="mainAction" data-action="routeTab" data-id="steps">{txt("К маршруту ·")} {goals(pending.length)}</Button>:
         <Button fullWidth size="md" className={routing?'':'mainAction'} variant={routing?'default':'filled'} data-action="route"
-          disabled={!routing&&(!pending.length||!graphReady)}>{routing?txt("Закрыть маршрут"):txt("Построить маршрут")}</Button>}
+          disabled={!routing&&(!props.canRoute||!graphReady)}>{routing?txt("Закрыть маршрут"):txt("Построить маршрут")}</Button>}
     </div>
   </>
 }

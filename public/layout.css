@@ -317,34 +317,66 @@ body:has(#viewport.split) #sheetColumns{display:block;appearance:auto;padding:0 
 @media(max-width:1060px){
   .map #header nav{display:none}
 }
+#headerMenu{display:contents}
+#mobileMenu,.menuShade{display:none}
+.headerSettings{display:flex;margin-left:-4px}
+.profileHint{position:absolute;top:calc(100% + 6px);right:10px;display:flex;align-items:flex-start;gap:8px;
+  max-width:calc(100vw - 20px);padding:10px;border:1px solid #424a4d;background:#1b2023;box-shadow:0 6px 16px #0005;border-radius:8px}
+.profileHint button:first-child{padding:4px;text-align:left;font-size:13px}
+.profileHint span:not(.mantine-ActionIcon-icon){display:block;color:var(--accent);margin-top:5px}
+.headerSettings .icon{width:18px;height:18px}
 @media(max-width:890px){
-  body.map{--header:96px}
-  .map #header .top{flex-wrap:wrap;align-content:center;gap:6px;padding-inline:8px}
-  .mapControls{order:5;flex:0 0 100%;justify-content:space-between;gap:7px}
-  .map #header .rightActions{margin-left:auto}
-  #floors{flex:1}
-  #floors .mantine-NativeSelect-root{flex:1}
-  #floors+.mapButtons{border:0;padding:0}
-  .mapButtons .tool{width:31px;min-width:0;height:32px;min-height:0}
-  .mapButtons{margin-left:auto}
+  body.home,body.map{--header:54px}
+  body #header .top{width:100%;gap:0;padding-inline:6px}
+  #mobileMenu,.headerSettings button,.topTools button{display:grid;place-items:center;width:42px;height:44px}
+  #mobileMenu{color:#d8dfe2}
+  #mobileMenu[aria-expanded=true]{color:var(--accent)}
+  .headerSettings{margin-left:auto}
+  .headerSettings .icon,.topTools .icon{width:21px;height:21px}
+  #header .top .brand{position:absolute;left:50%;transform:translateX(-50%);font-size:19px;gap:6px;margin:0}
+  #header .top .brand b{display:block}
+  #header .top .brand svg{width:26px}
+  .menuShade{display:block;position:fixed;inset:var(--header) 0 0;background:#03060978}
+  #headerMenu{display:none}
+  #headerMenu[data-open=true]{
+    display:flex;flex-direction:column;position:fixed;top:var(--header);left:0;width:min(342px,100%);
+    max-height:calc(100dvh - var(--header));overflow:auto;overscroll-behavior:contain;
+    background:#171b1e;padding:10px 12px max(env(safe-area-inset-bottom),12px);
+    border:1px solid var(--line);border-top:0;border-radius:0 0 10px 0;box-shadow:0 10px 26px #0005
+  }
+  #headerMenu>*{flex:none}
+  #header #headerMenu nav{display:flex;height:auto;gap:4px;margin:0 0 12px;background:#101315;border-radius:7px;padding:3px}
+  #header #headerMenu nav button{display:block;text-align:center;flex:1;height:40px;font-size:14px;border-radius:5px;box-shadow:none}
+  #headerMenu nav .current{background:#2b3236}
+  #headerMenu .mapPicker,#headerMenu #floors .mantine-NativeSelect-root{display:block;max-width:none;width:100%}
+  #headerMenu select{height:42px;font-size:15px}
+  #headerMenu .mapControls{container-type:normal;flex-direction:column;align-items:stretch;gap:8px;margin-top:8px}
+  #headerMenu #floors{gap:8px}
+  #headerMenu #floors button,#headerMenu .mapButtons :is([data-action=minus],[data-action=plus],[data-action=full]){display:none}
+  #headerMenu #sheetColumns{min-width:76px;margin:0}
+  #header #headerMenu :is(.mapButtons,.rightActions){flex-direction:column;gap:2px;align-items:stretch;margin:0;border:0;padding:0}
+  #header #headerMenu .mapControls+.rightActions{border-top:1px solid var(--line);margin-top:7px;padding-top:7px}
+  #header #headerMenu :is(.rightActions>*,.mapButtons>.tool){
+    width:100%;height:44px;border-radius:6px;padding:0 12px;justify-content:flex-start;align-items:center;
+    gap:14px;font:500 14px Golos,sans-serif;text-align:left;border:0
+  }
+  #headerMenu .kitButton,#headerMenu .language{display:flex}
+  #headerMenu .rightActions>*::after,#headerMenu .tool::after{content:attr(aria-label)}
+  #header:has(#headerMenu[data-open=true]){z-index:95}
+  #headerMenu :is(.mantine-ActionIcon-icon,.mantine-Button-inner,.mantine-Button-section){display:inline-flex;flex:0 0 20px;width:20px;margin:0}
+  #header #headerMenu .rightActions [data-action=share]{display:flex}
+  #header #headerMenu .rightActions [data-action=share] .mantine-Button-inner{justify-content:flex-start}
+  #headerMenu .rightActions .mantine-Button-section svg{width:20px;height:20px}
+  #headerMenu .rightActions :is(.mantine-Button-label){display:none}
+  #headerMenu :is(.icon,.kitButton svg){width:20px;height:20px}
+  #headerMenu .mapButtons .sheetPicker span{display:inline;order:1;margin-left:auto}
+  #headerMenu .mapButtons [aria-pressed=true]::before{content:'✓';margin-left:auto;order:1}
 }
-@media(max-width:430px){
-  .map #header .rightActions{gap:2px}
-  .map #header .rightActions :is(.mantine-ActionIcon-root,[data-action=share]){width:30px;min-width:0}
-  .mapControls{gap:4px}
-  .mapButtons{gap:0}
-  .mapButtons .tool{width:29px}
-  #floors button{font-size:12px;padding-inline:5px}
-  #floorChoice{padding-inline:6px 18px;font-size:12px}
-  #floors .mantine-Input-section{width:19px}
-  body:has(#viewport.split) #sheetColumns{min-width:53px;padding:0;margin:0}
+@media(max-width:355px){
+  #header .top .brand{font-size:16px;gap:4px}
+  #header .top .brand svg{width:21px}
 }
 @media(max-width:365px){
-  .map #header .top{padding-inline:5px}
-  .mapPicker select{padding-inline:6px 20px}
-  .mapPicker .mantine-Input-section{width:19px}
-  .mapButtons .tool{width:27px}
-  #floors button[data-id=split]{display:none}
   .sideBottom{padding-inline:12px}
   .sideBottom .tripStats .between{font-size:11px}
 }

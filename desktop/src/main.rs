@@ -76,10 +76,24 @@ fn run() -> Result<(), String> {
             .map_err(|e| format!("Не удалось создать окно.\n{e}"))?,
     );
 
+    let download_check = profile.join("corrections-check.json");
     let mut context = WebContext::new(Some(profile));
     let title_window = Rc::clone(&window);
     let full_window = Rc::clone(&window);
-    let webview=WebViewBuilder::new_with_web_context(&mut context)
+    let builder=WebViewBuilder::new_with_web_context(&mut context);
+    // Test export in the isolated WebView profile, never in the player's Downloads.
+    let builder=if test {
+        let destination=download_check.clone();
+        builder.with_download_started_handler(move |_, path|{
+            *path=destination.clone();
+            true
+        }).with_download_completed_handler(move |_, _, ok|{
+            let data=fs::read_to_string(&download_check).unwrap_or_default();
+            let valid=ok && data.contains("raidpath-corrections") && data.contains("oneway") && data.contains("customs");
+            std::process::exit(if valid {0} else {5});
+        })
+    }else{builder};
+    let webview=builder
         .with_background_color((14,16,18,255))
         .with_devtools(false)
         .with_initialization_script(include_str!("desktop.js"))
@@ -108,7 +122,6 @@ fn run() -> Result<(), String> {
             if title.starts_with("RaidPath"){title_window.set_title(&title)}
         })
         .with_ipc_handler(move|req|match req.body().as_str(){
-            "check-ok" if test=>std::process::exit(0),
             "check-failed" if test=>std::process::exit(4),
             "fullscreen" if full_window.fullscreen().is_none()=>full_window.set_fullscreen(Some(Fullscreen::Borderless(None))),
             "fullscreen"|"windowed" if full_window.fullscreen().is_some()=>full_window.set_fullscreen(None),

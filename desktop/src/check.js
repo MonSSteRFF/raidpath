@@ -64,6 +64,14 @@ window.addEventListener('load',async()=>{
     const {prepare,plan}=await import('/routing.js')
     const m=maps.interchange
     if(!plan(prepare(m,graph),m.quests.slice(0,3).flatMap(q=>q.points)).distance)throw Error()
-    window.ipc.postMessage('check-ok')
+    for(const src of ['/assets/exit-802adb4eab478b.webp','/assets/item-5448ba0b4bdc2d02308b456c.webp']){
+      const bitmap=await createImageBitmap(await (await embedded(src)).blob())
+      if(!bitmap.width)throw Error()
+      bitmap.close()
+    }
+    const {saveCorrections}=await import('/correction-data.js')
+    saveCorrections(maps.customs,[{floor:1,type:'oneway',points:[[405,619],[413,619]]}])
+    const {downloadCorrections}=await import('/corrections.js')
+    downloadCorrections()
   }catch{window.ipc.postMessage('check-failed')}
 })

@@ -6,7 +6,8 @@ const {metafile}=await build({
   metafile:true,
   entryPoints:['ui/index.jsx'],
   outfile:'public/ui.js',
-  external:['./catalog.js','./shared.js','./pace.js','./wiki.js','./layers.js','./pve.js','./i18n.js','./projection.js'],
+  external:['./catalog.js','./shared.js','./pace.js','./wiki.js','./layers.js','./pve.js','./i18n.js','./projection.js',
+    './profiles.js','./extraction.js','./corrections.js'],
   define:{'process.env.NODE_ENV':'"production"'},
   bundle:true,format:'esm',jsx:'automatic',minify:true,legalComments:'inline'
 })
