@@ -413,6 +413,7 @@ export function paintPins(ctx,m,view,markers,state){
     button.dataset.action='pin'
     if(p.stair!=null)button.dataset.stair=p.stair
     if(p.access){button.dataset.access=p.access;button.setAttribute('aria-haspopup','dialog')}
+    if(p.side&&p.id){button.dataset.exit=p.id;button.setAttribute('aria-haspopup','dialog')}
     if(p.boss||p.bot||big&&p.limit){
       const region=view.regions.find(r=>r.p===p||p.q&&r.p.id===p.id)
       if(region){

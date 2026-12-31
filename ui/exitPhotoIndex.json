@@ -1,0 +1,668 @@
+{
+  "interchange": {
+    "to-customs": [
+      "./assets/exit-802adb4eab478b.webp"
+    ],
+    "to-streets": [
+      "./assets/exit-beac7c35de6957.webp"
+    ],
+    "rail": [
+      "./assets/exit-7b05c4e5e8e71c.webp",
+      "./assets/exit-87654fbdf3f0e9.webp"
+    ],
+    "emer": [
+      "./assets/exit-ec7d4f0b4a95a8.webp",
+      "./assets/exit-8d05be163e1c00.webp"
+    ],
+    "car": [
+      "./assets/exit-26116fc34e4c8a.webp",
+      "./assets/exit-7975454769c45a.webp"
+    ],
+    "hole": [
+      "./assets/exit-1dbc2d06513fed.webp"
+    ],
+    "safe": [
+      "./assets/exit-1332a877050a0b.webp",
+      "./assets/exit-89b948eb379ea1.webp"
+    ],
+    "coop": [
+      "./assets/exit-63acf3fc3c84e4.webp"
+    ],
+    "pipeline": [
+      "./assets/exit-8fa5289f01f1b5.webp",
+      "./assets/exit-e86f5811977397.webp"
+    ],
+    "river": [
+      "./assets/exit-ccc3f2064bdb69.webp",
+      "./assets/exit-c53737ed8f48e2.webp"
+    ]
+  },
+  "lab": {
+    "to-streets": [
+      "./assets/exit-e04076fe26009e.webp"
+    ],
+    "hangar": [
+      "./assets/exit-6cff4bcf877279.webp"
+    ],
+    "parking": [
+      "./assets/exit-8bc93873b3ce92.webp"
+    ],
+    "sewer": [
+      "./assets/exit-65bf4472c5cf30.webp"
+    ],
+    "vent": [
+      "./assets/exit-a335f808d17baa.webp"
+    ],
+    "cargo": [
+      "./assets/exit-f5bbb0c2ed08d4.webp"
+    ],
+    "main": [
+      "./assets/exit-141e921c1c5f8b.webp"
+    ],
+    "medical": [
+      "./assets/exit-4ce65090b94294.webp"
+    ]
+  },
+  "factory": {
+    "exit-4b93f765fc": [
+      "./assets/exit-2991134a315468.webp",
+      "./assets/exit-74200e2c928581.webp"
+    ],
+    "exit-f261d229a5": [
+      "./assets/exit-5d731074394d12.webp",
+      "./assets/exit-fb479eb16c4425.webp"
+    ],
+    "exit-f16ce849a9": [
+      "./assets/exit-2f269ab51ff665.webp",
+      "./assets/exit-ebe0e6f9baf2c7.webp"
+    ],
+    "exit-f16ce849a9-pmc": [
+      "./assets/exit-2f269ab51ff665.webp",
+      "./assets/exit-ebe0e6f9baf2c7.webp"
+    ],
+    "exit-51efd2aabf": [
+      "./assets/exit-0dda6b08713f58.webp",
+      "./assets/exit-23df1f13eef921.webp"
+    ],
+    "exit-b1e817c368": [
+      "./assets/exit-97fa510fb18265.webp",
+      "./assets/exit-af0f71637a4787.webp"
+    ],
+    "exit-29b887a737": [
+      "./assets/exit-d90c8b2320e0bd.webp",
+      "./assets/exit-433c1346b9d1b8.webp"
+    ],
+    "exit-1733510cd3": [
+      "./assets/exit-1af094f438fd8e.webp",
+      "./assets/exit-fb87747ef52043.webp"
+    ],
+    "exit-99c2f21880": [
+      "./assets/exit-520d54f472f3a2.webp",
+      "./assets/exit-05627e481fd5fa.webp"
+    ],
+    "transit-12": [
+      "./assets/exit-db81e438a831aa.webp",
+      "./assets/exit-97fa510fb18265.webp"
+    ],
+    "transit-13": [
+      "./assets/exit-e6645ebb590c73.webp"
+    ],
+    "transit-14": [
+      "./assets/exit-1031bc21b5b356.webp"
+    ]
+  },
+  "customs": {
+    "exit-d2cefbb74b": [
+      "./assets/exit-678458de689a3b.webp",
+      "./assets/exit-bdc21648cfbd7c.webp"
+    ],
+    "exit-f367bab752": [
+      "./assets/exit-c4cbb3e51fdf2e.webp",
+      "./assets/exit-dc3ce46dd0aac1.webp"
+    ],
+    "exit-ab12c1f902": [
+      "./assets/exit-1343664bc90106.webp",
+      "./assets/exit-51e2bced07d09b.webp"
+    ],
+    "exit-92e7412193": [
+      "./assets/exit-5a77913186c3a3.webp",
+      "./assets/exit-4cfd45100af113.webp"
+    ],
+    "exit-1e7baccc26": [
+      "./assets/exit-e39bdcfe5a57b6.webp",
+      "./assets/exit-f377d15140d8af.webp"
+    ],
+    "exit-aa56e9228b": [
+      "./assets/exit-d58fef1d4ce458.webp"
+    ],
+    "exit-6eee3e566d": [
+      "./assets/exit-c9689381b577c7.webp"
+    ],
+    "exit-c9e36de4f1": [
+      "./assets/exit-57bbfe68bf7134.webp"
+    ],
+    "exit-fc4876c616": [
+      "./assets/exit-1343664bc90106.webp",
+      "./assets/exit-51e2bced07d09b.webp"
+    ],
+    "exit-f865b04a5d": [
+      "./assets/exit-df9531c22cac51.webp"
+    ],
+    "exit-457b313c6c": [
+      "./assets/exit-b3493533ade46e.webp",
+      "./assets/exit-51e75135f5a995.webp"
+    ],
+    "exit-1dd5cede4f": [
+      "./assets/exit-be5ce354dc205b.webp",
+      "./assets/exit-697c9af8afa2a3.webp"
+    ],
+    "exit-bf421e259c": [
+      "./assets/exit-d1c460d9601cb3.webp",
+      "./assets/exit-60f28ebff90c36.webp"
+    ],
+    "exit-0eedf7dfd9": [
+      "./assets/exit-e8a01d961d4aaf.webp"
+    ],
+    "exit-3f7e27d7ba": [
+      "./assets/exit-7ca8b84e0477ad.webp",
+      "./assets/exit-b92b5666170b8d.webp",
+      "./assets/access-3cbeaf463bd748.webp"
+    ],
+    "exit-59c2c12e37": [
+      "./assets/exit-65377d1b3bd587.webp",
+      "./assets/exit-04c9af083fa077.webp"
+    ],
+    "exit-46979e6dd9": [
+      "./assets/exit-695cdb91dc8502.webp",
+      "./assets/exit-3287bf18c32782.webp"
+    ],
+    "exit-973dfce3d3": [
+      "./assets/exit-92a51e5db60f57.webp",
+      "./assets/exit-fb6d2a2723cb64.webp"
+    ],
+    "exit-f4cdf3dbe5": [
+      "./assets/exit-123b6f65c61241.webp",
+      "./assets/exit-eff6cdf80bc752.webp"
+    ],
+    "exit-500734adcb": [
+      "./assets/exit-56b2ae30955d88.webp"
+    ],
+    "exit-f57705238d": [
+      "./assets/exit-65377d1b3bd587.webp",
+      "./assets/exit-04c9af083fa077.webp"
+    ],
+    "exit-19695d05e0": [
+      "./assets/exit-e39bdcfe5a57b6.webp",
+      "./assets/exit-338f9c5e3fb602.webp"
+    ],
+    "exit-c1e0123c42": [
+      "./assets/exit-0f19d101990f89.webp",
+      "./assets/exit-4f5addeb26e09b.webp"
+    ],
+    "exit-cdae9cc1c4": [
+      "./assets/exit-f5598dc327531f.webp",
+      "./assets/exit-0028bb35fe6fc7.webp"
+    ],
+    "transit-9": [
+      "./assets/exit-4933cf61fb1309.webp",
+      "./assets/quest-photo-f119356468098e.webp"
+    ],
+    "transit-10": [
+      "./assets/exit-36766e0d9bb152.webp",
+      "./assets/quest-photo-5e1b682393e796.webp"
+    ],
+    "transit-11": [
+      "./assets/exit-b5b6bfd29968aa.webp"
+    ],
+    "transit-42": [
+      "./assets/exit-c37554756d0f57.webp",
+      "./assets/quest-photo-54ee18de7e59a8.webp"
+    ]
+  },
+  "woods": {
+    "exit-66f71d2b38": [
+      "./assets/exit-031eb86fb8933e.webp",
+      "./assets/exit-f9325ce37c94c8.webp"
+    ],
+    "exit-bd8c86edf7": [
+      "./assets/exit-b3a839a3251b3d.webp",
+      "./assets/exit-8c265851b2cefa.webp"
+    ],
+    "exit-beefde059a": [
+      "./assets/exit-f1e01570593ccf.webp",
+      "./assets/exit-e6e7b94fd2e386.webp"
+    ],
+    "exit-3e64a0665e": [
+      "./assets/exit-f32a3b25f4f6de.webp",
+      "./assets/exit-ab35882d8d46cc.webp"
+    ],
+    "exit-6363090af9": [
+      "./assets/exit-b620608c2bbb97.webp",
+      "./assets/exit-3a0cbd884c9df4.webp"
+    ],
+    "exit-4974ff5e77": [
+      "./assets/exit-7ed53701eeb0e3.webp"
+    ],
+    "exit-7692ab53fa": [
+      "./assets/exit-6ad8ec3bda7325.webp",
+      "./assets/exit-0f4047d87237cb.webp"
+    ],
+    "exit-d71465c843": [
+      "./assets/exit-8fc509a3e1bdb8.webp",
+      "./assets/exit-6059dd29d8b40e.webp"
+    ],
+    "exit-5e2529edb8": [
+      "./assets/exit-cf825a14908801.webp",
+      "./assets/exit-55d023385b67dc.webp"
+    ],
+    "exit-dc49f6444b": [
+      "./assets/exit-0ab49901807fdd.webp",
+      "./assets/exit-2ac46731af9e01.webp"
+    ],
+    "exit-b38ddc0bb3": [
+      "./assets/exit-6ffef8c5f514ef.webp",
+      "./assets/exit-aa5028d94c1ae1.webp"
+    ],
+    "exit-69c8400dbe": [
+      "./assets/exit-8d0c696902f8ef.webp",
+      "./assets/exit-aa5028d94c1ae1.webp"
+    ],
+    "exit-c89cb62078": [
+      "./assets/exit-c868d5c9e10bf7.webp",
+      "./assets/exit-9307cce33827d4.webp"
+    ],
+    "exit-495bcac9e8": [
+      "./assets/exit-760528cd98ce80.webp",
+      "./assets/exit-8566627f4dcf66.webp"
+    ],
+    "exit-a146c5c24b": [
+      "./assets/exit-35aa3441dc5ed8.webp",
+      "./assets/exit-785607c71c43b0.webp"
+    ],
+    "exit-ab12f6c1f4": [
+      "./assets/exit-90de0f5b028caa.webp",
+      "./assets/exit-b0248f737ae6ec.webp"
+    ],
+    "exit-b6371d7a90": [
+      "./assets/exit-aefcfe6503cc6c.webp",
+      "./assets/exit-b8d8531ff715f8.webp"
+    ],
+    "exit-5c838439af": [
+      "./assets/exit-6f9ca8da1e4794.webp",
+      "./assets/exit-4066a6ca471436.webp"
+    ],
+    "exit-7fc08de080": [
+      "./assets/exit-4559a2ce0ba3ef.webp",
+      "./assets/exit-a902a3aa1748b9.webp"
+    ],
+    "exit-edceeaccf9": [
+      "./assets/exit-35aa3441dc5ed8.webp",
+      "./assets/exit-785607c71c43b0.webp"
+    ],
+    "transit-15": [
+      "./assets/exit-8857f0d6d21d44.webp"
+    ],
+    "transit-16": [
+      "./assets/exit-c3b8fa5a98677e.webp",
+      "./assets/quest-photo-c01e6a2cf6dfef.webp"
+    ],
+    "transit-17": [
+      "./assets/exit-5fd60f388600d1.webp",
+      "./assets/quest-photo-1c1e2f90143cf5.webp"
+    ],
+    "transit-41": [
+      "./assets/exit-33d80ef4222407.webp"
+    ],
+    "transit-101": [
+      "./assets/quest-photo-dfa0e0b2b1a7b4.webp",
+      "./assets/quest-photo-c073cf3af044b4.webp",
+      "./assets/quest-photo-0b023ffd815ca8.webp"
+    ],
+    "transit-102": [
+      "./assets/exit-019ea60f614f23.webp"
+    ]
+  },
+  "lighthouse": {
+    "exit-cc16b27f07": [
+      "./assets/exit-de6ebfba6e2647.webp",
+      "./assets/exit-7508b5928e9215.webp"
+    ],
+    "exit-73ce3c0b6f": [
+      "./assets/exit-ac3a7f18f12d03.webp",
+      "./assets/exit-d43af6816d797f.webp"
+    ],
+    "exit-aa9a937fb2": [
+      "./assets/exit-8f6f42e0cb8df4.webp"
+    ],
+    "exit-29fc025984": [
+      "./assets/exit-3fd718f57a0bde.webp",
+      "./assets/exit-100d14f90b4f5d.webp"
+    ],
+    "exit-a2f8464f5b": [
+      "./assets/exit-2e14faddcee783.webp",
+      "./assets/exit-0291c0b0345867.webp"
+    ],
+    "exit-147a3f816c": [
+      "./assets/exit-25e6955645c260.webp"
+    ],
+    "exit-7abf703596": [
+      "./assets/exit-fff7894b966ae1.webp",
+      "./assets/exit-17cc3b5492a01b.webp"
+    ],
+    "exit-3ab7031964": [
+      "./assets/exit-7e81128107595f.webp",
+      "./assets/exit-ea35339be2fec3.webp"
+    ],
+    "exit-e2d5caeaeb": [
+      "./assets/exit-cf67e56c1b5800.webp",
+      "./assets/exit-56f73cc5902d24.webp"
+    ],
+    "exit-4d2faa68a9": [
+      "./assets/exit-4d8b2b39960bac.webp",
+      "./assets/exit-027f6e31453c82.webp"
+    ],
+    "exit-2c1d67e0a4": [
+      "./assets/exit-8335dc995cfb2f.webp",
+      "./assets/exit-4e383194ee7524.webp"
+    ],
+    "transit-21": [
+      "./assets/quest-photo-2bdd03c92a8b8f.webp"
+    ],
+    "transit-22": [
+      "./assets/exit-292617750da429.webp"
+    ],
+    "transit-23": [
+      "./assets/exit-5b0fbac282479e.webp"
+    ],
+    "transit-51": [
+      "./assets/exit-87f64ddf401b1a.webp"
+    ]
+  },
+  "shoreline": {
+    "exit-f7da3681df": [
+      "./assets/exit-a9de5388420179.webp",
+      "./assets/exit-8a68613c3cac50.webp"
+    ],
+    "exit-3475b9df1b": [
+      "./assets/exit-32d641b16ae1ca.webp",
+      "./assets/exit-db82dee005beb7.webp"
+    ],
+    "exit-cf857a4cc4": [
+      "./assets/exit-7068ae6b7d9c6b.webp",
+      "./assets/exit-f8423009ce36dd.webp"
+    ],
+    "exit-fd880bdc66": [
+      "./assets/exit-a9de5388420179.webp",
+      "./assets/exit-8a68613c3cac50.webp"
+    ],
+    "exit-566161efb7": [
+      "./assets/exit-1a9b7b9e2da841.webp",
+      "./assets/exit-6d5e1386e6f074.webp"
+    ],
+    "exit-40f2f8a829": [
+      "./assets/exit-3c246b2513e12f.webp",
+      "./assets/exit-5329ba56ba8b40.webp"
+    ],
+    "exit-9daba46bc5": [
+      "./assets/exit-7a2d445916995d.webp"
+    ],
+    "exit-ef41c42e56": [
+      "./assets/exit-43541fd4f33bb3.webp",
+      "./assets/exit-100d14f90b4f5d.webp"
+    ],
+    "exit-aa2c447aa7": [
+      "./assets/exit-5a5b5cab5088ca.webp",
+      "./assets/exit-c29dfc9c518cd9.webp"
+    ],
+    "exit-818e781279": [
+      "./assets/exit-347d97a646eb0e.webp"
+    ],
+    "exit-95406652de": [
+      "./assets/exit-b16c564413ae96.webp",
+      "./assets/exit-40d9a810e750d6.webp"
+    ],
+    "exit-a048afd75f": [
+      "./assets/exit-47b1239060d058.webp",
+      "./assets/exit-4a14030a80fc53.webp"
+    ],
+    "exit-a302bfd6b8": [
+      "./assets/exit-b16c564413ae96.webp",
+      "./assets/exit-40d9a810e750d6.webp"
+    ],
+    "exit-04d0f85f6a": [
+      "./assets/exit-dfcf230a3becc6.webp",
+      "./assets/exit-036d042b011f58.webp"
+    ],
+    "exit-1c7d8b060c": [
+      "./assets/exit-782cbed2a84f5d.webp"
+    ],
+    "exit-aef6de6ce5": [
+      "./assets/exit-cac5714a15c215.webp",
+      "./assets/exit-28c7fe0c59e29a.webp"
+    ],
+    "exit-e9f00531aa": [
+      "./assets/exit-7f37e2f9c291e9.webp",
+      "./assets/exit-e0c4d9056fb520.webp"
+    ],
+    "exit-0809aa45bd": [
+      "./assets/exit-3e5768cdebc7e0.webp",
+      "./assets/exit-a6ccf092af0aff.webp"
+    ],
+    "exit-eeddbe9a84": [
+      "./assets/exit-a9de5388420179.webp",
+      "./assets/exit-8a68613c3cac50.webp"
+    ],
+    "transit-24": [
+      "./assets/exit-2ab850fe479f98.webp"
+    ],
+    "transit-25": [
+      "./assets/exit-87c2fe43873178.webp"
+    ],
+    "transit-43": [
+      "./assets/quest-photo-1e60c5e82ed0b6.webp",
+      "./assets/quest-photo-c80e643403139b.webp"
+    ],
+    "transit-51": [
+      "./assets/quest-photo-c86e9ba619e1c7.webp"
+    ]
+  },
+  "reserve": {
+    "exit-bd1ef03f52": [
+      "./assets/exit-e7eafa43204010.webp",
+      "./assets/exit-0ec0320ef8636f.webp"
+    ],
+    "exit-493cc11706": [
+      "./assets/exit-f17b3daff542c9.webp",
+      "./assets/exit-67530b4b7c4b93.webp"
+    ],
+    "exit-1cef4b3cdf": [
+      "./assets/exit-2cd64f449f668a.webp"
+    ],
+    "exit-4603ee6acd": [
+      "./assets/exit-1baf46d2d3d1c8.webp",
+      "./assets/exit-1a9eb27d1d2afd.webp"
+    ],
+    "exit-c22a209b9f": [
+      "./assets/exit-9aed56313d2d88.webp",
+      "./assets/exit-d02a99aee1d86b.webp"
+    ],
+    "exit-78919c46c8": [
+      "./assets/exit-fd1f17e5ff0a3a.webp",
+      "./assets/exit-825e1402b1526d.webp"
+    ],
+    "exit-b166214093": [
+      "./assets/exit-ebf0d1d7b1ab3f.webp",
+      "./assets/exit-d3c96dce05449f.webp"
+    ],
+    "exit-037fb35378": [
+      "./assets/exit-1d9cb732e0e585.webp",
+      "./assets/exit-041ce730aa4828.webp"
+    ],
+    "exit-819ea4a9c6": [
+      "./assets/exit-352ece7b88b798.webp",
+      "./assets/exit-6974dc88d82e5b.webp"
+    ],
+    "exit-c5ec07b1e9": [
+      "./assets/exit-6364d771943acd.webp",
+      "./assets/exit-280267fbc8bb99.webp"
+    ],
+    "exit-3a5be2ffaa": [
+      "./assets/exit-ffc3d7b39c136d.webp",
+      "./assets/exit-252852b492cf25.webp"
+    ],
+    "transit-18": [
+      "./assets/exit-2b01fdaed271b3.webp"
+    ],
+    "transit-19": [
+      "./assets/exit-0ed61976ef9c75.webp",
+      "./assets/quest-photo-d0bfd2b6a0be28.webp"
+    ],
+    "transit-20": [
+      "./assets/exit-76c7b8480bb43c.webp"
+    ]
+  },
+  "streets-of-tarkov": {
+    "exit-51cfcc623b": [
+      "./assets/exit-f79f878a63d6ac.webp",
+      "./assets/exit-7a6d21d4faf134.webp"
+    ],
+    "exit-62268c2ecc": [
+      "./assets/exit-b90d733f50d212.webp",
+      "./assets/exit-041a7f625bb929.webp"
+    ],
+    "exit-faaa78ad8e": [
+      "./assets/exit-8dcce64d1bcaac.webp",
+      "./assets/exit-5d1e5d372cd458.webp"
+    ],
+    "exit-177bd2a8ab": [
+      "./assets/exit-833b0f0a0a5620.webp",
+      "./assets/exit-a9f83e7f41b0da.webp"
+    ],
+    "exit-b89e9f9cc4": [
+      "./assets/exit-c2cc9c9ec4a829.webp",
+      "./assets/exit-cdf3559b19c0fe.webp"
+    ],
+    "exit-85a39576dc": [
+      "./assets/exit-b7d26ad8c04bc9.webp",
+      "./assets/exit-1498fbeee11084.webp"
+    ],
+    "exit-9ab4ef8201": [
+      "./assets/exit-33a972a778e13b.webp",
+      "./assets/exit-3af62816920d7b.webp"
+    ],
+    "exit-321358e7c7": [
+      "./assets/exit-2c9f1920e0cc09.webp",
+      "./assets/exit-2b5b56ade40c8d.webp"
+    ],
+    "exit-d93214582e": [
+      "./assets/exit-c75b44e4c292ff.webp"
+    ],
+    "exit-91ef53b9da": [
+      "./assets/exit-69485ba9513dfa.webp",
+      "./assets/exit-4648c77888c269.webp"
+    ],
+    "exit-dfe286a04c": [
+      "./assets/exit-f610cce2fc2a27.webp",
+      "./assets/exit-10a9067c5e74c9.webp"
+    ],
+    "exit-d6ad5db0e5": [
+      "./assets/exit-46cecebbb5b816.webp",
+      "./assets/exit-fa8014b18d1d68.webp"
+    ],
+    "exit-d40366cc18": [
+      "./assets/exit-7ee67a51346347.webp",
+      "./assets/exit-4f3d5f571b33bd.webp"
+    ],
+    "exit-dd263ba81d": [
+      "./assets/exit-799927980673e5.webp",
+      "./assets/exit-c63e4f2f799886.webp"
+    ],
+    "exit-503af4b685": [
+      "./assets/exit-58de3a4b5815a4.webp",
+      "./assets/exit-2bdf96649ae3d1.webp"
+    ],
+    "exit-f44cf9cd11": [
+      "./assets/exit-c9bbaf1934b5c9.webp"
+    ],
+    "exit-f71570c07f": [
+      "./assets/exit-90e79c2e29c7b0.webp",
+      "./assets/exit-7d084a222a02a4.webp"
+    ],
+    "exit-1adaba531e": [
+      "./assets/exit-5c69808e98cd2b.webp",
+      "./assets/exit-640a6f4e6b9742.webp"
+    ],
+    "exit-238a87ecf9": [
+      "./assets/exit-57c1eefcafcbc3.webp",
+      "./assets/exit-6552525e4fad74.webp"
+    ],
+    "transit-3": [
+      "./assets/exit-8fe621262a9705.webp"
+    ],
+    "transit-4": [
+      "./assets/exit-4057cb7c576c37.webp",
+      "./assets/quest-photo-c38f034ddbeabb.webp"
+    ],
+    "transit-5": [
+      "./assets/exit-c0cadf9a8daf59.webp",
+      "./assets/quest-photo-8b338d338164d7.webp",
+      "./assets/quest-photo-8090f457b11f24.webp"
+    ]
+  },
+  "ground-zero": {
+    "exit-58b21021d8": [
+      "./assets/exit-02c92528e067fe.webp",
+      "./assets/exit-aab324822c131d.webp"
+    ],
+    "exit-d36aaa1e03": [
+      "./assets/exit-312c5ad38f18a4.webp",
+      "./assets/exit-7ad007184945bb.webp"
+    ],
+    "exit-c0be13ca1d": [
+      "./assets/exit-cad0a54c0e38af.webp",
+      "./assets/exit-264021a0aa16d6.webp"
+    ],
+    "exit-22f281b913": [
+      "./assets/exit-47260aa268b83e.webp",
+      "./assets/exit-1fabfd75879b86.webp"
+    ],
+    "exit-af20846a32": [
+      "./assets/exit-169b0d2d2a747d.webp",
+      "./assets/exit-1719fcbdc856c1.webp"
+    ],
+    "exit-b12fdc2e9b": [
+      "./assets/exit-4193f0fc3be79e.webp",
+      "./assets/exit-98b615dc38b2de.webp"
+    ],
+    "exit-40aeee342f": [
+      "./assets/exit-002cbddafeae69.webp"
+    ],
+    "transit-1": [
+      "./assets/quest-photo-85d83f75e0008e.webp"
+    ]
+  },
+  "the-labyrinth": {
+    "exit-8eabbd6a5b": [
+      "./assets/exit-8e5bed9c8726a4.webp"
+    ],
+    "exit-8fd7a20a58": [
+      "./assets/exit-f7f7f7b7578ebf.webp"
+    ]
+  },
+  "icebreaker": {
+    "exit-9bf65c4c24": [
+      "./assets/exit-fe29be1f15689e.webp"
+    ]
+  },
+  "end-of-the-line": {
+    "exit-40a2db97ab": [
+      "./assets/exit-fe79d9f1600583.webp"
+    ],
+    "exit-e7b016f030": [
+      "./assets/exit-f3a40bf5b8d25b.webp"
+    ],
+    "transit-55": [
+      "./assets/exit-8b138cd9cf76d2.webp"
+    ]
+  }
+}

@@ -456,7 +456,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
     if(regionOf.has(pin))highlight([regionOf.get(pin)])
     pin.setAttribute('aria-describedby','pinTip')
     tip.className=p.color
-    const action=isGoal(p)||p.access?'<div class="tipAction">'+(skipped.has(p.id)?`${txt("Вне маршрута ·")} `:'')+(finished(p)?`${txt("Выполнено ·")} `:'')+`${txt("Нажми, чтобы открыть цель")}</div>`:''
+    const action=isGoal(p)||p.access||p.side&&findExit(m,p.id)?'<div class="tipAction">'+(skipped.has(p.id)?`${txt("Вне маршрута ·")} `:'')+(finished(p)?`${txt("Выполнено ·")} `:'')+`${txt("Нажми, чтобы открыть цель")}</div>`:''
     tip.innerHTML=describe(p)+action+(p.custom?`<small>${txt("ПКМ · Изменить или удалить")}</small>`:'')
     tip.hidden=false
     const box=pin.getBoundingClientRect(),rect=viewport.getBoundingClientRect()
@@ -470,9 +470,12 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
   function show(p){
     if(!p)return
     hideTip()
-    if(isGoal(p)||p.access){
+    // Numbered finish markers and the final row in the route carry the same
+    // exit ID as the ordinary map pin, even with its layer turned off.
+    const exit=!isGoal(p)&&p.id&&findExit(m,p.id)
+    if(exit||isGoal(p)||p.access){
       dismiss()
-      goal=p.custom?accessGoal(custom.find(v=>v.id===p.id)):p.access?accessGoal(p):p
+      goal=exit?{...exit,exit:true,name:p.name}:p.custom?accessGoal(custom.find(v=>v.id===p.id)):p.access?accessGoal(p):p
       renderPanel()
       return
     }
@@ -481,7 +484,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
     card.innerHTML=`<button class="minimal" data-action="dismiss" aria-label="${txt("Закрыть")}">${icon('x',17)}</button>${describe(p)}
       <div class="flex">
       ${p.to!=null||floor!==String(p.floor)?`<button class="secondary" data-action="goto">${icon('layers',16)}${m.floors[p.to??p.floor]}</button>`:''}
-      ${m.exits.some(e=>e.id===p.id)&&selectedPoints().length?`<button class="secondary" data-action="finish">${txt("Завершить здесь")}</button>`:''}</div>`
+      </div>`
   }
   function dismiss(){popup=null;card.hidden=true;closeEditor();hideTip()}
   function statusChanged(id){
@@ -617,7 +620,15 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
         if(goal){goal=null;renderPanel()}
         else {picking=false;dismiss();refresh()}
         break
-      case 'finish':finish=m.exits.find(e=>e.id===popup.id);dismiss();routing=true;tab='steps';rebuild(true);break
+      case 'finish':{
+        const exit=findExit(m,id)
+        if(!exit||!graph)break
+        finish=exit
+        dismiss();picking=false;tab='steps'
+        routing=!!(start||selectedPoints().length)
+        if(mobile()&&routing)root.classList.add('closed')
+        rebuild(routing);break
+      }
       case 'route':routing=!routing;tab=routing?'steps':'filters';picking=false;dismiss();rebuild(routing)
         if(!routing){if(!split())floor=homeFloor;else resetSheets=true;fit();sync()}
         else if(mobile())root.classList.add('closed')

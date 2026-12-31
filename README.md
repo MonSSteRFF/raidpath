@@ -18,6 +18,7 @@
 - Search quests across **14 locations**. Mark a whole quest complete or track individual objectives and kills. Hide completed quests in search without changing your raid plan.
 - Browse each quest’s [photo gallery](docs/quest-photos.md). Drag the card to compare a screenshot with the map while you move around.
 - Open [door and switch photos](docs/access-photos.md), add a stop and mark it complete. A close-up of the floor plan appears when a photo is unavailable.
+- Click an [extract or transit](docs/exit-photos.md) to check its surroundings, set it as your destination or open the next map.
 - Choose the shortest route or use the [PvE heatmap](docs/pve.md) to plan a quieter approach around boss areas, sniper positions and open ground.
 - Completed stops and the paths leading to them turn green. Reopen the route to plan around the remaining stops.
 - Use the minus button to skip a stop without changing its progress. Restore it from the list below the route.

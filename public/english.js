@@ -2938,5 +2938,7 @@ export const translations={
  "Выключатель ловушки с токсичной лужей": "Toxic puddle trap switch",
  "Выключатель паровой ловушки": "Steam trap switch",
  "Гермодверь до и после включения питания": "Hermetic door before and after restoring power",
+ "Ориентир · здание на причале": "Landmark · pier office",
+ "Ориентир · подход к бункеру": "Landmark · bunker approach",
  "Снимок": "Photo"
 }

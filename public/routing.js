@@ -51,6 +51,19 @@ export function prepare(m,graph) {
   const danger=level&&dangerModel(m,f=>level[f])
   return {...graph,adj,cache:new Map(),clear,danger,resolution:m.units,travelCosts:m.id==='lab'}
 }
+// In plan coordinates y grows downwards. Around Water Treatment the
+// preferred circuit runs west along the south fence, then 1 → 2 → 3.
+// Charge only the counterclockwise part of each step. Radial approaches
+// and stairs stay neutral, and the preference fades outside the perimeter.
+function treatmentDetour(x,y,u,v){
+  const a=(x+u)/2-590,b=(y+v)/2-408
+  const radius=Math.max(Math.abs(a)/110,Math.abs(b)/148)
+  if(radius<=.55||radius>=1.55)return 0
+  const against=b*(u-x)-a*(v-y)
+  if(against<=0)return 0
+  const weight=Math.min(1,(radius-.55)/.3,(1.55-radius)/.3)
+  return 1.25*weight*against/Math.hypot(a,b)
+}
 // Optimisation cost and physical length are separate. Safety never inflates
 // the displayed distance or the stamina-based time estimate.
 function weights(g){
@@ -66,7 +79,8 @@ function weights(g){
       const n=stairs!=null||g.portal?1:Math.max(1,Math.ceil(length/(g.resolution>1.5?.5:1.5)))
       let cost=(penalty(prices[i])+penalty(prices[v]))/2
       for(let j=1;j<n;j++)cost+=penalty(risk(x+(u-x)*j/n,y+(w-y)*j/n,f))
-      return travel*cost/n
+      const detour=f===g.treatmentFloor&&stairs==null?treatmentDetour(x,y,u,w):0
+      return travel*cost/n+detour
     })
   })
   return g.costs
@@ -323,7 +337,8 @@ function makeGrid(m){
     const a=snap({x,y,floor}),b=snap({x:u,y:v,floor:f})
     link(a,b,Math.hypot((u-x)/m.units,(v-y)/m.units,4),s)
   })
-  return {nodes,adj,snap,cache:new Map(),baseCount,portal:new WeakSet(),clear,resolution:Math.max(dx,dy),danger:dangerModel(m,f=>levels[f])}
+  return {nodes,adj,snap,cache:new Map(),baseCount,portal:new WeakSet(),clear,resolution:Math.max(dx,dy),
+    treatmentFloor:m.id==='lighthouse'?m.main:null,danger:dangerModel(m,f=>levels[f])}
 }
 // Preserve guide dependencies. Insert optional stops at the cheapest detour
 // between stages, without moving the timed extraction away from the end.

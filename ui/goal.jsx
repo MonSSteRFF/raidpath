@@ -6,10 +6,11 @@ import {floorLabel} from './shared.js'
 import {Counter,Small,Wiki} from './quests.jsx'
 import {questGallery} from './photos.js'
 import {accessPhotos} from './accessPhotos.js'
+import {exitPhotos} from './exitPhotos.js'
 
 const pageSize=6
 const url=file=>file.includes('/')?file:'./assets/quest-'+file+'.webp'
-function Gallery({frames,name}){
+function Gallery({frames,name,onMissing}){
   const [index,select]=useState(0)
   const [grid,overview]=useState(frames.length>1)
   const [failed,fail]=useState(false)
@@ -38,11 +39,11 @@ function Gallery({frames,name}){
       {frames.slice(start,start+pageSize).map(([id,text,source],i)=>
         <button key={id} type="button" className="goalThumb" title={source&&source!==text?source+' · '+text:text}
           onClick={()=>change(start+i,false)}>
-          <img src={url(id)} alt={text}/>
+          <img src={url(id)} alt={text} onError={onMissing?()=>onMissing(id):undefined}/>
           <span>{text}</span>
         </button>)}
     </div>:failed?<p role="status">{txt("Не удалось загрузить снимок. Открой страницу задания в вики.")}</p>:
-      <img key={file} src={url(file)} alt={(objective||name)+' · '+caption} onError={()=>fail(true)}/>}
+      <img key={file} src={url(file)} alt={(objective||name)+' · '+caption} onError={()=>onMissing?onMissing(file):fail(true)}/>}
     <figcaption>
       {!grid&&<div aria-live="polite">{objective&&objective!==name&&objective!==caption?objective+' · ':''}{caption}</div>}
       {frames.length>1&&<div className="between">
@@ -60,7 +61,7 @@ function Gallery({frames,name}){
 
 // This window shares the viewport with the map. Only the title bar captures
 // the pointer so the map underneath stays interactive, even on touch screens.
-function GoalWindow({title,close,children,wide}){
+function GoalWindow({title,close,children,wide,closeLabel=txt("Закрыть цель")}){
   const box=useRef(null),drag=useRef(null),position=useRef(null)
   function place(x,y){
     const el=box.current
@@ -106,7 +107,7 @@ function GoalWindow({title,close,children,wide}){
         }}>
         {title}
       </div>
-      <Small icon="x" label={txt("Закрыть цель")} onClick={close}/>
+      <Small icon="x" label={closeLabel} onClick={close}/>
     </div>
     <div className="goalBody">{children}</div>
   </section>
@@ -136,7 +137,49 @@ function AccessPlan({map,point:p}){
     <figcaption>{txt("Фрагмент схемы · Снимка этого места пока нет")}</figcaption>
   </figure>
 }
-export function GoalDialog({map,goal:p,chosen,counts,skipped,action,finished,toggleDone,graphReady}){
+// The catalogue stores transit IDs and localized labels. Resolve the map by
+// stable ID so changing languages doesn't change where the button leads.
+const destinations={
+  'to-customs':'customs','to-streets':'streets-of-tarkov',
+  'transit-1':'streets-of-tarkov','transit-3':'ground-zero','transit-4':'interchange','transit-5':'lab',
+  'transit-9':'reserve','transit-10':'factory','transit-11':'interchange','transit-12':'woods',
+  'transit-13':'customs','transit-14':'lab','transit-15':'factory','transit-16':'reserve',
+  'transit-17':'lighthouse','transit-18':'customs','transit-19':'woods','transit-20':'lighthouse',
+  'transit-21':'shoreline','transit-22':'reserve','transit-23':'woods','transit-24':'lighthouse',
+  'transit-25':'terminal','transit-41':'customs','transit-42':'shoreline','transit-43':'the-labyrinth',
+  'transit-51':'icebreaker','transit-55':'woods','transit-101':'end-of-the-line','transit-102':'end-of-the-line'
+}
+
+function ExitGallery({map,point}){
+  const [missing,setMissing]=useState([])
+  const approach=point.id==='transit-51'?txt("Ориентир · здание на причале"):
+    point.id==='transit-102'?txt("Ориентир · подход к бункеру"):null
+  const frames=exitPhotos(map.id,point.id)
+    .filter(file=>!missing.includes(file))
+    .map((file,i)=>[file,approach||txt("Снимок")+' '+(i+1)])
+  if(!frames.length)return <AccessPlan map={map} point={point}/>
+  return <Gallery key={frames.length} name={point.name} frames={frames}
+    onMissing={file=>setMissing(previous=>[...previous,file])}/>
+}
+
+export function GoalDialog({map,goal:p,chosen,counts,skipped,action,finished,toggleDone,graphReady,finish,changeMap}){
+  if(p.exit){
+    const destination=p.transit&&destinations[p.id]
+    return <GoalWindow title={p.name} close={()=>action('closeGoal')} closeLabel={txt("Закрыть")} wide>
+      <div className="between goalMeta">
+        <span>{p.transit?txt("Переход"):txt("Выход")} · {floorLabel(map,p)}</span>
+      </div>
+      <ExitGallery key={p.id} map={map} point={p}/>
+      {p.tip&&p.tip!==p.name&&<p>{p.tip}</p>}
+      <div className="between goalFooter">
+        {finish?.id===p.id?
+          <Button variant="subtle" color="gray" data-action="exit" data-id="">{txt("Убрать из маршрута")}</Button>:
+          <Button disabled={!graphReady} data-action="finish" data-id={p.id}>{txt("Завершить здесь")}</Button>}
+        <Button variant="default" onClick={()=>action('locateGoal')}>{txt("На карте")}</Button>
+        {destination&&<Button variant="default" onClick={()=>changeMap(destination)}>{txt("Открыть карту")}</Button>}
+      </div>
+    </GoalWindow>
+  }
   const quest=chosen.find(q=>q.id===p.q)
   const record=p.access&&map[p.access][p.index]
   const frames=p.access?accessPhotos(map.id,p.access,record.sourceName||record[0],p.x,p.y,p.floor)

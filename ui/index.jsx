@@ -142,7 +142,7 @@ function commit(){
     {shell&&createPortal(<Header {...shell} controls={panel}/>,$('#header'))}
     {shell?.view==='home'&&createPortal(<Planner key={shell.map.id} {...shell}/>,$('#root'))}
     {panel&&createPortal(<Panel {...panel}/>,$('#side'))}
-    {panel?.goal&&<GoalDialog {...panel}/>}
+    {panel?.goal&&<GoalDialog {...panel} changeMap={shell.changeMap}/>}
   </MantineProvider>))
 }
 export function renderShell(props){shell=props;commit()}

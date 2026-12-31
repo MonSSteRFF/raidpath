@@ -71,6 +71,27 @@ test('Маяк · тропа над Нижним шале и обход очис
   assert.ok(returnLeg.some(([x,y])=>y>418&&y<530&&x>688&&x<710))
 })
 
+test('Маяк · приоритет по часовой стрелке действует только на безопасный обход очистных',()=>{
+  const g=prepare(maps.lighthouse),at=(x,y)=>({x,y,floor:0})
+  const west=at(475,372),north=at(616,259),east=at(701,328),south=at(709,578)
+  // The chosen order must not depend on the input order, including a
+  // closed circuit and a route starting at another side of the plant.
+  for(const [start,expected] of [[south,[west,north,east]],[east,[south,west,north]]]){
+    const r=plan(g,[...expected].reverse(),start,start,'safe')
+    assert.deepEqual(r.stops,[start,...expected,start])
+    assert.ok(!r.direct&&!r.approach)
+  }
+  const leg=(a,b,mode='safe')=>plan(g,[],a,b,mode)
+  const out=leg(south,north),back=leg(north,south)
+  assert.ok(out.segments[0].pts.some(([x,y])=>x<495&&y<420))
+  assert.ok(back.segments[0].pts.some(([x,y])=>x>680&&y>440))
+  const short=leg(south,north,'short')
+  assert.ok(short.distance<out.distance)
+  assert.ok(short.segments[0].pts.every(([x])=>x>600))
+  // No forced lap for a nearby objective in the opposite direction.
+  assert.ok(leg(east,north).distance<180)
+})
+
 test('Таможня · односторонний проход у Депо, нижняя переправа и обход Новой АЗС',()=>{
   const g=prepare(maps.customs)
   const at=(x,y,floor=1)=>({x,y,floor})
