@@ -1,6 +1,7 @@
 import {txt,translate,english,accessLabel} from './i18n.js'
 import {findExit} from './season-map.js'
 import {botZones,enemyLayers} from './pve.js'
+import {heatGradient} from './heat.js'
 import {visibleExit,spawnGroups,spawnLayer,filterGroups,setGroup} from './layers.js'
 import {initPanelResize} from './resize.js'
 import { bossZones,renderPanelUI } from './ui.js'
@@ -114,7 +115,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
   root.innerHTML=`<aside id="side"></aside><div id="mapView">
     <div id="viewport"><div id="base" class="art">${scene}</div></div>
     ${m.id==='interchange'?`<div class="compass"><b>${txt("С")}</b><svg width="48" height="48" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" stroke="#99a29f" stroke-dasharray="1 4.24" stroke-width="4" fill="#12161999"/><path fill="#d7e2de" d="M5 24 28 18 23 24 28 30Z"/><path fill="#89958f" d="M23 24 36 22 36 26Z"/></svg></div>`:''}
-    <div id="riskScale" hidden><b>${txt("Риск PvE")}</b> ${txt("Низкий")} <i></i> ${txt("Высокий")}${ship||m.id==='the-labyrinth'?`<em></em> ${txt("Критический")}`:''}</div>
+    <div id="riskScale" hidden><b>${txt("Риск PvE")}</b> ${txt("Низкий")} <i style="background:${heatGradient}"></i> ${txt("Высокий")}${ship||m.id==='the-labyrinth'?`<em></em> ${txt("Критический")}`:''}</div>
     <div class="credit"><span id="scale"></span><button data-action="about">Tarkov Map Pro · Tarkov.dev</button></div>
     <button id="mobileRoute" class="primary" data-action="route"></button>
     <div id="pick"></div><div id="popup" hidden></div>
@@ -258,7 +259,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
     trail.clear()
     for(const p of route?.stops??[])if(finished(p))trail.add(p.id)
   }
-  function rebuild(refit=false){
+  function rebuild(refit=false,{autoFitSheets=true}={}){
     if(routing&&graph){
       const visible=visibleGoals()
       const stops=visible.filter(p=>!skipped.has(p.id)&&(!finished(p)||trail.has(p.id)))
@@ -278,7 +279,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
     if(!routing)route=null
     if(graph||!routing)rememberTrail()
     // A restored stop may lie outside the bounds of the shorter route.
-    if(route&&split()&&sheets.views.every(view=>view.auto))resetSheets=true
+    if(autoFitSheets&&route&&split()&&sheets.views.every(view=>view.auto))resetSheets=true
     if(refit){
       if(split())resetSheets=true
       else if(ship){floor=String(route?.stops[0]?.floor??m.main);fit()}
@@ -575,8 +576,9 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
       }
       case 'closeGoal':goal=null;renderPanel();break
       case 'locateGoal':if(goal)focus(goal);break
+      case 'start':
       case 'pickPoint':
-        dismiss();picking='point'
+        dismiss();picking=a==='start'?'start':'point'
         if(mobile())root.classList.add('closed')
         refresh();break
       case 'editPoint':{
@@ -620,7 +622,6 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
         if(!routing){if(!split())floor=homeFloor;else resetSheets=true;fit();sync()}
         else if(mobile())root.classList.add('closed')
         break
-      case 'start':picking='start';dismiss();if(split())refresh();else if(m.id==='interchange'&&(floor==='1'||floor==='2'))fit();else fit(true);if(mobile())root.classList.add('closed');break
       case 'unset':start=null;picking=false;rebuild(true);break
       case 'step':{
         const s=route.steps[Number(id)]
@@ -747,7 +748,8 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
       if(picking==='point'){openEditor(u,v,null,f);return}
       const snap=graph&&nearestPassage(graph,u,v,f)
       if(!snap){notify(txt("Выбери проход на нужном этаже"));return}
-      start=makeStart(snap.node);picking=false;rebuild(true)
+      start=makeStart(snap.node);picking=false
+      rebuild(false,{autoFitSheets:false})
     }
   }
   const makeStart=index=>({id:'start',name:txt("Старт"),node:index,x:graph.nodes[index][0],y:graph.nodes[index][1],floor:graph.nodes[index][2]})

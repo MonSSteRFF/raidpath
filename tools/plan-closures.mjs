@@ -16,6 +16,8 @@ const parking=[
 
 export const sealedCorridor='M436 134H439V148H436Z'
 export function closures(id,floor){
+  // Thin slab lip behind the south wall of the upstairs medical corridor.
+  if(id==='lab'&&floor===2)return 'M195 529H253V533H195Z'
   if(id==='interchange'&&floor===0)return parking
   if(id==='icebreaker'&&floor===2)return sealedCorridor
   return ''

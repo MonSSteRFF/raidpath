@@ -30,16 +30,32 @@ export function botZones(m){
 // Multiple ellipses let the perimeter and connecting corridors remain viable.
 const hotspots={
   lab:[
+    // West end of the work floor, exposed from the dome and parking doors.
+    [1,195,337,52,101,.71],[1,199,254,36,47,.65],
+    [1,405,162,20,60,.77],[1,434,406,38,72,.72],
     [1,324,354,145,116,.98],[1,324,205,114,106,.98],[1,322,277,79,91,.98],
     [2,324,354,145,116,.96],[2,324,205,114,106,.97],[2,322,277,79,91,.96],
     [2,222,228,60,101,.88],[2,214,317,54,93,.78],
+    // Exposed balcony above the work area, then the open turn by servers.
+    [2,324,432,93,35,.89],[2,359,444,47,24,.82],
+    // Balcony, cafeteria and the more sheltered service loop to its east.
+    [2,412,204,26,105,.93],[2,406,263,31,42,.86],
+    [2,446,187,39,69,.49],[2,449,233,34,41,.42],
+    [2,423,144,63,19,.58],
     [0,317,526,71,55,.91],[1,317,520,59,46,.86],[2,317,519,52,43,.77]
   ],
   'streets-of-tarkov':[[1,254,594,52,61,.99],[1,319,589,31,76,.89],[1,226,550,48,18,.82],[1,192,603,42,19,.78],[1,230,640,48,20,.84]],
-  lighthouse:[[0,582,365,155,145,.88],[0,502,550,81,49,.92],[0,525,619,43,113,.75]],
+  lighthouse:[[0,582,365,155,145,.88],[0,502,550,81,49,.92],[0,525,619,43,113,.75],
+    [0,535,509,83,56,.95],[0,451,305,47,51,.88],[0,523,237,73,28,.86],[0,603,904,66,79,.91]],
   reserve:[[1,277,243,64,42,.69],[0,348,369,56,35,.76]],
   factory:[[1,298,293,99,114,.73]],woods:[[0,597,891,176,145,.94]],
-  customs:[[1,513,446,55,47,.88],[1,618,538,48,50,.65]],
+  customs:[
+    [1,513,446,55,47,.88],[1,618,538,48,50,.65],
+    // Exposed road by Skeleton, between both rooftop snipers.
+    [1,545,540,65,43,.89],
+    [1,787,456,103,92,.88],[1,748,496,75,72,.83],
+    [1,294,602,112,71,.88],[1,345,593,39,70,.83]
+  ],
   shoreline:[[1,749,885,55,55,.81],[1,787,616,109,45,.75]],
   interchange:[[1,435,468,68,61,.83],[1,545,529,37,43,.71]],
   'ground-zero':[[1,249,288,30,87,.8],[1,245,371,34,59,.8]],
@@ -157,21 +173,68 @@ export function dangerModel(m,geometry){
     }
     // A room sheltered from the atrium can sit directly above its red zone.
     // Soften the transition on the approach and preserve the exposed balcony.
-    if(m.id==='lab'){
+    if(['lab','customs','lighthouse'].includes(m.id)){
       const shelter=(x,y,a,b,cap)=>{
         for(let j=Math.floor((y-b)/dy);j<(y+b)/dy;j++)for(let i=Math.floor((x-a)/dx);i<(x+a)/dx;i++){
           const k=i+j*w,d=Math.hypot(((i+.5)*dx-x)/a,((j+.5)*dy-y)/b)
           if(d<1&&values[k]>cap)values[k]=cap+(values[k]-cap)*smoothStep((d-.7)/.3)
         }
       }
-      if(f===1)shelter(450,245,65,57,.16)
-      if(f===2){
-        shelter(324,175,76,45,.51)
-        for(let i=0;i<6;i++)for(const side of [-1,1]){
-          shelter(323+side*(28+i*7),194+i*9,20,19,.52)
+      if(m.id==='lighthouse'&&f===m.main){
+        // Bands of cover, not paths. All movement still needs a passage
+        // in the floor survey. Minefields are applied after cover.
+        const lane=(radius,cap,points)=>{
+          for(let k=1;k<points.length;k++){
+            const [x,y]=points[k-1],[u,v]=points[k]
+            const n=Math.ceil(Math.hypot(u-x,v-y)/(radius*.5))
+            for(let i=0;i<=n;i++)shelter(x+(u-x)*i/n,y+(v-y)*i/n,radius,radius,cap)
+          }
         }
-        shelter(319,367,43,38,.51)
-        shelter(451,200,55,72,.24)
+        // Ridge east of Lower Chalet, then the path below the cottages.
+        lane(18,.17,[[665,958],[687,906],[693,862],[684,817],[649,814]])
+        // South fence, warehouses 1–3, then the pipe trench.
+        lane(10,.21,[[708,579],[682,556],[497,556],[486,547],[486,488],[479,408]])
+        lane(13,.31,[[479,408],[472,384],[476,344],[486,338]])
+        lane(10,.21,[[486,338],[485,285],[550,280],[573,264]])
+        lane(12,.32,[[573,264],[590,256],[621,256],[624,274]])
+        lane(10,.22,[[624,274],[664,281],[695,294]])
+        lane(13,.31,[[695,294],[706,323],[704,357],[696,373]])
+        // Follow the west end of the fence to the gap beside the pipes.
+        lane(12,.18,[[696,373],[685,386],[685,409],[698,413],[699,542],[709,578]])
+      }
+      if(m.id==='customs'&&f===m.main){
+        // The bank below the bridge is screened from the construction AGS.
+        // The road deck and the New Gas forecourt remain exposed.
+        shelter(778,622,107,39,.14)
+        shelter(711,632,45,33,.21)
+        shelter(410,618,48,79,.16)
+        shelter(397,574,32,31,.22)
+      }
+      if(m.id==='lab'){
+        // The enclosed medical stair is separated from the elevator lobby.
+        if(f===1||f===2)shelter(346,501,17,17,.14)
+        if(f===1){
+          shelter(450,245,65,57,.16)
+          shelter(432,161,33,78,.30)
+          shelter(307,481,22,32,.21)
+          shelter(329,509,24,12,.35)
+        }
+        if(f===2){
+          shelter(324,175,76,45,.51)
+          for(let i=0;i<6;i++)for(const side of [-1,1]){
+            shelter(323+side*(28+i*7),194+i*9,20,19,.52)
+          }
+          shelter(319,367,43,38,.51)
+          shelter(440,193,16,60,.27)
+          shelter(510,198,28,92,.11)
+          shelter(492,261,40,16,.12)
+          shelter(462,279,17,23,.19)
+          shelter(455,130,80,13,.18)
+          // The back corridor connects both stairwells behind the med rooms.
+          shelter(226,521,151,15,.18)
+          shelter(309,522,53,16,.23)
+          shelter(325,484,20,36,.22)
+        }
       }
     }
     for(const [,z,ring] of data.hazards)if(z===f)footprint(ring,1,m.units>1.5?6*m.units:27)

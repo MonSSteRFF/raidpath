@@ -152,6 +152,25 @@ async function slab(m,f,body){
   const alpha=await sharp(img.pixels,{raw:{width:w,height:h,channels:4}}).extractChannel(3).blur(scale*m.units*(m.id==='lighthouse'?1.5:.7)).threshold(m.id==='lighthouse'?4:11).raw().toBuffer()
   return slab(contour(alpha,w,h),'#39484d','deck')
 }
+// Upper views only contain the landing in the survey. Carry the treads up
+// at the same world coordinates, without adding walkable floor in the void.
+function labFlights(ground,matrix){
+  const flights=[
+    [205,101,18,21],[205,235,19,20],[420,109,20,17],
+    [243,146,10,31],[393,146,10,31],[243,215,10,31],[393,215,10,31],
+    [99,305,20,18],[99,398,20,18],[199,294,12,31],[198,398,13,31],
+    [433,294,13,31],[433,398,13,31],[512,320,10,15],[512,386,10,17],
+    [348,451,10,15],[495,522,13,9]
+  ]
+  const clip=flights.map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('')
+  const stairs=ground.match(/<path class="stair(?:step)?"[^>]*>/g).join('').replaceAll('class="stair','class="flight')
+  return `<defs><clipPath id="flights">${clip}</clipPath></defs><g clip-path="url(#flights)"><g transform="matrix(${matrix.join(' ')})">${stairs}</g></g>`
+}
+function labMedicalStairs(){
+  return [[100,533],[344,498]].map(([x,y])=>
+    `<g transform="translate(${x} ${y})"><path class="flight" d="M0 0h8v11H0Z" fill="#417686" stroke="#a1def2" stroke-width=".65"/><path class="flightstep" d="M0 2H8M0 4H8M0 6H8M0 8H8M0 10H8" stroke="#c8ebf3" stroke-width=".5"/></g>`
+  ).join('')
+}
 for(const m of Object.values(maps)){
   if(process.argv.length>2&&!process.argv.includes(m.id))continue
   let s=fs.readFileSync('tools/data/pro-'+(aliases[m.id]||m.id)+'.svg','utf8')
@@ -165,6 +184,12 @@ for(const m of Object.values(maps)){
     const path=parts.includes(k)?extract(src,m):''
     let body=path?`<g transform="matrix(${matrix.join(' ')})">${path}</g>`:''
     if(k!=='ground')body=await slab(m,f,body)+body
+    // South doorway between the cafeteria and the east service passage.
+    if(m.id==='lab'&&f===2)body+='<path class="door" fill="#ffca78" d="M509.3 257h1.7v7h-1.7Z"/>'
+    if(m.id==='lab'&&f===2)body+=labFlights(extract(parts[parts.indexOf('ground')+1],m),matrix)
+    if(m.id==='lab'&&f>0)body+=labMedicalStairs()
+    // Building 2 at water treatment, above the south steps.
+    if(m.id==='lighthouse'&&!f)body+='<path class="door" fill="#f5ba66" stroke="#ffcd88" stroke-width=".14" d="M621.8 269.8h2.5v1.6h-2.5Z"/>'
     if(!body)throw Error('No geometry for '+m.id+' '+k)
     const file=wrap(m,'<!-- Geometry adapted from Tarkov Map Pro and tarkov.dev, CC BY-NC-SA 4.0. See docs/maps.md -->\n'+body)
     fs.writeFileSync(`public/assets/plan-${m.id}-${f}.svg`,file)

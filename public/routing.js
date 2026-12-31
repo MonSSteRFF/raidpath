@@ -27,8 +27,17 @@ export function prepare(m,graph) {
   for(const [a,b,stairs] of edges){
     const u=nodes[a], v=nodes[b]
     const len=Math.hypot((u[0]-v[0])/m.units,(u[1]-v[1])/m.units,stairs==null?0:m.id==='lab'?5:8)
-    adj[a].push([b,len,stairs])
-    adj[b].push([a,len,stairs])
+    // Equivalent movement cost around the recreation area. Sprinting
+    // through the tables and railing gaps or taking two flights is slower
+    // than using the aligned cafeteria doors. Keep actual metres separate.
+    let travel=len
+    if(m.id==='lab'){
+      const x=(u[0]+v[0])/2,y=(u[1]+v[1])/2
+      if(stairs!=null&&x>230&&x<410&&y>145&&y<245)travel+=4
+      else if(stairs==null&&u[2]===2&&x>=395&&x<456&&y>=145&&y<243)travel*=1.5
+    }
+    adj[a].push([b,len,stairs,travel])
+    adj[b].push([a,len,stairs,travel])
   }
   const level=masks?.map(({scale,bits})=>{
     const w=scale*m.width,h=scale*m.height,walk=decode(bits,w*h)
@@ -40,7 +49,7 @@ export function prepare(m,graph) {
     return visible(Math.round(x*scale),Math.round(y*scale),Math.round(u*scale),Math.round(v*scale))
   })
   const danger=level&&dangerModel(m,f=>level[f])
-  return {...graph,adj,cache:new Map(),clear,danger,resolution:m.units}
+  return {...graph,adj,cache:new Map(),clear,danger,resolution:m.units,travelCosts:m.id==='lab'}
 }
 // Optimisation cost and physical length are separate. Safety never inflates
 // the displayed distance or the stamina-based time estimate.
@@ -51,12 +60,13 @@ function weights(g){
   const penalty=r=>1+3*r*r+15*r**5
   g.costs=g.adj.map((edges,i)=>{
     const [x,y,f]=g.nodes[i]
-    return edges.map(([v,length,stairs])=>{
+    return edges.map(([v,length,stairs,travel=length])=>{
       const [u,w]=g.nodes[v]
-      const n=stairs!=null||g.portal?1:Math.max(1,Math.ceil(length/1.5))
+      // Short exposed gaps between rooms can be narrower than one metre.
+      const n=stairs!=null||g.portal?1:Math.max(1,Math.ceil(length/(g.resolution>1.5?.5:1.5)))
       let cost=(penalty(prices[i])+penalty(prices[v]))/2
       for(let j=1;j<n;j++)cost+=penalty(risk(x+(u-x)*j/n,y+(w-y)*j/n,f))
-      return length*cost/n
+      return travel*cost/n
     })
   })
   return g.costs
@@ -84,8 +94,8 @@ function dijkstra(graph,src,safe) {
     }
     if(dist[u]<cost)continue
     for(let i=0;i<adj[u].length;i++){
-      const [v,len]=adj[u][i]
-      const next=cost+(costs?costs[u][i]:len)
+      const [v,len,,travel=len]=adj[u][i]
+      const next=cost+(costs?costs[u][i]:travel)
       if(next>=dist[v])continue
       dist[v]=next;prev[v]=u
       let p=heap.length
@@ -151,6 +161,10 @@ export function orderStops(matrix, initial, terminal) {
   }
   let mask=end,last=0
   for(let i=1;i<n;i++)if(dp[end*n+i]+terminal[i]<dp[end*n+last]+terminal[last])last=i
+  // On a circuit both directions can be equally good. Keep the user's
+  // order if it is optimal, independent of floating point summation order.
+  const original=initial[0]+terminal[n-1]+matrix.slice(1).reduce((s,_,i)=>s+matrix[i][i+1],0)
+  if(original<=dp[end*n+last]+terminal[last]+1e-8)return matrix.map((_,i)=>i)
   const out=[]
   while(last>=0){
     out.unshift(last)
@@ -166,9 +180,9 @@ export function distanceLeft(route,finished){
   return route.steps.reduce((sum,s)=>s.stop&&!finished(s.stop)?sum+s.meters:sum,0)
 }
 function meters(g,row,a,b,safe){
-  if(!safe)return row.dist[b]
+  if(!safe&&!g.travelCosts)return row.dist[b]
   let length=0
-  for(let i=b;i!==a;i=row.prev[i])length+=g.adj[i].find(e=>e[0]===row.prev[i])[1]
+  for(let i=b;i!==a;i=row.prev[i])length+=g.adj[row.prev[i]].find(e=>e[0]===i)[1]
   return length
 }
 export function plan(graph, points, start=null, finish=null, mode='short') {
@@ -221,14 +235,29 @@ export function plan(graph, points, start=null, finish=null, mode='short') {
   return {stops,segments,steps,distance,cost,safe,exact:points.length<=16}
 }
 
+// The train by Customs depot lets you drop across the fence from the
+// warehouse side only. Test the actual crossing, including sub-cell links.
+function reverseDrop(x,y,u,v){
+  if(x<=u||x<237||u>243||Math.min(y,v)>442)return false
+  const side=(a,b)=>a-240.5+.14*(b-425)
+  const a=side(x,y),b=side(u,v)
+  return a>=0&&b<0&&y+(v-y)*a/(a-b)<=442
+}
+
 // Survey masks only include passages connected to the primary walk network.
 function makeGrid(m){
   const survey=surveys[m.base]
   if(!survey)return null
   const {w,h,masks}=survey,dx=m.width/w,dy=m.height/h
   const nodes=[],adj=[],index=new Int32Array(w*h*masks.length).fill(-1)
+  const customs=m.id==='customs'
   const link=(a,b,d,stair)=>{
     if(a<0||b<0)return
+    if(customs&&stair==null&&nodes[a][2]===m.main){
+      const [x,y]=nodes[a],[u,v]=nodes[b]
+      if(reverseDrop(x,y,u,v)){adj[b].push([a,d,stair]);return}
+      if(reverseDrop(u,v,x,y)){adj[a].push([b,d,stair]);return}
+    }
     adj[a].push([b,d,stair])
     adj[b].push([a,d,stair])
   }
@@ -257,6 +286,7 @@ function makeGrid(m){
   const detailed=fineSight(survey),baseCount=nodes.length
   linkPortals({survey,index,nodes,adj,link,units:m.units})
   function clear([x,y],[u,v],f){
+    if(customs&&f===m.main&&reverseDrop(x,y,u,v))return false
     const l=Math.floor(x/dx),r=Math.floor(u/dx),t=Math.floor(y/dy),b=Math.floor(v/dy)
     if(Math.min(l,r,t,b)<0||Math.max(l,r)>=w||Math.max(t,b)>=h||index[(f*h+t)*w+l]<0)return false
     return trace(l,t,r,b,(a,b,c,d)=>{

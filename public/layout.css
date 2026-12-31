@@ -42,7 +42,6 @@ body{background:var(--bg);color:#edf0f2;font:14px Golos,Arial,sans-serif}
 .goalThumb:hover img,.goalThumb:focus-visible img{outline:2px solid var(--accent)}
 .goalPhoto .goalThumb img{aspect-ratio:16/9;object-fit:cover}
 @media(max-width:520px){.goalGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.sideBottom .routeStyle{margin-bottom:10px}
 .goalPhoto img{display:block;width:100%;max-height:53dvh;object-fit:contain;background:#101315;border-radius:6px}
 .goalPhoto figcaption{margin-top:5px}
 .goalPhoto .flex{gap:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -136,6 +135,11 @@ footer button.mantine-UnstyledButton-root{color:#909ba1;font-size:12px}
 .mapQuest .objective .target{padding:6px 0}
 .mapQuest.hiddenQ .objectives{opacity:.6}
 .sideBottom{padding:13px 17px 17px;flex:none}
+.sideBottom .routeStyle{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:9px;color:var(--muted);font-size:13px}
+#routeStyle{height:30px;font-size:13px;font-weight:550;padding-inline:9px}
+#routeStyle .icon{transform:rotate(90deg)}
+#routeStyle[aria-pressed=true]{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--accent-tint)}
+#routeStyle:hover{border-color:var(--accent)}
 .sideBottom .tripStats{margin:0 0 12px;width:100%;padding:0;gap:5px;border:none}
 .sideBottom .tripStats .between{margin-bottom:0;font-size:12px;gap:3px 6px;flex-wrap:wrap}
 .sideBottom .tripStats .travelTime{color:var(--accent)}
@@ -348,6 +352,7 @@ body:has(#viewport.split) #sheetColumns{display:block;appearance:auto;padding:0 
   .sideBottom{max-height:49%;overflow:auto}
   #side[data-mode=steps] .sideBottom{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px}
   #side[data-mode=steps] .sideBottom :is(.routeStyle,.tripStats){margin:0}
+  .sideBottom .routeStyle>span{display:none}
   #side[data-mode=steps] .sideBottom :is(.routeWarning,.hint,button[data-action=route],.between){grid-column:1/-1}
   .sideBottom .tripStats .between:last-child{display:none}
   .sideBottom .tripStats .between{flex-direction:column;align-items:flex-end;gap:0}

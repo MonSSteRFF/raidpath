@@ -80,6 +80,41 @@ try{
   await shot('customs')
   await open('lab&floor=1&layers=&q=&route=1&via=153,183,1,0,A&via=542,375,1,0,B')
   await shot('lab')
+  // Two distant markers capture both pan and scale, independent of route order.
+  for(const split of [false,true]){
+    if(split)await open('lab&floor=split&sheets=1,2&layers=&q=&route=1&via=153,183,1,0,A&via=542,375,1,0,B')
+    await action('routeTab','steps')
+    await page.waitForSelector('.routeStep')
+    const surface=page.locator(split?'.sheet[data-level="1"]':'#viewport')
+    const anchors=()=>surface.locator('.pin.own').evaluateAll(pins=>pins.map(p=>{
+      const {x,y}=p.getBoundingClientRect()
+      return [x,y]
+    }).sort(([x],[y])=>x-y))
+    const box=await surface.boundingBox()
+    const x=box.x+box.width/2,y=box.y+box.height/2
+    if(!split){
+      await page.mouse.move(x,y)
+      await page.mouse.wheel(0,-100)
+      await page.mouse.down()
+      await page.mouse.move(x+55,y-30,{steps:5})
+      await page.mouse.up()
+      await page.waitForTimeout(180)
+    }
+    const before=await anchors()
+    assert.equal(before.length,2)
+    await action('start')
+    await page.waitForSelector('#viewport.picking')
+    assert.deepEqual(await anchors(),before)
+    await page.mouse.click(x,y)
+    await page.waitForSelector('#viewport:not(.picking)')
+    assert.ok(new URL(page.url()).searchParams.has('start'))
+    assert.deepEqual(await anchors(),before)
+    await action('start')
+    await page.waitForSelector('#viewport.picking')
+    await action('escape')
+    await page.waitForSelector('#viewport:not(.picking)')
+    assert.deepEqual(await anchors(),before)
+  }
   await open('lab&floor=2&q=&layers=&heat=1')
   await shot('up')
   await open('the-labyrinth&q=&layers=bosses&heat=1')

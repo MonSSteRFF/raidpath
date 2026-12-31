@@ -21,6 +21,8 @@ for(const m of Object.values(maps)){
   })
   if(m.id==='streets-of-tarkov')pairs.push([{x:256,y:201,floor:1},{x:423,y:531,floor:1}])
   if(m.id==='customs')pairs.push([{x:533,y:564,floor:1},{x:220,y:492,floor:1}])
+  if(m.id==='customs')pairs.push([{x:880,y:470,floor:1},{x:661,y:585,floor:1}])
+  if(m.id==='lighthouse')pairs.push([{x:654,y:1010,floor:0},{x:713,y:713,floor:0}])
   if(m.id==='factory')for(const [x,y,u,v] of [[165,212,135,220],[165,304,135,280],[400,234,388,220]]){
     pairs.push([{x,y,floor:1},{x:u,y:v,floor:3}])
   }
@@ -36,7 +38,8 @@ for(const m of Object.values(maps)){
   for(const [a,b] of pairs)for(const mode of ['short','safe']){
     const route=plan(graph,[{x:a.x,y:a.y,floor:a.floor},{x:b.x,y:b.y,floor:b.floor}],null,null,mode)
     assert.ok(route.distance>0&&Number.isFinite(route.distance),m.id)
-    if(m.id==='customs'&&a.x===533&&a.y===564&&mode==='short'){
+    // The sample set also has a different destination from this same start.
+    if(m.id==='customs'&&a.x===533&&a.y===564&&b.x===220&&b.y===492&&mode==='short'){
       const path=route.segments.filter(s=>s.floor===1).flatMap(s=>s.pts)
       assert.ok(path.some(([x,y])=>x>377&&x<391&&y>573&&y<581),'Customs railway underpass')
       assert.ok(path.some(([x,y])=>x>227&&x<233&&y>524&&y<531),'Depot south entrance')

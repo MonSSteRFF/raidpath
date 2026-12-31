@@ -153,7 +153,7 @@
 @media(max-width:780px){#viewport.split.multi~.surveyHint{display:none}}
 
 #riskScale:not([hidden]){position:absolute;right:14px;bottom:15px;display:flex;align-items:center;gap:8px;pointer-events:none;background:#101517e8;border:1px solid #ffffff24;border-radius:6px;padding:7px 10px;color:#dce1e1;font:12px Golos}
-#riskScale i{width:88px;height:7px;background:linear-gradient(90deg,#20c98a,#fed233,#ff3334);border-radius:4px}
+#riskScale i{width:88px;height:7px;border-radius:4px}
 #riskScale b{margin-right:3px}
 #riskScale em{width:9px;height:9px;border-radius:50%;background:#b26cff;margin-left:4px}
 .pin[data-stair].inZone{outline:2px solid #fff;box-shadow:0 0 0 6px #62beff66,0 0 18px 6px #62beff77}

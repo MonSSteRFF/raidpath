@@ -15,8 +15,11 @@ export function planMask(m,floor){
   // gates. Each stroke is confined to the width of the corresponding opening.
   const openings=lab?[
     'M486 166V177 M485 253V271 M556 470V485 M470 115H491 M290 357V364 M357 358V364',
-    'M63 174H77 M600 354H614 M245 363L253 361 M140 521H149 M189 518H201',
-    ''
+    // The lines across the medical corridor and its low fixtures leave
+    // a continuous central lane from the blue room to the medical stairs.
+    'M63 174H77 M600 354H614 M245 363L253 361 M122 520H326',
+    // Low fixtures on the upper medical corridor leave the centre open.
+    'M177 520H278'
   ]:[]
   const closed=closures(m.id,floor)
   let svg=plan.replace(/<path class="([\w-]+)"[^>]*>/g,(path,layer)=>{

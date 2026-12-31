@@ -157,7 +157,7 @@ function Route({map,route,chosen,custom,start,finish,pending,counts,skipped,omit
       })}
     </NativeSelect>
     {!!route&&<>
-      <div className="caption">{!pending.length?(omitted.length?txt("Нет оставшихся целей на пути"):txt("Все цели выполнены")):route.distance===0?txt("Укажи старт или выход, чтобы рассчитать путь"):goals(pending.length)+' · '+(route.guided?(guide?`${txt("Борей · этап")} `+chapter:txt("Билет · южный обход")):route.safe?txt("С обходом опасных зон PvE"):route.exact===false?txt("Приближённый порядок"):map.estimated?txt("Порядок по расстоянию"):txt("Кратчайший путь по схеме"))}</div>
+      <div className="caption">{!pending.length?(omitted.length?txt("Нет оставшихся целей на пути"):txt("Все цели выполнены")):route.distance===0?txt("Укажи старт или выход, чтобы рассчитать путь"):goals(pending.length)+' · '+(route.guided?(guide?`${txt("Борей · этап")} `+chapter:txt("Билет · южный обход")):route.safe?txt("С обходом опасных зон PvE"):route.exact===false?txt("Приближённый порядок"):map.estimated?txt("Порядок по расстоянию"):map.id==='lab'?txt("С учётом лестниц и узких проходов"):txt("Кратчайший путь по схеме"))}</div>
       <div className="stepList" key={chapter}>{route.steps.map((s,i)=>{
         if(!s.stop)return <Plain className={'stairStep'+(finished(s.target)?' completed':'')} key={i} data-action="step" data-id={i}>
           <Icon name={s.to>s.floor?'arrow-up':'arrow-down'} size={16}/> {map.stairs[s.stairs][6]} → {map.floors[s.to]}
@@ -199,6 +199,18 @@ function Route({map,route,chosen,custom,start,finish,pending,counts,skipped,omit
   </div>
 }
 
+function RouteStyle({mode}){
+  const safe=mode==='safe'
+  const shortest=txt("Самый короткий"),safest=txt("Самый сейвовый")
+  return <div className="routeStyle">
+    <span>{txt("Тип маршрута")}</span>
+    <Button id="routeStyle" size="compact-sm" variant="default" data-action="mode" data-id={safe?'short':'safe'}
+      aria-pressed={safe} title={'→ '+(safe?shortest:safest)} rightSection={<Icon name="arrow-down-up" size={14}/>}>
+      {safe?safest:shortest}
+    </Button>
+  </div>
+}
+
 export function Panel(props){
   const {tab,map,pending,routing,time,meters,profile,route,pace,chosen,done,graphReady}=props
   return <>
@@ -212,9 +224,7 @@ export function Panel(props){
       <Tabs.Panel value="steps"><Route {...props}/></Tabs.Panel>
     </Tabs>
     <div className="sideBottom">
-      {tab==='steps'&&<NativeSelect id="routeStyle" className="routeStyle" aria-label={txt("Тип маршрута")}
-        value={props.mode} onChange={e=>props.action('mode',e.currentTarget.value)}
-        data={[{value:'short',label:txt("Самый короткий")},{value:'safe',label:txt("Самый сейвовый")}]}/>}
+      {tab==='steps'&&<RouteStyle mode={props.mode}/>}
       {time&&<Plain className="tripStats" data-action="pace" aria-haspopup="dialog" title={txt("Расчёт времени и настройки темпа")}>
         <span className="between"><span className="distance">{meters}</span><strong className="travelTime">≈ {duration(time.seconds)}</strong></span>
         <span className="between"><span>{profile}</span><span>{pace.reserve?`${txt("С запасом")} `+duration(time.budget):txt("Настроить темп")}</span></span>

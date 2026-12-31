@@ -21,6 +21,78 @@ test('Диагональ не срезает угол стены, в прямо�
 })
 
 const load=id=>prepare(maps[id],JSON.parse(readFileSync('public/assets/'+id+'.graph.json')))
+test('Лаба · прямой медблок, закрытый обход, проходы у кафетерия',()=>{
+  const g=load('lab')
+  const at=(x,y,floor)=>({x,y,floor,...nearestPassage(g,x,y,floor)})
+  const blue=at(133,503,1),black=at(303,487,1),green=at(312,465,2)
+  const south=at(460,313,2),security=at(398,119,2)
+  const path=(a,b,mode='safe')=>plan(g,[b],a,null,mode).segments
+  assert.ok(g.clear([123,520],[320,520],1))
+  assert.ok(!g.clear([231,520],[231,502],1))
+  assert.ok(!g.clear([211,531],[237,531],2))
+  assert.ok(path(blue,black,'short').every(s=>s.floor===1))
+  const down=path(green,black)
+  assert.deepEqual(down.map(s=>s.floor),[2,1])
+  assert.ok(down[0].pts.every(([,y])=>y>460))
+  const {risk}=g.danger
+  assert.ok(risk(410,200,2)>.85&&risk(463,200,2)>.4&&risk(508,200,2)<.15)
+  for(const back of [false,true]){
+    const med=back?path(black,blue):path(blue,black)
+    assert.deepEqual(med.map(s=>s.floor),[1,2,1])
+    assert.ok(med[1].pts.some(([x,y])=>x<110&&y>530))
+    assert.ok(med[1].pts.every(([,y])=>y>=498))
+    for(const mode of ['short','safe']){
+      const legs=back?path(security,south,mode):path(south,security,mode)
+      assert.equal(legs.length,1)
+      const mid=legs[0].pts.filter(([,y])=>y>155&&y<230)
+      assert.ok(mid.length>0&&mid.every(([x])=>mode==='safe'?x>495:x>455&&x<470))
+      for(const {displayPts:pts,floor} of legs.concat(med)){
+        for(let i=1;i<pts.length;i++)assert.ok(g.clear(pts[i-1],pts[i],floor))
+      }
+    }
+  }
+})
+
+test('Маяк · тропа над Нижним шале и обход очистных по периметру',()=>{
+  const g=prepare(maps.lighthouse),at=(x,y)=>({x,y,floor:0})
+  const stops=[at(475,372),at(616,259),at(701,328)]
+  const route=plan(g,stops,at(654,1010),at(879,877),'safe')
+  assert.equal(route.direct,false)
+  assert.deepEqual(route.stops.slice(1,-1),stops)
+  const [approach,north,east,returnLeg]=route.segments.map(s=>s.pts)
+  assert.ok(approach.some(([x,y])=>x>680&&x<701&&y>850&&y<900))
+  assert.ok(approach.every(([x,y])=>y<850||y>950||x>655))
+  assert.ok(approach.some(([x,y])=>x>540&&x<580&&y>550&&y<566))
+  assert.ok(approach.every(([x,y])=>y<465||y>545||x<495||x>680))
+  assert.ok(north.every(([x,y])=>x>463&&y>245))
+  assert.ok(north.some(([x,y])=>x>502&&x<550&&y>270&&y<288))
+  assert.ok(east.some(([x,y])=>x>619&&x<627&&y>268&&y<276))
+  assert.ok(returnLeg.every(([x,y])=>y>310&&x>680))
+  assert.ok(returnLeg.some(([x,y])=>y>418&&y<530&&x>688&&x<710))
+})
+
+test('Таможня · односторонний проход у Депо, нижняя переправа и обход Новой АЗС',()=>{
+  const g=prepare(maps.customs)
+  const at=(x,y,floor=1)=>({x,y,floor})
+  const path=(a,b,mode='safe')=>{
+    const route=plan(g,[],a,b,mode)
+    assert.ok(!route.direct&&Number.isFinite(route.distance))
+    return route.segments.filter(s=>s.floor===1).flatMap(s=>s.pts)
+  }
+  const left=at(193,427),right=at(290,433)
+  for(const mode of ['short','safe']){
+    assert.ok(path(left,right,mode).every(([,y])=>y<442))
+    assert.ok(path(right,left,mode).some(([,y])=>y>460))
+  }
+  const bank=at(880,470),road=at(661,585)
+  for(const pts of [path(bank,road),path(road,bank)]){
+    assert.ok(pts.some(([x,y])=>x>760&&x<780&&y>600&&y<625))
+    assert.ok(!pts.some(([x,y])=>x>735&&x<814&&y<560))
+  }
+  const approach=path(at(525,754,3),at(500,449,2))
+  assert.ok(approach.some(([x,y])=>x>380&&x<447&&y>575&&y<635))
+  assert.ok(!approach.some(([x,y])=>x<370&&y>555&&y<650))
+})
 test('Развязка · закрытые секции паркинга не входят в граф, лестницы и цели остаются доступны',()=>{
   const m=maps.interchange,g=load(m.id)
   for(const p of [[240,437],[423,535],[360,380],[520,540],[465,370],[640,421]]){

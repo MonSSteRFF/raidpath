@@ -28,7 +28,11 @@ export function sample(m,f,w,h){
   })
   // The bridge is marked as a danger zone. Keep the actual deck along the
   // causeway available for quests that require access to the island.
-  if(m.id==='lighthouse'&&!f)src=src.replace('</svg>','<path d="M197 1507L260 1519L340 1516L400 1515" stroke="white" fill="none" stroke-width="6"/></svg>')
+  if(m.id==='lighthouse'&&!f){
+    // Ridge trail east of Lower Chalet.
+    const trail='M691 860L694 852'
+    src=src.replace('</svg>',`<path d="M197 1507L260 1519L340 1516L400 1515" stroke="white" fill="none" stroke-width="6"/><path d="${trail}" stroke="white" fill="none" stroke-width="2"/></svg>`)
+  }
   // Ticket opens the starting house and checkpoint, then drains the pump station.
   // Retain the narrow stair between the tanks and the pump room.
   if(m.id==='terminal')src=src.replace('</svg>','<path d="M667 894L679 891L692 887M235 802L238 808L246 810H284V812 M285 779L281.2 782V787L286 790 M292.5 135L293.6 140L294 143" stroke="white" fill="none" stroke-width="4"/></svg>')
@@ -40,7 +44,12 @@ export function sample(m,f,w,h){
   if(m.id==='woods')src=src.replace('</svg>','<path d="M896 492L893 492L890 494L887 494" stroke="white" fill="none" stroke-width="1"/></svg>')
   // The tracks and rail cars cross the Customs road on an overpass.
   // Keep the lane below the span open between its supporting walls.
-  if(m.id==='customs'&&f===m.main)src=src.replace('</svg>','<path d="M377 576.5L391 578.3" stroke="white" fill="none" stroke-width="3"/></svg>')
+  if(m.id==='customs'&&f===m.main){
+    // Narrow crossings below the main bridge meet on the island. Water
+    // underneath the two spans otherwise separates both banks.
+    const lane='M377 576.5L391 578.3 M750 616L771 616 M778 608L795 611'
+    src=src.replace('</svg>',`<path d="${lane}" stroke="white" fill="none" stroke-width="3"/></svg>`)
+  }
   // The small watchtower has a narrower landing than one sample cell.
   if(m.id==='customs'&&f===2)src=src.replace('</svg>','<circle cx="124" cy="577" r="2.8" fill="red"/></svg>')
   if(m.id==='factory'){

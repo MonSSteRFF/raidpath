@@ -19,6 +19,14 @@ export function smoothStep(x){
   return t*t*(3-2*t)
 }
 
+// Continuous colour stops. Keep the legend and the rendered field in sync.
+const colours=[
+  [26,197,143],[62,214,124],[125,218,87],[198,219,65],[255,211,52],
+  [255,167,42],[255,121,34],[255,74,40],[255,36,52]
+]
+export const heatGradient='linear-gradient(90deg,'+colours.map(c=>'rgb('+c.join(',')+')').join(',')+')'
+const critical=[162,68,255]
+
 // Average scalar exposure before applying colour. Blurring RGBA directly
 // mixes red and green into brown, and treats walls like safe cells.
 export function heatRaster({values,w,h,dx,dy},units){
@@ -52,10 +60,10 @@ export function heatRaster({values,w,h,dx,dy},units){
   for(let i=0;i<mass.length;i++){
     if(weight[i]<.001)continue
     const r=mass[i]/weight[i],k=4*i
-    const violet=Math.max(0,(r-1)/.36),risk=Math.min(r,1)
-    pixels[k]=26+229*Math.min(1,risk*2)-93*violet
-    pixels[k+1]=211-175*Math.max(0,2*risk-1)+32*violet
-    pixels[k+2]=137-85*Math.min(1,2*risk)+203*violet
+    const level=Math.max(0,Math.min(1,r))*(colours.length-1)
+    const j=Math.floor(level),from=colours[j],to=colours[j+1]||critical
+    const mix=r>1?Math.min(1,(r-1)/.36):level-j
+    for(let c=0;c<3;c++)pixels[k+c]=from[c]+(to[c]-from[c])*mix
     pixels[k+3]=(66+94*r)*weight[i]*(2-weight[i])
   }
   return {pixels,width,height,left,top,sx:dx*step,sy:dy*step}

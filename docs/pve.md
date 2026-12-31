@@ -20,7 +20,7 @@ The [PvE update](https://steamdb.info/patchnotes/25753588/) and [map-by-map anal
 
 | Location | Higher exposure considered by the planner |
 | --- | --- |
-| [The Lab](https://escapefromtarkov.party/en/guides/the-lab-guide/) | The work and recreation areas, upper walkways and medical elevator. The conference room and manager’s office carry moderate risk. The cafeteria side and lecture hall offer more cover. |
+| [The Lab](https://escapefromtarkov.party/en/guides/the-lab-guide/) | The balcony faces the recreation area. The cafeteria offers some cover and the service corridor to its east offers more. The enclosed medical stairs and upper corridor bypass the exposed elevator lobby. |
 | [Interchange](https://www.gamepur.com/GUIDES/ESCAPE-FROM-TARKOV-INTERCHANGE-GUIDE) | Central retail galleries, escalators and possible Killa areas. The garage can provide an alternative. |
 | [Customs](https://diamondlobby.com/escape-from-tarkov/where-to-find-scavs-customs-eft/) | Rooftop snipers, stronghold weapons, Dorms and gas station spawns. |
 | [Woods](https://www.reddit.com/r/EscapeFromTarkovPvE/comments/1x56orn/quest_help_any_tips_on_how_you_approach_sawmill/) | Sawmill, Shturman’s patrol areas, Sniper Rock and open crossings. |
@@ -36,3 +36,9 @@ The [PvE update](https://steamdb.info/patchnotes/25753588/) and [map-by-map anal
 | [End of the Line](https://outputlag.com/guides/tarkov-end-of-the-line/) | Depot, laboratory corridors and Povodyr’s area. |
 
 The outlines and exposure values are planning aids. A locked door still requires its key and a mission event can change which passages are available.
+
+On Customs, the crossings below the main bridge and the approach east of New Gas have more cover. The rail fence near the depot can only be crossed from left to right on the map. This restriction applies in both modes.
+
+On Lighthouse, the safer approaches follow the ridge east of Lower Chalet and the perimeter of water treatment. The warehouses, south fence and pipes provide cover. The route follows gaps in the fences and still accounts for mines.
+
+On The Lab, both modes allow extra travel time for the recreation stairs and tight gaps among the tables. The distance shown is the physical path length. The safe route also samples exposure every half metre or less along each corridor. The nine colours in the legend blend continuously.
