@@ -2,11 +2,18 @@ import {txt} from './i18n.js'
 import {drawLabels} from './drawing.js'
 import {heatRaster} from './heat.js'
 import {blocked} from './blocked.js'
-import {project} from './projection.js'
+import {project,clockwise} from './projection.js'
 import {floorLabel,notify} from './shared.js'
 
 export const scene='<canvas class="planDrawing" aria-hidden="true"></canvas><canvas class="paths" aria-hidden="true"></canvas><div class="pins"></div>'
 const colors={goal:'#f4eedc',gold:'#ffbc5f',violet:'#b79aff',blue:'#64baff',mint:'#54d9a4',rose:'#ff868d',orange:'#fa9257',gray:'#b7c0c6'}
+function positionPlan(ctx,map,tx,ty,zoom){
+  ctx.translate(tx,ty)
+  if(clockwise(map)){
+    ctx.translate(map.height*zoom,0)
+    ctx.rotate(Math.PI/2)
+  }
+}
 const icons=new Map()
 const sprite=fetch('./assets/icons.svg').then(r=>r.text()).then(xml=>{
   const doc=new DOMParser().parseFromString(xml,'image/svg+xml')
@@ -101,11 +108,7 @@ export function renderer(map,refresh,schedule,overlay){
       const canvas=base.querySelector('.planDrawing'),ctx=surface(canvas,frame)
       if(ready){
         ctx.save()
-        ctx.translate(tx,ty)
-        if(map.id==='interchange'){
-          ctx.translate(map.height*zoom,0)
-          ctx.rotate(Math.PI/2)
-        }
+        positionPlan(ctx,map,tx,ty,zoom)
         for(const [i,img] of plans.entries()){
           ctx.globalAlpha=i===0&&plans.length>1?(map.id==='interchange'?.56:.14):1
           ctx.drawImage(img,0,0,map.width*zoom,map.height*zoom)
@@ -175,11 +178,7 @@ function paintBlocked(ctx,map,{floor,tx,ty,zoom}){
     hatch=ctx.createPattern(tile,'repeat')
   }
   ctx.save()
-  ctx.translate(tx,ty)
-  if(map.id==='interchange'){
-    ctx.translate(map.height*zoom,0)
-    ctx.rotate(Math.PI/2)
-  }
+  positionPlan(ctx,map,tx,ty,zoom)
   const factor=zoom/scale
   ctx.scale(factor,factor)
   hatch.setTransform(new DOMMatrix().scale(1/factor))
@@ -202,11 +201,7 @@ function paintHeat(ctx,m,view,model){
     return data.texture={layer,left,top,sx,sy}
   }
   ctx.save()
-  ctx.translate(tx,ty)
-  if(m.id==='interchange'){
-    ctx.translate(m.height*zoom,0)
-    ctx.rotate(Math.PI/2)
-  }
+  positionPlan(ctx,m,tx,ty,zoom)
   ctx.imageSmoothingEnabled=true
   ctx.imageSmoothingQuality='high'
   const draw=z=>{

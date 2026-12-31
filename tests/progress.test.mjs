@@ -6,16 +6,18 @@ import {photosFor} from '../ui/photos.js'
 import {prepare,plan,distanceLeft} from '../public/routing.js'
 import {project,unproject,dimensions} from '../public/projection.js'
 
-test('Развязка повёрнута на 90° по часовой стрелке, координаты сохранённых точек обратимы',()=>{
-  const m=maps.interchange
-  assert.deepEqual(dimensions(m),[m.height,m.width])
-  assert.deepEqual(project(m,0,0),[m.height,0])
-  assert.deepEqual(project(m,m.width,0),[m.height,m.width])
-  assert.deepEqual(project(m,0,m.height),[0,0])
+test('Развязка и Ледокол повёрнуты на 90° по часовой стрелке, координаты сохранённых точек обратимы',()=>{
+  const rotated=[maps.interchange,maps.icebreaker]
+  for(const m of rotated){
+    assert.deepEqual(dimensions(m),[m.height,m.width])
+    assert.deepEqual(project(m,0,0),[m.height,0])
+    assert.deepEqual(project(m,m.width,0),[m.height,m.width])
+    assert.deepEqual(project(m,0,m.height),[0,0])
+  }
   for(const map of Object.values(maps)){
     for(const p of map.quests.flatMap(q=>q.points).filter(p=>!p.unlocated)){
       const pair=project(map,p.x,p.y)
-      if(map!==m)assert.deepEqual(pair,[p.x,p.y])
+      assert.deepEqual(pair,rotated.includes(map)?[map.height-p.y,p.x]:[p.x,p.y])
       const [x,y]=unproject(map,...pair)
       assert.ok(Math.hypot(x-p.x,y-p.y)<1e-8)
     }

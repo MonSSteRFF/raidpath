@@ -75,7 +75,9 @@ export function sheetResize(viewport,m,refresh){
   const portrait=()=>matchMedia('(max-width:690px) and (orientation:portrait)').matches
   let current='',handles=[],size,cols,rows,area,key
   const init=()=>{
-    const preferred=portrait()?n>4?2:1:n<=3?n:m.id==='icebreaker'?3:Math.ceil(Math.sqrt(n))
+    const preferred=m.id==='icebreaker'?
+      Math.min(n,7,Math.max(1,Math.floor(viewport.clientWidth/145))):
+      portrait()?n>4?2:1:n<=3?n:Math.ceil(Math.sqrt(n))
     cols=clamp(Number(get(columnKey(),preferred)),1,n)
     rows=Math.ceil(n/cols)
     key='split-'+m.id+'-'+cols+(n===m.floors.length?'':'-'+n)

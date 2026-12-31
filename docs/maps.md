@@ -22,7 +22,7 @@ The site and Windows app ship with the generated files. No live map service is r
 
 The checked-in WebP layers provide floor outlines. Detailed fallback contours also use local level-five tarkov.dev tiles in `tools/data/tiles/{layer}_5_{x}_{y}.png` for the Customs underground and fourth floor and the upper Reserve floors. The source snapshots and tile cache are excluded from Git. Run `npm run plans` with these inputs present, or supply location IDs to `node tools/blueprints.mjs` and `node tools/survey.mjs` to update individual locations.
 
-The generator extracts only path data. It registers the plans using common landmarks, traces additional floor outlines, quantizes polygons, and applies a new drawing order, palette, symbols and labels. Doorways are amber and stairs are blue. Legacy Icebreaker waypoints rotate into the horizontal deck view on load. The planner banners are original AI-generated illustrations.
+The generator extracts only path data. It registers the plans using common landmarks, traces additional floor outlines, quantizes polygons, and applies a new drawing order, palette, symbols and labels. Doorways are amber and stairs are blue. Icebreaker and Interchange display a 90° clockwise rotation. Icebreaker links keep the horizontal survey coordinates, so older waypoints still open on the same deck. The planner banners are original AI-generated illustrations.
 
 ## Routing
 

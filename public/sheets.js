@@ -38,8 +38,8 @@ export function floorSheets(viewport,map,refresh,release,params){
     }
   }
   function bounds(level){
-    if(!mall)return map.bounds?.[level]||[...map.center,...map.fit]
-    const [x,y,w,h]=[[473,558,947,1128],[425,435,605,379],[423,505,294,173]][level]
+    const [x,y,w,h]=mall?[[473,558,947,1128],[425,435,605,379],[423,505,294,173]][level]:
+      map.bounds?.[level]||[...map.center,...map.fit]
     return [...project(map,x,y),...dimensions(map,w,h)]
   }
   function align(source){

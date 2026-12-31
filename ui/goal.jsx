@@ -1,4 +1,5 @@
 import {txt} from './i18n.js'
+import {clockwise} from './projection.js'
 import {useLayoutEffect,useRef,useState} from 'react'
 import {Button,Checkbox} from '@mantine/core'
 import {floorLabel} from './shared.js'
@@ -119,7 +120,7 @@ function AccessPlan({map,point:p}){
     img.onload=()=>{
       const zoom=Math.max(2.2,12/map.units)
       ctx.translate(canvas.width/2,canvas.height/2)
-      if(map.id==='interchange')ctx.rotate(Math.PI/2)
+      if(clockwise(map))ctx.rotate(Math.PI/2)
       ctx.drawImage(img,-p.x*zoom,-p.y*zoom,map.width*zoom,map.height*zoom)
       ctx.strokeStyle='#11191c'
       ctx.lineWidth=9
