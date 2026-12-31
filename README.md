@@ -17,6 +17,7 @@
 
 - Search quests across **14 locations**. Mark a whole quest complete or track individual objectives and kills. Hide completed quests in search without changing your raid plan.
 - Browse each quest’s [photo gallery](docs/quest-photos.md). Drag the card to compare a screenshot with the map while you move around.
+- Open [door and switch photos](docs/access-photos.md), add a stop and mark it complete. A close-up of the floor plan appears when a photo is unavailable.
 - Choose the shortest route or use the [PvE heatmap](docs/pve.md) to plan a quieter approach around boss areas, sniper positions and open ground.
 - Completed stops and the paths leading to them turn green. Reopen the route to plan around the remaining stops.
 - Use the minus button to skip a stop without changing its progress. Restore it from the list below the route.
@@ -24,7 +25,7 @@
 - Choose which floors to show side by side. Hide a floor without removing its stops, then reopen it from the layers menu. Pan and zoom together or unlock each view.
 - Filter loot, locked doors, boss areas, and transits without leaving a route. Search for `UNTAR` to find season tasks.
 - Follow [The Ticket on Terminal](https://monssterff.github.io/raidpath/?map=terminal&q=ticket-route&route=1) in story order, or track the base quest separately.
-- Explore all 13 decks of [Icebreaker](https://monssterff.github.io/raidpath/?map=icebreaker&q=boreas-route&raid=1&route=1) with a five-part Boreas walkthrough.
+- Explore all 13 decks of [Icebreaker](https://monssterff.github.io/raidpath/?map=icebreaker&q=boreas-route&raid=1&route=1) with a five-part Boreas walkthrough (beta).
 - Share your plan with a link. Progress and preferences stay on your device.
 
 | Quest planner | The Lab · Three floors |
@@ -39,7 +40,7 @@
 
 ### Run locally
 
-The interface is in Russian. Open the [web app](https://monssterff.github.io/raidpath/) or run `npm start` with Node.js 22+ and visit [localhost](http://127.0.0.1:4173/).
+Use the language switch in the top right to choose Russian or English. Open the [web app](https://monssterff.github.io/raidpath/) or run `npm start` with Node.js 22+ and visit [localhost](http://127.0.0.1:4173/).
 
 For a standalone Windows build, run `.\Build.ps1` with Rust MSVC and Visual Studio Build Tools. The resulting `RaidPath.exe` embeds the site and maps, uses WebView2, and runs offline. [Build notes and credits](docs/credits.md)
 

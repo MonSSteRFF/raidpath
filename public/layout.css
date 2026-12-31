@@ -1,6 +1,9 @@
 body{background:var(--bg);color:#edf0f2;font:14px Golos,Arial,sans-serif}
 :root{--accent-tint:color-mix(in srgb,var(--accent) 11%,var(--bg));--accent-hover:color-mix(in srgb,var(--accent),white 16%)}
 #header .top{gap:26px}
+#header .language{font:600 13px Golos,sans-serif;color:var(--accent);height:32px;min-width:30px;padding:0 4px;border-radius:4px}
+#header .language:hover{background:#ffffff12}
+@media(max-width:520px){.home #header .rightActions{gap:2px}.home #header .brand b{display:none}}
 #header nav{margin-left:20px;gap:24px}
 #header nav button{height:100%;font-size:14px}
 #header .rightActions{gap:10px}

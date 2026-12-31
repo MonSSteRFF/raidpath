@@ -1,0 +1,865 @@
+{
+  "interchange": {
+    "keys": {
+      "Пропуск на объект 14-4 KORD на имя Аршавина К. (востановленный)": [
+        "./assets/access-04c6e18b974295.webp",
+        "./assets/access-329cbc09fd703c.webp",
+        "./assets/access-dc64d03da1e165.webp"
+      ],
+      "Ключ от подсобки на электрической подстанции": [
+        "./assets/access-2bf8cebd296b7b.webp"
+      ],
+      "Ключ от убежища Злыдня": [
+        "./assets/access-dc746c8965bd94.webp",
+        "./assets/access-973b89bb386c3d.webp"
+      ],
+      "Ключ от аптеки НекрусФарм": [
+        "./assets/access-851e7629a6e72d.webp",
+        "./assets/access-67d94ef4feee92.webp",
+        "./assets/access-ae7fb47e5033ad.webp"
+      ],
+      "Ключ от офиса службы логистики OLI": [
+        "./assets/quest-logistics-door.webp",
+        "./assets/quest-logistics-entry.webp",
+        "./assets/access-cdfb67a2166aba.webp"
+      ],
+      "Ключ от подсобки OLI": [
+        "./assets/access-185b7313432da9.webp",
+        "./assets/access-7e05c41cd7da87.webp"
+      ],
+      "Ключ от офиса администрации OLI": [
+        "./assets/access-e6c60bf5a6d7c6.webp",
+        "./assets/quest-logistics-entry.webp",
+        "./assets/access-93841aa13795da.webp"
+      ],
+      "Ключ от медицинского центра службы МЧС": [
+        "./assets/access-4cc258e402fc77.webp",
+        "./assets/access-8367eb775b5ffd.webp",
+        "./assets/access-ea9d7bb43a5797.webp"
+      ],
+      "Ключ от наружной двери Kiba Arms": [
+        "./assets/access-44fd1080a2f2f5.webp",
+        "./assets/access-7a06b1fe5880e6.webp"
+      ],
+      "Ключ-карта от Объекта #11SR": [
+        "./assets/quest-safe-door.webp",
+        "./assets/access-9c459ead252bb1.webp",
+        "./assets/access-fe728a003375e5.webp"
+      ],
+      "Ключ-карта от Объекта #21WS": [
+        "./assets/quest-case-door.webp",
+        "./assets/access-c4823301a4949d.webp"
+      ],
+      "Ключ от внутренней двери Kiba Arms": [
+        "./assets/access-7a06b1fe5880e6.webp",
+        "./assets/access-44fd1080a2f2f5.webp",
+        "./assets/access-392b055ce2f624.webp"
+      ],
+      "Ключ от медицинского склада в УЛЬТРА": [
+        "./assets/access-4907bc32ce5190.webp",
+        "./assets/access-13976532f26125.webp",
+        "./assets/access-792f26354e5f2a.webp"
+      ]
+    },
+    "switches": {
+      "Активация #11SR": [
+        "./assets/access-fe728a003375e5.webp"
+      ],
+      "Сейф-комната": [
+        "./assets/quest-safe-door.webp",
+        "./assets/access-9c459ead252bb1.webp"
+      ],
+      "Рычаг контейнера": [
+        "./assets/access-9c459ead252bb1.webp"
+      ]
+    }
+  },
+  "lab": {
+    "keys": {
+      "Ключ от офиса управляющего в TerraGroup Labs": [
+        "./assets/access-20685870fe52c4.webp",
+        "./assets/access-4efe4aff1e8296.webp"
+      ],
+      "Оружейная тест-зона · Ключ от оружейной тест-зоны в TerraGroup Labs": [
+        "./assets/access-449601cbb2cb2d.webp",
+        "./assets/access-0383a921642f73.webp",
+        "./assets/access-a8c153b9e61889.webp"
+      ],
+      "Ключ админа": [
+        "./assets/access-2f0dcd5e7bda62.webp",
+        "./assets/access-83277f36e75820.webp"
+      ],
+      "Ключ от кладовой арсенала охраны в TerraGroup Labs": [
+        "./assets/access-6ab86a4fcf8f03.webp"
+      ],
+      "Ключ-карта с синей маркировкой": [
+        "./assets/quest-photo-1ae02b77ba6912.webp",
+        "./assets/access-f5697eba563571.webp"
+      ],
+      "Ключ-карта TerraGroup Labs (Красная)": [
+        "./assets/access-1f58b25ed9eb41.webp"
+      ],
+      "Ключ-карта TerraGroup Labs (Зеленая)": [
+        "./assets/access-4cad6e0e7e063b.webp",
+        "./assets/access-3e7a9fe57df0c5.webp"
+      ],
+      "Ключ-карта TerraGroup Labs (Желтая)": [
+        "./assets/access-fbe5bb064a98a2.webp",
+        "./assets/access-a08c0daa9b5b22.webp"
+      ],
+      "Ключ-карта TerraGroup Labs (Синяя)": [
+        "./assets/access-552d9e803d9984.webp"
+      ],
+      "Ключ-карта TerraGroup Labs (Фиолетовая)": [
+        "./assets/access-74f946908c7d0f.webp",
+        "./assets/access-f1ffe107fcfd61.webp"
+      ],
+      "Ключ-карта от жилого модуля TerraGroup Labs": [
+        "./assets/access-babeb97ce348ca.webp",
+        "./assets/access-14f823e72e5496.webp"
+      ],
+      "Ключ-карта TerraGroup Labs (Черная)": {
+        "303,487,1": [
+          "./assets/quest-photo-3bf07830a748fb.webp"
+        ],
+        "307,474,1": [
+          "./assets/quest-photo-3bf07830a748fb.webp"
+        ]
+      }
+    },
+    "switches": {
+      "Ворота ангара": [
+        "./assets/access-6f8bb4853d61d2.webp",
+        "./assets/access-947a93bada486e.webp"
+      ],
+      "Ворота парковки": [
+        "./assets/access-1b25d6029b170f.webp"
+      ],
+      "Сигнализация": [
+        "./assets/access-a08c0daa9b5b22.webp",
+        "./assets/access-fbe5bb064a98a2.webp"
+      ],
+      "Питание лифта медблока": [
+        "./assets/access-31a7243ab4670f.webp",
+        "./assets/access-4e8b3ca63cc474.webp"
+      ],
+      "Насос коллектора": [
+        "./assets/access-ab2745cf2df6bb.webp"
+      ]
+    }
+  },
+  "factory": {
+    "keys": {
+      "Ключ-карта от склада TerraGroup": [
+        "./assets/quest-photo-0faddc9100f4bd.webp",
+        "./assets/access-197192ba7fdaf4.webp"
+      ],
+      "Ключ от выхода с Завода": {
+        "488,418,1": [
+          "./assets/access-0f34957e8ffa64.webp"
+        ],
+        "411,75,0": [
+          "./assets/access-90ed9d6c67e206.webp"
+        ],
+        "148,226,3": [
+          "./assets/quest-photo-f1e3ff1cec7232.webp"
+        ]
+      }
+    }
+  },
+  "customs": {
+    "keys": {
+      "Ключ от кладовки заправки": [
+        "./assets/access-98153e8a5390f9.webp",
+        "./assets/access-70a54f0c3200d2.webp"
+      ],
+      "Ключ от кабинета заправки": [
+        "./assets/access-8c553ee6145707.webp",
+        "./assets/access-13548e4668a4ab.webp"
+      ],
+      "Ключ от комнаты 220 общежития": [
+        "./assets/access-c638bfe194deaf.webp",
+        "./assets/access-6117b1f0153ef3.webp"
+      ],
+      "Ключ от комнаты 114 общежития": [
+        "./assets/access-75a794119f9486.webp",
+        "./assets/access-358b51b51d8b44.webp"
+      ],
+      "Ключ от военного КПП": [
+        "./assets/quest-photo-9d2eaf73344723.webp",
+        "./assets/access-00e833dd6242cf.webp"
+      ],
+      "Ключ от комнаты 206 общежития": [
+        "./assets/quest-photo-6d076e8722b1e0.webp",
+        "./assets/access-d15174b5b57bb3.webp"
+      ],
+      "Ключ от комнаты 105 общежития": [
+        "./assets/access-0f59bfc2b815ad.webp",
+        "./assets/access-b1c3370ca92edd.webp"
+      ],
+      "Ключ от комнаты 110 общежития": [
+        "./assets/access-5d25dbc92e230a.webp",
+        "./assets/access-1a9a6f3118adb1.webp"
+      ],
+      "Ключ от комнаты 104 общежития": [
+        "./assets/access-0bcae2bfd6309f.webp",
+        "./assets/access-fbe32539e72c48.webp"
+      ],
+      "Ключ от проходной общежития": [
+        "./assets/access-bf615eb37b44f8.webp",
+        "./assets/access-0fcdd77ce9e5ba.webp"
+      ],
+      "Ключ от комнаты 315 общежития": [
+        "./assets/access-67cc5c1bf386c3.webp",
+        "./assets/access-425e0497c09885.webp"
+      ],
+      "Ключ от комнаты 308 общежития": [
+        "./assets/access-7d127df08b4731.webp",
+        "./assets/access-5468f88da34f61.webp"
+      ],
+      "Ключ от комнаты 314 общежития (Меченый)": [
+        "./assets/access-52ed6e5cbd03df.webp",
+        "./assets/access-fd14c93e776df2.webp"
+      ],
+      "Ключ от комнаты 118 общежития": [
+        "./assets/access-ae14099139ec8b.webp",
+        "./assets/access-bae4fddfc3a25f.webp"
+      ],
+      "Ключ от комнаты 203 общежития": [
+        "./assets/access-223c8593757fb5.webp",
+        "./assets/access-0714cc00f01e24.webp"
+      ],
+      "Ключ от комнаты 204 общежития": [
+        "./assets/access-73255b5b8617ec.webp",
+        "./assets/access-c5543086b7c6d9.webp"
+      ],
+      "Ключ от комнаты 303 общежития": [
+        "./assets/access-ad25f2944b9a60.webp",
+        "./assets/access-ebf16f6ee27a25.webp"
+      ],
+      "Ключ от комнаты 108 общежития": [
+        "./assets/access-38b7cc16a48b5b.webp",
+        "./assets/access-8fb5cbd2827e5d.webp"
+      ],
+      "Ключ от комнаты 306 общежития": [
+        "./assets/access-ffde0a5cd2bbd4.webp",
+        "./assets/access-530abb9f076f19.webp"
+      ],
+      "Ключ от комнаты заведующего общежития": [
+        "./assets/access-65a51039793116.webp",
+        "./assets/access-6bbeb37649a322.webp"
+      ],
+      "Ключ от комнаты 103 общежития": [
+        "./assets/access-a84634e05afcf9.webp",
+        "./assets/access-fbb7d77df4d39c.webp"
+      ],
+      "Ключ от комнаты 214 общежития": [
+        "./assets/access-d14beca2c0871a.webp",
+        "./assets/access-2ff2e3c491cfd2.webp"
+      ],
+      "Ключ от комнаты 218 общежития": [
+        "./assets/access-484f1ddf4da8bc.webp",
+        "./assets/access-c2ae3eddb11222.webp"
+      ],
+      "Ключ от спецтехники": [
+        "./assets/quest-photo-e3c67039100d3b.webp"
+      ],
+      "Ключ-брелок от автомобиля": [
+        "./assets/access-43abec175fb070.webp"
+      ],
+      "Ключ от офиса таможни": [
+        "./assets/access-10b9f6278c98a4.webp",
+        "./assets/quest-photo-103cbd907983c7.webp",
+        "./assets/access-13eb19be65012f.webp"
+      ],
+      "Ключ от времянки трейлерного парка": [
+        "./assets/quest-photo-ef23026995abaa.webp"
+      ],
+      "Ключ от времянки": [
+        "./assets/access-9749984e40d588.webp"
+      ],
+      "Ключ от поста охраны": [
+        "./assets/access-60448e0eca96fe.webp",
+        "./assets/access-85336861654aa2.webp"
+      ],
+      "Неизвестный ключ": [
+        "./assets/quest-photo-7b0ee057943f28.webp"
+      ],
+      "Ключ от склада USEC": [
+        "./assets/access-cbee8dda39e136.webp",
+        "./assets/access-3247e5ea530175.webp"
+      ],
+      "Ключ от кабинета директора предприятия": [
+        "./assets/quest-photo-b42ed2b7221df6.webp",
+        "./assets/quest-photo-00d83cf9acfb77.webp",
+        "./assets/access-079c78830bc46c.webp"
+      ],
+      "Ключ ЗБ-1013": [
+        "./assets/access-15b76b501ea9e2.webp",
+        "./assets/access-3cbeaf463bd748.webp"
+      ],
+      "Ключ от времянки на заводской зоне Таможни": [
+        "./assets/access-a479bb37e8be5b.webp",
+        "./assets/quest-photo-f16ebb18450d3a.webp",
+        "./assets/access-24ccb6a9657fbc.webp"
+      ],
+      "Ключ от времянки Решалы": [
+        "./assets/access-5f7c0315c7d0ee.webp",
+        "./assets/access-a115417be1debe.webp"
+      ]
+    },
+    "switches": {
+      "Выключатель питания ZB-013": [
+        "./assets/access-e6e82662485adc.webp",
+        "./assets/access-9ae280689a3504.webp"
+      ]
+    }
+  },
+  "woods": {
+    "keys": {
+      "Ключ от убежища Шатуна": [
+        "./assets/access-1e5eab49b166ae.webp",
+        "./assets/access-3011a96a1fc7c5.webp"
+      ],
+      "Ключ ЗБ-014": [
+        "./assets/quest-photo-81a5a7be3f7fa0.webp",
+        "./assets/quest-photo-4ca028662f3457.webp",
+        "./assets/access-40743eee1bf083.webp"
+      ],
+      "Ключ от сортира в старом доме": [
+        "./assets/access-57a3a43840d53f.webp",
+        "./assets/access-3e5348fdff9026.webp"
+      ],
+      "Ключ от комнаты в старом доме": [
+        "./assets/access-bada187bedfd9d.webp",
+        "./assets/access-c136306df5ea6e.webp"
+      ]
+    }
+  },
+  "lighthouse": {
+    "keys": {
+      "Ключ от подсобки в магазине": [
+        "./assets/access-482a65af62ef5c.webp",
+        "./assets/access-b8e98f48df68d0.webp"
+      ],
+      "Ключ от комнаты совещаний": [
+        "./assets/access-f45ee40823b5b9.webp",
+        "./assets/access-fa3fc37aa9d3e0.webp",
+        "./assets/access-f5f2366bb8b7b8.webp"
+      ],
+      "Ключ от схрона на Маяке": [
+        "./assets/access-9d1d3f8dc0dcdb.webp",
+        "./assets/access-4f0035941c6e31.webp"
+      ],
+      "Ключ от кабины полицейского транспорта": [
+        "./assets/access-0bffc8730b7e7b.webp"
+      ],
+      "Ключ от автомобиля Merin": [
+        "./assets/access-ad21351fe1ac2f.webp"
+      ],
+      "Ключ от кабинета коменданта РЛС": [
+        "./assets/quest-photo-13d489cbc307b1.webp",
+        "./assets/quest-photo-233aa86175b98f.webp",
+        "./assets/access-5114d481d80479.webp"
+      ],
+      "Ключ от первого сейфа в коттедже USEC": [
+        "./assets/access-6ae6ba336dc94e.webp"
+      ],
+      "Ключ от второго сейфа в коттедже USEC": [
+        "./assets/access-e5f09e43c1d6f4.webp"
+      ],
+      "Ключ от комнаты в коттедже USEC": [
+        "./assets/access-c742a8364d1956.webp",
+        "./assets/access-60cf6d9b51b8ae.webp"
+      ],
+      "Ключ от убежища Лиона": [
+        "./assets/access-472abff58d4843.webp",
+        "./assets/access-5ef13257ab0f9a.webp"
+      ],
+      "Ключ от дома на холме": [
+        "./assets/access-344504999746c0.webp"
+      ],
+      "Ключ от операционной": [
+        "./assets/quest-photo-33b768b71556a3.webp",
+        "./assets/quest-photo-82eb95043dd75c.webp",
+        "./assets/access-1f29e295a83fec.webp"
+      ],
+      "Ключ от склада водоочистной станции": [
+        "./assets/access-254503130f7633.webp",
+        "./assets/access-aac4bc2c10071a.webp",
+        "./assets/access-531478eb039e27.webp"
+      ],
+      "Ключ от казармы USEC Отступников": [
+        "./assets/access-0cf802a31770ce.webp",
+        "./assets/access-ee9d13f10cca81.webp",
+        "./assets/access-3f266aa4e00e8e.webp"
+      ],
+      "Ключ от схрона USEC Отступников": [
+        "./assets/access-6ed65ab4b398bc.webp"
+      ],
+      "Ключ от мастерской USEC Отступников": [
+        "./assets/access-685357379c4086.webp"
+      ],
+      "Ключ от подстанции (Меченый)": [
+        "./assets/access-87215d04e2e6fa.webp",
+        "./assets/access-4e39757358324d.webp"
+      ]
+    }
+  },
+  "shoreline": {
+    "keys": {
+      "Ключ от автомобиля SMW": [
+        "./assets/access-046a86bf47396d.webp"
+      ],
+      "Ключ от склада ГЭС": [
+        "./assets/access-1fad5bcb660449.webp",
+        "./assets/access-9133917ef98473.webp"
+      ],
+      "Ключ от убежища Ворона": [
+        "./assets/access-88b5395ebb1a75.webp",
+        "./assets/access-943c4ade48d64e.webp"
+      ],
+      "Ключ от задней двери коттеджа": [
+        "./assets/quest-photo-731cfd85cc5172.webp"
+      ],
+      "Ключ с пометкой от кабинета Санатория": [
+        "./assets/access-652bd66195c88d.webp"
+      ],
+      "Ключ от кабинета 112 западного крыла Санатория": [
+        "./assets/access-05ff16cb4aecb4.webp",
+        "./assets/access-1a6b5ccc9bc2bb.webp"
+      ],
+      "Ключ от кабинета 107 восточного крыла Санатория": [
+        "./assets/access-509c09c835b673.webp",
+        "./assets/access-932f1102dd4025.webp"
+      ],
+      "Ключ от кабинета 104 западного крыла Санатория": [
+        "./assets/access-3dfbbf7005dea4.webp",
+        "./assets/access-92c9a19a727ba3.webp"
+      ],
+      "Ключ от номера 306 восточного крыла Санатория": [
+        "./assets/access-319a37db352011.webp",
+        "./assets/access-a82d9055f3021d.webp"
+      ],
+      "Ключ от номера 203 западного крыла Санатория": [
+        "./assets/access-8a73ffb431e735.webp"
+      ],
+      "Ключ от номера 301 западного крыла Санатория": [
+        "./assets/access-1dd58d3d368c56.webp"
+      ],
+      "Ключ от номера 221 западного крыла Санатория": [
+        "./assets/access-3dc27a528ad62b.webp"
+      ],
+      "Ключ от номера 310 восточного крыла Санатория": [
+        "./assets/access-8171951f326977.webp"
+      ],
+      "Ключ от номера 206 восточного крыла Санатория": [
+        "./assets/access-fe08402a36bb7e.webp"
+      ],
+      "Ключ от номера 220 западного крыла Санатория": [
+        "./assets/access-ddd3ac83018f52.webp"
+      ],
+      "Ключ от номера 313 восточного крыла Санатория": [
+        "./assets/access-ddc078c34c66dd.webp"
+      ],
+      "Ключ от номера 216 западного крыла Санатория": [
+        "./assets/access-7f4eb7db33f329.webp"
+      ],
+      "Ключ от номера 226 восточного крыла Санатория": [
+        "./assets/access-c0101285f539b4.webp",
+        "./assets/access-e7db53f66de604.webp"
+      ],
+      "Ключ от номера 328 восточного крыла Санатория": [
+        "./assets/access-e7e8b021ef15e3.webp"
+      ],
+      "Ключ от номера 314 восточного крыла Санатория": [
+        "./assets/access-cb378ea8433bb9.webp"
+      ],
+      "Ключ от номера 308 восточного крыла Санатория": [
+        "./assets/access-6b57c2411dfcf8.webp"
+      ],
+      "Ключ от номера 316 восточного крыла Санатория": [
+        "./assets/access-390cb05c833e3f.webp"
+      ],
+      "Ключ от номера 306 западного крыла Санатория": [
+        "./assets/access-a696f642df918b.webp"
+      ],
+      "Ключ от номера 222 восточного крыла Санатория": [
+        "./assets/access-44136976dfd952.webp",
+        "./assets/access-1b1b674cbdf9a8.webp"
+      ],
+      "Ключ от номера 218 западного крыла Санатория": [
+        "./assets/access-0aeac2c8339fca.webp"
+      ],
+      "Ключ от номера 205 западного крыла Санатория": [
+        "./assets/access-fecb6c588eab0d.webp"
+      ],
+      "Ключ от номера 222 западного крыла Санатория": [
+        "./assets/access-3ae394b74172bb.webp"
+      ],
+      "Ключ от номера 219 западного крыла Санатория": [
+        "./assets/access-f20c2a0319b73d.webp"
+      ],
+      "Ключ от номера 205 восточного крыла Санатория": [
+        "./assets/access-3dac9760767128.webp"
+      ],
+      "Ключ от помещения ”ООО КНОССОС”": [
+        "./assets/quest-photo-c80e643403139b.webp",
+        "./assets/quest-photo-1e60c5e82ed0b6.webp"
+      ],
+      "Ключ от подсобок Санатория": {
+        "663,614,2": [
+          "./assets/access-544ede6b6a0c39.webp"
+        ]
+      }
+    }
+  },
+  "reserve": {
+    "keys": {
+      "Ключ РБ-АМ": [
+        "./assets/access-4cfb087434f6a3.webp",
+        "./assets/access-834dd3052c90c1.webp"
+      ],
+      "Ключ РБ-АК": [
+        "./assets/access-7116c3f8d9b43e.webp",
+        "./assets/access-660e350bcdff1e.webp"
+      ],
+      "Ключ РБ-ПСВ2": [
+        "./assets/access-9ba49aece52664.webp"
+      ],
+      "Ключ РБ-ПСВ1": [
+        "./assets/access-7d17489d0ff7ab.webp",
+        "./assets/access-e5ff3486853928.webp"
+      ],
+      "Ключ РБ-ПСП1": [
+        "./assets/access-9ba49aece52664.webp"
+      ],
+      "Ключ РБ-ПСП2": [
+        "./assets/access-9ba49aece52664.webp"
+      ],
+      "Ключ РБ-БК (Меченый)": [
+        "./assets/access-f2adbd78bef5b4.webp",
+        "./assets/access-b75fc1d16de7f8.webp"
+      ],
+      "Ключ РБ-ОРБ1": [
+        "./assets/access-c9991c5826ea03.webp",
+        "./assets/access-d23c0271f1be6f.webp"
+      ],
+      "Ключ РБ-ТБ": [
+        "./assets/access-08d8eec7431f4b.webp",
+        "./assets/access-9fdd599882d6dc.webp"
+      ],
+      "Ключ РБ-ОРБ2": [
+        "./assets/access-da206cb798ebd1.webp",
+        "./assets/access-2be75f90759d46.webp"
+      ],
+      "Ключ РБ-ОРБ3": [
+        "./assets/access-fc0e0101569642.webp",
+        "./assets/access-d198fb3a69b0f1.webp"
+      ],
+      "Ключ РБ-ОБ": [
+        "./assets/access-2b7653367d284c.webp",
+        "./assets/access-1935104fd075f1.webp"
+      ],
+      "Ключ РБ-КСМ": [
+        "./assets/quest-photo-4578838768ddd5.webp",
+        "./assets/access-0d6c73cb9e2936.webp"
+      ],
+      "Ключ РБ-СМП": [
+        "./assets/quest-photo-77bef7b0d25086.webp"
+      ],
+      "Ключ РБ-СТ": [
+        "./assets/access-f387b9f9ab1ce7.webp",
+        "./assets/access-4f4ce2386f3dd5.webp",
+        "./assets/access-8b3bb9dd8abd0c.webp"
+      ],
+      "Ключ РБ-КПРЛ": [
+        "./assets/access-f0b92fa1a8f8ea.webp",
+        "./assets/access-18495740742d75.webp",
+        "./assets/access-31092e52b773ed.webp"
+      ],
+      "Ключ РБ-АО": [
+        "./assets/access-6f63a998e0b831.webp"
+      ],
+      "Ключ РБ-ВО (Меченый)": [
+        "./assets/access-6e25167f497633.webp"
+      ],
+      "Ключ РБ-КОРЛ": [
+        "./assets/access-6550273abe7347.webp",
+        "./assets/access-95257d182f389c.webp"
+      ],
+      "Ключ РБ-РЛСА": [
+        "./assets/access-43648de2520f07.webp",
+        "./assets/access-f887d0ee2c7dc2.webp"
+      ],
+      "Ключ РБ-РС": [
+        "./assets/access-5cfdcd40a07f37.webp",
+        "./assets/access-d5b9d62458bcb3.webp"
+      ],
+      "Ключ РБ-ГН": [
+        "./assets/access-0758e1c2fb36be.webp"
+      ],
+      "Ключ РБ-ОП": [
+        "./assets/access-4a3e5ad19dbf61.webp",
+        "./assets/access-ac1c8f0c744b3e.webp"
+      ],
+      "Ключ РБ-РХ": [
+        "./assets/access-78836791d83055.webp",
+        "./assets/access-977abee55d8f45.webp",
+        "./assets/access-0c55334b60b929.webp"
+      ],
+      "Ключ РБ-МП12": [
+        "./assets/access-c9ea0a3cb8c19b.webp",
+        "./assets/access-94efdcf431aa65.webp"
+      ],
+      "Ключ РБ-МП21": [
+        "./assets/access-8ec470cdbdf584.webp",
+        "./assets/access-3422590e947452.webp"
+      ],
+      "Ключ РБ-МП11": [
+        "./assets/access-7f0c8268a6dbb5.webp",
+        "./assets/access-7c2c21a32ac04f.webp"
+      ],
+      "Ключ РБ-МП22": [
+        "./assets/access-16acb21e05e96f.webp",
+        "./assets/access-70840d009a9c3a.webp"
+      ],
+      "Ключ РБ-МП13": [
+        "./assets/access-b3ce1511dc5a8b.webp"
+      ],
+      "Ключ РБ-ПКПМ (Меченый)": [
+        "./assets/access-3046144a2e9154.webp",
+        "./assets/access-7e63ab32d81c43.webp"
+      ],
+      "Ключ РБ-ПКПТС": [
+        "./assets/access-1f74aa430d3258.webp",
+        "./assets/access-70bf753e88ddd6.webp"
+      ]
+    },
+    "switches": {
+      "Выключатель бункера герметичных дверей": [
+        "./assets/access-0f03829b24a01a.webp"
+      ],
+      "Выключатель питания Д-2": [
+        "./assets/quest-photo-de71431ea0ef9c.webp"
+      ],
+      "Выключатель двери D-2": [
+        "./assets/quest-photo-256a9d7a461cac.webp"
+      ]
+    }
+  },
+  "ground-zero": {
+    "keys": {
+      "Ключ от подсобки на подземной парковке": [
+        "./assets/access-d20db4cc37298c.webp",
+        "./assets/access-3253ed58ab0e3d.webp",
+        "./assets/access-1f0e4fa85dc81e.webp"
+      ],
+      "Ключ от банковской кассы Unity Credit": [
+        "./assets/access-f2702a0d4dbca0.webp",
+        "./assets/access-9e3bcfdeaf7f8f.webp"
+      ],
+      "Ключ от офиса учёных TerraGroup": [
+        "./assets/quest-photo-85248e25af2adc.webp",
+        "./assets/access-94fe6cb7b5f82d.webp"
+      ]
+    }
+  },
+  "terminal": {
+    "keys": {
+      "Ключ от двери к пирсу": [
+        "./assets/access-6c59716f7cbc4d.webp"
+      ],
+      "Ключ-карта Black Division": [
+        "./assets/access-298bd2b53a71c9.webp",
+        "./assets/access-5f9488246074fa.webp"
+      ]
+    }
+  },
+  "the-labyrinth": {
+    "keys": {
+      "Ключ 01": [
+        "./assets/access-dd7dcb89b58d54.webp",
+        "./assets/access-72b6559ae405f7.webp"
+      ],
+      "Ключ 02": [
+        "./assets/access-1ce634ae674dae.webp",
+        "./assets/access-f792cfd99436e6.webp"
+      ],
+      "Ключ 03": [
+        "./assets/access-37d7c0a97f4a17.webp",
+        "./assets/access-7f9d95c1098e56.webp"
+      ],
+      "Ключ 04": [
+        "./assets/access-c5dfb0a43cf8c4.webp",
+        "./assets/access-b26343df2f61ae.webp"
+      ],
+      "Ключ от помещения с телами": [
+        "./assets/access-0167fa3e555511.webp",
+        "./assets/access-7288c74282f2b6.webp"
+      ],
+      "Ключ от комнаты наблюдения": [
+        "./assets/access-6e6816e46c34e2.webp",
+        "./assets/access-97a51468b42cbc.webp"
+      ],
+      "Ключ от комнаты пыток": {
+        "189,312,0": [
+          "./assets/quest-photo-abd68a6a6fc43a.webp"
+        ]
+      }
+    }
+  },
+  "icebreaker": {
+    "keys": {
+      "Ключ-карта от отсека С-1": [
+        "./assets/access-c98e9da5a5089a.webp",
+        "./assets/access-80fca373eb98fe.webp"
+      ],
+      "Ключ-карта инженера «Борея»": [
+        "./assets/access-7515df770e7f51.webp",
+        "./assets/access-1bdc2134f7a4d8.webp"
+      ],
+      "Ключ-карта от отсека С-3": [
+        "./assets/access-296450f89abb94.webp",
+        "./assets/access-55938dbefcaf67.webp"
+      ]
+    }
+  },
+  "end-of-the-line": {
+    "switches": {
+      "Откачка воды в подвале": [
+        "./assets/quest-photo-ba521eb53f3171.webp"
+      ]
+    }
+  },
+  "streets-of-tarkov": {
+    "keys": {
+      "Ключ от номера 215 в отеле Pinewood": [
+        "./assets/quest-photo-62e5daa6f3dcad.webp",
+        "./assets/quest-photo-9a5a5e2589aa07.webp"
+      ],
+      "Ключ от комнаты для расслаблений": [
+        "./assets/quest-photo-35dfaf97d9f635.webp"
+      ],
+      "Ключ от заброшенного завода (Меченый)": [
+        "./assets/quest-photo-4c94930d66e671.webp",
+        "./assets/quest-photo-458c8c8e37fba8.webp"
+      ],
+      "Ключ от малого кабинета в финучреждении": [
+        "./assets/access-ad30e85286920e.webp"
+      ],
+      "Ключ от кабинета в финучреждении": [
+        "./assets/quest-photo-6bf3cf86401587.webp"
+      ],
+      "Ключ от запасного убежища": [
+        "./assets/quest-photo-5ac7d9f43cc541.webp"
+      ],
+      "Ключ от железной решетки": [
+        "./assets/access-0720bab07173aa.webp"
+      ],
+      "Ключ от лестничной площадки": [
+        "./assets/access-cef9f4e29bfe34.webp"
+      ],
+      "Ключ от квартиры на Чеканной 15": [
+        "./assets/access-02536535f32fd7.webp"
+      ],
+      "Ключ от перехода на Приморском 46-48": [
+        "./assets/quest-photo-f49ebdf2945259.webp",
+        "./assets/quest-photo-db173ae2543a13.webp",
+        "./assets/quest-photo-c75da4d26a5a15.webp"
+      ],
+      "Ключ от комнаты в квартире на Приморском 48": [
+        "./assets/access-845aeae847c97d.webp"
+      ],
+      "Ключ от кассовой зоны Tarbank": [
+        "./assets/access-f45f1088cc08a3.webp"
+      ],
+      "Ключ от квартиры 8 на Змейском 3": [
+        "./assets/access-e16de8bb6a75da.webp"
+      ],
+      "Ключ от архива": [
+        "./assets/access-dd56d59dc9098b.webp"
+      ],
+      "Ключ от времянки на стройке": [
+        "./assets/access-c013847cf9ea33.webp"
+      ],
+      "Ключ от кабинета директора автосалона": [
+        "./assets/quest-photo-3bcf6599b0a96b.webp",
+        "./assets/quest-photo-9d7de8064e5f4a.webp",
+        "./assets/quest-photo-b648a83d4445f9.webp"
+      ],
+      "Ключ от закрытой секции автосалона": [
+        "./assets/quest-photo-3c979b47b62be4.webp",
+        "./assets/quest-photo-9d7de8064e5f4a.webp"
+      ],
+      "Ключ от двери в контейнере": [
+        "./assets/access-c93ab22600e630.webp"
+      ],
+      "Ключ от офисов OOO ”Аспект”": [
+        "./assets/access-d231177ccf139e.webp"
+      ],
+      "Ключ от кабинета начальника отдела снабжения": [
+        "./assets/access-727914828ba392.webp"
+      ],
+      "Ключ от квартиры 64 в Concordia": [
+        "./assets/access-ad596072d606b0.webp"
+      ],
+      "Ключ от домашнего кинотеатра в квартире 8 в Concordia": [
+        "./assets/access-21c3de2df1d1c3.webp"
+      ],
+      "Ключ от комнаты в квартире 8 в Concordia": [
+        "./assets/access-c62e8c051c2029.webp"
+      ],
+      "Ключ от комнаты в квартире 64 в Concordia": [
+        "./assets/access-7d0c36557b82ba.webp"
+      ],
+      "Ключ от комнаты в квартире 63 в Concordia": [
+        "./assets/access-e4c8b1a492d52a.webp"
+      ],
+      "Ключ от комнаты в квартире 34 в Concordia": [
+        "./assets/access-c3a61a8f0147a1.webp"
+      ],
+      "Ключ от комнаты охраны в Concordia": [
+        "./assets/quest-photo-dc35de29f25565.webp",
+        "./assets/quest-photo-d8df7570568d2a.webp"
+      ],
+      "Ключ директора магазина": [
+        "./assets/access-66bb21c70a9ef6.webp"
+      ],
+      "Ключ от кабинета директора ресторана ”Белуга”": [
+        "./assets/access-1599566afa3331.webp"
+      ],
+      "Ключ от оружейной охраны TerraGroup": [
+        "./assets/quest-photo-571eb7e9a101eb.webp"
+      ],
+      "Ключ от переговорки TerraGroup": [
+        "./assets/quest-photo-b3b71ae12e6abb.webp"
+      ],
+      "Ключ от странной комнаты (Меченый)": [
+        "./assets/quest-photo-ca7e92030bb112.webp",
+        "./assets/quest-photo-b686b2a8def3ec.webp",
+        "./assets/quest-photo-bb46b12eabd982.webp"
+      ],
+      "Ржавый окровавленный ключ": [
+        "./assets/quest-photo-43c99900968933.webp",
+        "./assets/quest-photo-7af31b4a799d50.webp"
+      ],
+      "Ключ от кабинета физрука": [
+        "./assets/access-be7cc2a1f78c2a.webp"
+      ],
+      "Ключ от кабинета лучевой диагностики": [
+        "./assets/quest-photo-6b805c8786293d.webp",
+        "./assets/quest-photo-9bf1b5f37c5a20.webp"
+      ],
+      "Ключ от проходной в академии МВД": [
+        "./assets/access-221d1f86d8bf0e.webp"
+      ],
+      "Ключ от офиса в агенстве недвижимости": [
+        "./assets/quest-photo-2f7611e31faafd.webp"
+      ],
+      "Ключ от комнаты для серьезных переговоров": [
+        "./assets/quest-photo-c420a511f171cb.webp"
+      ]
+    }
+  }
+}

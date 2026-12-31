@@ -1,4 +1,7 @@
+import {txt} from './i18n.js'
 import {drawLabels} from './drawing.js'
+import {heatRaster} from './heat.js'
+import {blocked} from './blocked.js'
 import {project} from './projection.js'
 import {floorLabel,notify} from './shared.js'
 
@@ -29,7 +32,7 @@ const sprite=fetch('./assets/icons.svg').then(r=>r.text()).then(xml=>{
     }
     icons.set(symbol.id,path)
   }
-}).catch(()=>notify('Не удалось загрузить значки'))
+}).catch(()=>notify(txt("Не удалось загрузить значки")))
 
 function surface(canvas,{width,height,padX,padY,ratio}){
   const w=width+2*padX,h=height+2*padY
@@ -61,13 +64,13 @@ export function renderer(map,refresh,schedule,overlay){
     if(!images.has(f)){
       const img=new Image()
       img.onload=schedule
-      img.onerror=()=>notify('Не удалось загрузить план этажа')
+      img.onerror=()=>notify(txt("Не удалось загрузить план этажа"))
       img.src=`./assets/plan-${map.id}-${f}.svg`
       images.set(f,img)
     }
     return images.get(f)
   }
-  Promise.allSettled([sprite,document.fonts.load('600 16px Golos','AЯ'),document.fonts.load('600 16px Oswald','AЯ'),document.fonts.load('11px Mono','0П')])
+  Promise.allSettled([sprite,document.fonts.load('600 16px Golos',txt("AЯ")),document.fonts.load('600 16px Oswald',txt("AЯ")),document.fonts.load('11px Mono',txt("0П"))])
     .then(()=>{if(!destroyed)refresh()})
   function paint(view,revision,zooming,split){
     const {base,floor,zoom,tx,ty,width,height}=view
@@ -151,6 +154,40 @@ export function renderer(map,refresh,schedule,overlay){
   return {paint,release,destroy,hit,highlight}
 }
 
+// Enclosed areas share the floor's world transform, but the hatch spacing
+// stays legible at all zoom levels. Never hatch a hidden underlying floor.
+const outlines=new Map()
+let hatch
+function paintBlocked(ctx,map,{floor,tx,ty,zoom}){
+  const level=floor==='all'?map.main:Number(floor)
+  const {scale,floors}=blocked[map.id]
+  if(!floors[level])return
+  const key=map.id+'/'+level
+  if(!outlines.has(key))outlines.set(key,new Path2D(floors[level]))
+  if(!hatch){
+    const tile=document.createElement('canvas')
+    tile.width=tile.height=10
+    const brush=tile.getContext('2d')
+    brush.fillStyle='#10171ac9';brush.fillRect(0,0,10,10)
+    brush.strokeStyle='#8c9c9b9e';brush.lineWidth=1.6
+    brush.moveTo(-2,12);brush.lineTo(12,-2);brush.stroke()
+    brush.fillStyle='#596668';brush.fillRect(0,0,1,1);brush.fillRect(9,9,1,1)
+    hatch=ctx.createPattern(tile,'repeat')
+  }
+  ctx.save()
+  ctx.translate(tx,ty)
+  if(map.id==='interchange'){
+    ctx.translate(map.height*zoom,0)
+    ctx.rotate(Math.PI/2)
+  }
+  const factor=zoom/scale
+  ctx.scale(factor,factor)
+  hatch.setTransform(new DOMMatrix().scale(1/factor))
+  ctx.fillStyle=hatch
+  ctx.fill(outlines.get(key),'evenodd')
+  ctx.restore()
+}
+
 // Cache a small, georeferenced raster. Panning reuses the map compositor.
 function paintHeat(ctx,m,view,model){
   const {tx,ty,zoom,floor}=view
@@ -158,22 +195,11 @@ function paintHeat(ctx,m,view,model){
   function texture(level){
     const data=model.field(level)
     if(data.texture)return data.texture
-    const {w,h,values}=data
+    const {width,height,pixels,left,top,sx,sy}=heatRaster(data,m.units)
     const layer=document.createElement('canvas')
-    layer.width=w;layer.height=h
-    const c=layer.getContext('2d'),image=c.createImageData(w,h)
-    for(let i=0;i<values.length;i++){
-      const r=values[i]
-      if(!r)continue
-      const k=4*i
-      image.data[k]=26+238*Math.min(1,r*2)
-      image.data[k+1]=211-175*Math.max(0,2*r-1)
-      image.data[k+2]=137-85*Math.min(1,2*r)
-      image.data[k+3]=66+94*r
-    }
-    c.putImageData(image,0,0)
-    data.texture=layer
-    return layer
+    layer.width=width;layer.height=height
+    layer.getContext('2d').putImageData(new ImageData(pixels,width,height),0,0)
+    return data.texture={layer,left,top,sx,sy}
   }
   ctx.save()
   ctx.translate(tx,ty)
@@ -181,7 +207,12 @@ function paintHeat(ctx,m,view,model){
     ctx.translate(m.height*zoom,0)
     ctx.rotate(Math.PI/2)
   }
-  const draw=z=>ctx.drawImage(texture(z),0,0,m.width*zoom,m.height*zoom)
+  ctx.imageSmoothingEnabled=true
+  ctx.imageSmoothingQuality='high'
+  const draw=z=>{
+    const {layer,left,top,sx,sy}=texture(z)
+    ctx.drawImage(layer,-left*sx*zoom,-top*sy*zoom,layer.width*sx*zoom,layer.height*sy*zoom)
+  }
   if(m.id==='interchange'&&floor==='all')draw(0)
   draw(f)
   ctx.restore()
@@ -191,6 +222,7 @@ export function paintPaths(ctx,m,view,{route,bosses,heat,selected,graph,accent,f
   const {floor,zoom,tx,ty,enabled,split}=view
   const model=graph?.grid?.danger||graph?.danger
   if(heat&&model)paintHeat(ctx,m,view,model)
+  paintBlocked(ctx,m,view)
   drawLabels(ctx,m,floor,zoom,tx,ty,split)
   function line(pts){
     ctx.beginPath()
@@ -205,8 +237,11 @@ export function paintPaths(ctx,m,view,{route,bosses,heat,selected,graph,accent,f
   view.regions=[]
   function region(p,path,fill,color,dash){
     view.regions.push({view,p,path})
-    ctx.fillStyle=fill;ctx.fill(path,'evenodd')
-    ctx.strokeStyle=color;ctx.lineWidth=2;ctx.setLineDash(dash);ctx.stroke(path)
+    // In heat mode preserve hover targets without a hard second fill.
+    const outline=heat&&model&&!p.q
+    if(!outline){ctx.fillStyle=fill;ctx.fill(path,'evenodd')}
+    ctx.strokeStyle=outline?color+'99':color
+    ctx.lineWidth=outline?1:2;ctx.setLineDash(dash);ctx.stroke(path)
   }
   for(const p of bosses){
     const path=new Path2D()
@@ -223,8 +258,8 @@ export function paintPaths(ctx,m,view,{route,bosses,heat,selected,graph,accent,f
       }
       path.closePath()
     }
-    const tagilla=p.boss==='Тагилла'
-    region(p,path,tagilla?'#ff864a44':'#ff53663d',tagilla?'#ffa76e':'#ff7786',[6,3])
+    const tagilla=p.boss==='Тагилла',extreme=p.color==='violet'
+    region(p,path,extreme?'#9735f454':tagilla?'#ff864a44':'#ff53663d',extreme?'#c198ff':tagilla?'#ffa76e':'#ff7786',[6,3])
   }
   for(const p of selected)if(p.limit&&p.radius&&enabled(p)){
     const [u,v]=project(m,p.x,p.y)
@@ -234,16 +269,41 @@ export function paintPaths(ctx,m,view,{route,bosses,heat,selected,graph,accent,f
   }
   // Paint traversed legs last so a return trip cannot cover the green trail.
   if(route)for(const complete of [false,true]){
+    const color=complete?colors.mint:accent
     for(const {target,floor:f,pts,displayPts,duplicate,bearing} of route.segments){
       if((floor==='all'?duplicate:f!==Number(floor))||finished(target)!==complete)continue
       line(displayPts??pts);stroke('#121712e6',6.5)
-      stroke(complete?colors.mint:accent,3.5,bearing?[6,6]:m.estimated?[]:f===0?[7,6]:f===2?[2,6]:[])
+      stroke(color,3.5,bearing?[6,6]:m.estimated?[]:f===0?[7,6]:f===2?[2,6]:[])
+      if(!bearing)directions(displayPts??pts,color)
     }
     if(floor==='all')for(const s of route.steps)if(s.end&&finished(s.target)===complete){
       line([[s.x,s.y],s.end]);stroke(complete?colors.mint:'#87cfee',2.5,[3,4])
     }
   }
   ctx.setLineDash([])
+  function directions(points,color){
+    // Space chevrons in screen pixels and follow the projected (rotated) line.
+    const path=points.map(([x,y])=>project(m,x,y))
+    let remaining=64
+    for(let i=1;i<path.length;i++){
+      const [x,y]=path[i-1],dx=path[i][0]-x,dy=path[i][1]-y
+      const len=Math.hypot(dx,dy)*zoom
+      if(!len)continue
+      while(remaining<=len){
+        if(len>=15&&!(i===path.length-1&&len-remaining<21)){
+          const at=Math.max(8,Math.min(len-6,remaining))/len
+          ctx.save()
+          ctx.translate((x+at*dx)*zoom+tx,(y+at*dy)*zoom+ty)
+          ctx.rotate(Math.atan2(dy,dx))
+          ctx.beginPath();ctx.moveTo(-5,-5);ctx.lineTo(3,0);ctx.lineTo(-5,5)
+          stroke('#121712',6);stroke(color,3)
+          ctx.restore()
+          remaining+=112
+        }else remaining=len+1
+      }
+      remaining-=len
+    }
+  }
 }
 
 
@@ -313,7 +373,7 @@ function drawMarker(ctx,m,view,{p,x,y,size,big,checked},state){
     }
   }
   if(p.total>1)badge(ctx,p.total,-r+2,color,false)
-  if(big&&m.floors.length>1&&floor==='all')badge(ctx,floorLabel(m,p)==='Улица'?'У':m.short[p.floor],-r+2,color,false)
+  if(big&&m.floors.length>1&&floor==='all')badge(ctx,floorLabel(m,p)===txt("Улица")?txt("У"):m.short[p.floor],-r+2,color,false)
   if(p.limit)badge(ctx,counts[p.id]+'/'+p.limit,r+7,checked?color:'#ffcd6a',true)
   ctx.restore()
 }
@@ -350,12 +410,14 @@ export function paintPins(ctx,m,view,markers,state){
     button.setAttribute('aria-label',p.name+' · '+floorLabel(m,p))
     if(p.q||p.custom){
       button.setAttribute('aria-haspopup','dialog')
-      button.setAttribute('aria-label',p.name+' · '+floorLabel(m,p)+(checked?' · Выполнено':''))
+      button.setAttribute('aria-label',p.name+' · '+floorLabel(m,p)+(checked?` ${txt("· Выполнено")}`:''))
       button.dataset.finished=String(checked)
       button.dataset.goal=p.id
       if(active===p.id&&!focus)focus=button
     }
     button.dataset.action='pin'
+    if(p.stair!=null)button.dataset.stair=p.stair
+    if(p.access){button.dataset.access=p.access;button.setAttribute('aria-haspopup','dialog')}
     if(p.boss||p.bot||big&&p.limit){
       const region=view.regions.find(r=>r.p===p||p.q&&r.p.id===p.id)
       if(region){

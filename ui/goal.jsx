@@ -1,11 +1,13 @@
+import {txt} from './i18n.js'
 import {useLayoutEffect,useRef,useState} from 'react'
 import {Button,Checkbox} from '@mantine/core'
 import {floorLabel} from './shared.js'
 import {Counter,Small,Wiki} from './quests.jsx'
 import {questGallery} from './photos.js'
+import {accessPhotos} from './accessPhotos.js'
 
 const pageSize=6
-const url=file=>'./assets/quest-'+file+'.webp'
+const url=file=>file.includes('/')?file:'./assets/quest-'+file+'.webp'
 function Gallery({frames,name}){
   const [index,select]=useState(0)
   const [grid,overview]=useState(frames.length>1)
@@ -38,17 +40,17 @@ function Gallery({frames,name}){
           <img src={url(id)} alt={text}/>
           <span>{text}</span>
         </button>)}
-    </div>:failed?<p role="status">Не удалось загрузить снимок. Открой страницу задания в вики.</p>:
+    </div>:failed?<p role="status">{txt("Не удалось загрузить снимок. Открой страницу задания в вики.")}</p>:
       <img key={file} src={url(file)} alt={(objective||name)+' · '+caption} onError={()=>fail(true)}/>}
     <figcaption>
       {!grid&&<div aria-live="polite">{objective&&objective!==name&&objective!==caption?objective+' · ':''}{caption}</div>}
       {frames.length>1&&<div className="between">
-        {grid?<span>Галерея · {frames.length}</span>:
-          <Button size="compact-sm" variant="subtle" onClick={()=>change(index,true)}>К галерее</Button>}
+        {grid?<span>{txt("Галерея ·")} {frames.length}</span>:
+          <Button size="compact-sm" variant="subtle" onClick={()=>change(index,true)}>{txt("К галерее")}</Button>}
         {total>1&&<div className="flex">
-          <Small label={grid?'Предыдущая страница':'Предыдущий снимок'} icon="chevron-left" onClick={()=>move(-1)}/>
+          <Small label={grid?txt("Предыдущая страница"):txt("Предыдущий снимок")} icon="chevron-left" onClick={()=>move(-1)}/>
           <span aria-live="polite">{current+1} / {total}</span>
-          <Small label={grid?'Следующая страница':'Следующий снимок'} icon="chevron-right" onClick={()=>move(1)}/>
+          <Small label={grid?txt("Следующая страница"):txt("Следующий снимок")} icon="chevron-right" onClick={()=>move(1)}/>
         </div>}
       </div>}
     </figcaption>
@@ -82,7 +84,7 @@ function GoalWindow({title,close,children,wide}){
   return <section className={'goalDialog'+(wide?' withPhoto':'')} role="dialog" aria-modal="false"
     aria-labelledby="goalTitle" ref={box}>
     <div className="goalHeader">
-      <div id="goalTitle" tabIndex={0} title="Перетащи карточку за заголовок или перемещай стрелками"
+      <div id="goalTitle" tabIndex={0} title={txt("Перетащи карточку за заголовок или перемещай стрелками")}
         onPointerDown={e=>{
           if(!e.isPrimary||e.button!==0)return
           const {left,top}=box.current.getBoundingClientRect()
@@ -103,31 +105,63 @@ function GoalWindow({title,close,children,wide}){
         }}>
         {title}
       </div>
-      <Small icon="x" label="Закрыть цель" onClick={close}/>
+      <Small icon="x" label={txt("Закрыть цель")} onClick={close}/>
     </div>
     <div className="goalBody">{children}</div>
   </section>
 }
 
-export function GoalDialog({map,goal:p,chosen,counts,skipped,action,finished,toggleDone}){
+function AccessPlan({map,point:p}){
+  const ref=useRef(null)
+  useLayoutEffect(()=>{
+    const canvas=ref.current,ctx=canvas.getContext('2d')
+    const img=new Image()
+    img.onload=()=>{
+      const zoom=Math.max(2.2,12/map.units)
+      ctx.translate(canvas.width/2,canvas.height/2)
+      if(map.id==='interchange')ctx.rotate(Math.PI/2)
+      ctx.drawImage(img,-p.x*zoom,-p.y*zoom,map.width*zoom,map.height*zoom)
+      ctx.strokeStyle='#11191c'
+      ctx.lineWidth=9
+      ctx.beginPath();ctx.arc(0,0,20,0,2*Math.PI);ctx.stroke()
+      ctx.strokeStyle='#ffd185';ctx.lineWidth=5;ctx.stroke()
+      ctx.beginPath();ctx.arc(0,0,4,0,2*Math.PI);ctx.fillStyle='white';ctx.fill()
+    }
+    img.src='./assets/plan-'+map.id+'-'+p.floor+'.svg'
+    return ()=>{img.onload=null}
+  },[map,p.x,p.y,p.floor])
+  return <figure className="goalPhoto">
+    <canvas ref={ref} width={920} height={440} style={{width:'100%',background:'#182126'}}/>
+    <figcaption>{txt("Фрагмент схемы · Снимка этого места пока нет")}</figcaption>
+  </figure>
+}
+export function GoalDialog({map,goal:p,chosen,counts,skipped,action,finished,toggleDone,graphReady}){
   const quest=chosen.find(q=>q.id===p.q)
-  const frames=questGallery(map,quest,p)
+  const record=p.access&&map[p.access][p.index]
+  const frames=p.access?accessPhotos(map.id,p.access,record.sourceName||record[0],p.x,p.y,p.floor)
+    .map((file,i)=>[file,record[0]===txt('Выключатель бункера герметичных дверей')&&file.includes('access-')?
+      txt('Гермодверь до и после включения питания'):txt('Снимок')+' '+(i+1)])
+    :questGallery(map,quest,p).map(([file,text,source])=>[file,txt(text),txt(source)])
+  const type={keys:txt("Запертая дверь"),padlocks:txt("Навесной замок"),switches:txt("Кнопки и питание")}[p.access]
   const toggle=()=>p.custom?action('togglePoint',p.id):toggleDone(p.id)
-  return <GoalWindow title={p.name} close={()=>action('closeGoal')} wide={!!frames.length}>
+  return <GoalWindow title={p.name} close={()=>action('closeGoal')} wide={!!frames.length||!!p.access}>
     <div className="between goalMeta">
-      <span>{quest?.name||'Моя точка'} · {floorLabel(map,p)}</span>
+      <span>{quest?.name||type||txt("Моя точка")} · {floorLabel(map,p)}</span>
       {quest&&<Wiki q={quest}/>}
     </div>
     {!!frames.length&&<Gallery key={p.id+frames[0][0]} frames={frames} name={p.name}/>}
+    {p.access&&!frames.length&&<AccessPlan key={p.access+p.index} map={map} point={p}/>}
+    {p.access&&p.accessName!==p.name&&<p>{p.accessName}</p>}
     {p.tip&&p.tip!==p.name&&<p>{p.tip}</p>}
     <Counter {...{p,counts}}/>
     <div className="between goalFooter">
-      <Checkbox label="Выполнено" checked={finished(p)} onChange={toggle} color="var(--completed)" iconColor="#101619"/>
-      {!p.unlocated&&<Button variant="subtle" color="gray" data-action="skip" data-id={p.id}>
-        {skipped.has(p.id)?'Вернуть в маршрут':'Убрать из маршрута'}
+      {p.access&&!p.custom?<Button disabled={!graphReady} onClick={()=>action('addAccess')}>{txt("Добавить в маршрут")}</Button>:
+        <Checkbox label={txt("Выполнено")} checked={finished(p)} onChange={toggle} color="var(--completed)" iconColor="#101619"/>}
+      {!p.unlocated&&(!p.access||p.custom)&&<Button variant="subtle" color="gray" data-action="skip" data-id={p.id}>
+        {skipped.has(p.id)?txt("Вернуть в маршрут"):txt("Убрать из маршрута")}
       </Button>}
-      {p.custom&&<Button variant="default" data-action="editPoint" data-id={p.id}>Изменить</Button>}
-      {!p.unlocated&&<Button variant="default" onClick={()=>action('locateGoal')}>На карте</Button>}
+      {p.custom&&<Button variant="default" data-action="editPoint" data-id={p.id}>{txt("Изменить")}</Button>}
+      {!p.unlocated&&<Button variant="default" onClick={()=>action('locateGoal')}>{txt("На карте")}</Button>}
     </div>
   </GoalWindow>
 }

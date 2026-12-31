@@ -51,8 +51,8 @@ try{
       await click('section','access')
       await page.locator('.doorList summary').click()
       await click('door','2')
-      assert.match(await page.locator('#popup').innerText(),/Ключ от оружейной/)
-      await click('dismiss')
+      assert.match(await page.locator('.goalDialog').innerText(),/Ключ от оружейной/)
+      await page.locator('.goalDialog [aria-label="Закрыть цель"]').click()
       await click('fit')
     }
     if(m.id==='end-of-the-line'){

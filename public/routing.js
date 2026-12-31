@@ -1,3 +1,4 @@
+import {txt} from './i18n.js'
 import {dangerModel,decode} from './pve.js'
 import {trace,sight,displayLine} from './passages.js'
 import {fineSight,linkPortals} from './survey-portals.js'
@@ -183,7 +184,7 @@ export function plan(graph, points, start=null, finish=null, mode='short') {
       .reduce((a,b)=>a.cost<=b.cost?a:b)
   }
   const node=p=>p.node??ids[p.id]
-  if([start,...points,finish].some(p=>p && !nodes[node(p)]))throw Error('Для точки не найден проход')
+  if([start,...points,finish].some(p=>p && !nodes[node(p)]))throw Error(txt("Для точки не найден проход"))
   const rows=points.map(p=>dijkstra(graph,node(p),safe).dist)
   const order=orderStops(rows.map(r=>points.map(p=>r[node(p)])),
     rows.map(r=>start?r[node(start)]:0), rows.map(r=>finish?r[node(finish)]:0))
@@ -194,7 +195,7 @@ export function plan(graph, points, start=null, finish=null, mode='short') {
     const stop=stops[i],before=distance
     if(i>0){
       const a=node(stops[i-1]),b=node(stop),row=dijkstra(graph,a,safe),{prev,dist}=row
-      if(!Number.isFinite(dist[b]))throw Error('Нет связного прохода до цели «'+stop.name+'»')
+      if(!Number.isFinite(dist[b]))throw Error(txt("Нет связного прохода до цели «")+stop.name+'»')
       cost+=dist[b]
       distance+=meters(graph,row,a,b,safe)
       const path=[]

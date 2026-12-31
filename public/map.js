@@ -1,4 +1,6 @@
-import {botZones} from './pve.js'
+import {txt,translate,english,accessLabel} from './i18n.js'
+import {findExit} from './season-map.js'
+import {botZones,enemyLayers} from './pve.js'
 import {visibleExit,spawnGroups,spawnLayer,filterGroups,setGroup} from './layers.js'
 import {initPanelResize} from './resize.js'
 import { bossZones,renderPanelUI } from './ui.js'
@@ -8,14 +10,13 @@ import { icon,$,notify,floorLabel,get,set,showModal } from './shared.js'
 import { defaultPace,paceFields,validPace,travelTime,duration } from './pace.js'
 import { nearestPassage,defaultFloor,savedFloor,encodePoint,decodePoints,maxWaypoints,escapeText } from './waypoints.js'
 import {scene,renderer,paintPaths,paintPins,markerOf,regionOf} from './canvas.js'
-import { locations } from './poi.js'
 import {project,unproject,dimensions,routeBounds} from './projection.js'
 import { floorSheets } from './sheets.js'
 
 const isGoal=p=>p?.q||p?.custom
 export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleDone,sync,params}){
   const spawns=spawnGroups(m)
-  const poi=locations[m.id],groups=filterGroups(m,poi,bossZones(m).length),openGroups=new Set()
+  const poi=enemyLayers(m),groups=filterGroups(m,poi,bossZones(m).length),openGroups=new Set()
   const layers=groups.flatMap(group=>group.rows)
   const ship=m.id==='icebreaker',homeFloor=ship?String(m.main):'all'
   const defaultLayers='pmc,scav,transits'+(spawns.length?',keySpawns':'')+(ship||m.id==='lab'||m.id==='end-of-the-line'||m.id==='terminal'?',keys':'')
@@ -35,11 +36,12 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
   const skipped=new Set((params.get('skip')||'').split(',').filter(Boolean))
   const mutedKeys=new Set((params.get('muteKeys')||'').split(',').filter(k=>spawns.some((_,i)=>spawnLayer(i)===k)))
   const areas=botZones(m)
+  const division=m.division&&{bosses:m.division}
   let mode=params.get('mode')==='safe'?'safe':'short',heat=params.get('heat')==='1'
-  let tab='filters'
+  let tab=history.state?.tab||'filters'
   const savedPace=get('pace',null)
   let pace=validPace(savedPace)?savedPace:defaultPace
-  let start=null,finish=m.exits.find(p=>p.id===params.get('exit')),graph,route,paused=false
+  let start=null,finish=findExit(m,params.get('exit')),graph,route,paused=false
   let routing=params.get('route')==='1',picking=false,popup=null,goal=null
   let zoom=1,tx=0,ty=0,initial=true,frame,zoomTimer,revision=0,dirty=true,resetSheets=true
   const storageKey=m.id+'-waypoints'
@@ -52,6 +54,29 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
   const legacy=ship&&!params.has('decks')
   const savedPoints=params.has('via')?params.getAll('via').map(v=>legacy?restoreShip(v):v):get(storageKey,[])
   let custom=[],nextId=0
+  const access=['keys','padlocks','switches'].flatMap(kind=>m[kind].map(([name,x,y,floor,tip],index)=>({
+    type:'minor',access:kind,index,name:accessLabel(name),x,y,floor,tip:tip||(kind==='switches'?txt("Кнопка или рычаг на этом этаже."):''),
+    color:kind==='switches'?'orange':'gold',icon:kind==='switches'?'zap':'key-round'
+  })))
+  // The KIBA gate has two keys at the same coordinates. Preserve which
+  // card was selected, including when a link opens in the other language.
+  function autoName(place,name){
+    const row=m[place.access][place.index],source=row.sourceName||row[0]
+    return [source,accessLabel(source,false),translate(source)].some(value=>value.slice(0,48)===name)
+  }
+  function bindAccess(p,place){
+    const matches=access.filter(v=>v.x===p.x&&v.y===p.y&&v.floor===p.floor)
+    p.place=matches.find(v=>v.access===place?.access&&v.index===place.index)||
+      matches.find(v=>autoName(v,p.name))||matches[0]
+    if(p.place&&autoName(p.place,p.name))p.name=p.place.name.slice(0,48)
+    return p
+  }
+  function accessGoal(p){
+    const place=p.access?p:p.place
+    if(!place)return p
+    const saved=p.custom?p:custom.find(v=>v.place===place)
+    return {...place,...saved,accessName:place.name}
+  }
   const finished=p=>p.custom?p.finished:!!p.q&&done.has(p.id)
   // Only keep completed stops that belong to this particular open route.
   const trail=new Set(routing&&params.get('trail')?params.get('trail').split(','):[])
@@ -88,13 +113,13 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
   const mobile=()=>window.innerWidth<=780
   root.innerHTML=`<aside id="side"></aside><div id="mapView">
     <div id="viewport"><div id="base" class="art">${scene}</div></div>
-    ${m.id==='interchange'?'<div class="compass"><b>С</b><svg width="48" height="48" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" stroke="#99a29f" stroke-dasharray="1 4.24" stroke-width="4" fill="#12161999"/><path fill="#d7e2de" d="M5 24 28 18 23 24 28 30Z"/><path fill="#89958f" d="M23 24 36 22 36 26Z"/></svg></div>':''}
-    <div id="riskScale" hidden><b>Риск PvE</b> Низкий <i></i> Высокий</div>
+    ${m.id==='interchange'?`<div class="compass"><b>${txt("С")}</b><svg width="48" height="48" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" stroke="#99a29f" stroke-dasharray="1 4.24" stroke-width="4" fill="#12161999"/><path fill="#d7e2de" d="M5 24 28 18 23 24 28 30Z"/><path fill="#89958f" d="M23 24 36 22 36 26Z"/></svg></div>`:''}
+    <div id="riskScale" hidden><b>${txt("Риск PvE")}</b> ${txt("Низкий")} <i></i> ${txt("Высокий")}${ship||m.id==='the-labyrinth'?`<em></em> ${txt("Критический")}`:''}</div>
     <div class="credit"><span id="scale"></span><button data-action="about">Tarkov Map Pro · Tarkov.dev</button></div>
     <button id="mobileRoute" class="primary" data-action="route"></button>
     <div id="pick"></div><div id="popup" hidden></div>
     <div id="pinTip" hidden role="tooltip"></div>
-    <div id="draftPin" hidden></div><form id="pointEditor" hidden aria-label="Своя точка"></form></div>`
+    <div id="draftPin" hidden></div><form id="pointEditor" hidden aria-label="${txt("Своя точка")}"></form></div>`
   const side=$('#side'),viewport=$('#viewport'),base=$('#base'),path=$('#base .paths'),pins=$('#base .pins'),card=$('#popup')
   const tip=$('#pinTip'),editor=$('#pointEditor'),draft=$('#draftPin')
   path.id='path';pins.id='pins'
@@ -107,7 +132,15 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
   theme.observe(document.documentElement,{attributes:true,attributeFilter:['style']})
   const canvas=renderer(m,refresh,schedule,(ctx,view)=>{
     const bosses=on.has('bosses')?bossZones(m,view.floor).filter(p=>shownBosses.has(p.boss)):[]
+    if(division&&on.has('division'))bosses.push(...bossZones(division,view.floor))
     if(on.has('bots'))bosses.push(...areas.filter(view.enabled))
+    for(const zone of bosses){
+      if(!zone.localized){
+        zone.name=zone.name.split(' · ').map(s=>s.split(', ').map(txt).join(', ')).join(' · ')
+        zone.tip=txt(zone.tip)
+        zone.localized=true
+      }
+    }
     paintPaths(ctx,m,view,{route,bosses,heat,selected:selectedPoints(),graph,accent,finished})
     paintPins(ctx,m,view,getMarkers(view,bosses),{accent,counts,skipped,finished,mobile:mobile()})
   })
@@ -164,24 +197,24 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
   function paceDialog(){
     if(!route)return
     const meters=distanceLeft(route,finished)
-    showModal('Время в пути',`<form id="paceForm">
-      <p>Старт с полной выносливостью. После спринта идёшь медленным шагом до полного восстановления и снова бежишь.</p>
+    showModal(txt("Время в пути"),`<form id="paceForm">
+      <p>${txt("Старт с полной выносливостью. После спринта идёшь медленным шагом до полного восстановления и снова бежишь.")}</p>
       <div class="pacePreview" aria-live="polite"></div>
       <div class="paceFields">${paceFields.map(([key,label,,min,max,step])=>`<label>${label}<input type="number" inputmode="decimal" required name="${key}" min="${min}" max="${max}" step="${step}"></label>`).join('')}</div>
-      <p class="hint">Ориентир для силы 0 и выносливости 0 без перегруза. Укажи свои замеры, если темп отличается. Бои, обыск и ожидание выхода в расчёт не входят.</p>
-      <div class="between"><button type="button" class="link">Вернуть стандартные</button><button type="submit" class="primary">Сохранить</button></div>
+      <p class="hint">${txt("Ориентир для силы 0 и выносливости 0 без перегруза. Укажи свои замеры, если темп отличается. Бои, обыск и ожидание выхода в расчёт не входят.")}</p>
+      <div class="between"><button type="button" class="link">${txt("Вернуть стандартные")}</button><button type="submit" class="primary">${txt("Сохранить")}</button></div>
     </form>`)
     const form=$('#paceForm'),preview=form.querySelector('.pacePreview')
     function read(){return Object.fromEntries(paceFields.map(([key])=>[key,form.elements[key].valueAsNumber]))}
     function update(){
       const current=read()
       const walk=form.elements.walkSpeed
-      walk.setCustomValidity(current.walkSpeed>=current.runSpeed?'Шаг должен быть медленнее спринта':'')
-      if(!validPace(current)){preview.textContent=walk.validationMessage||'Проверь параметры движения';return}
+      walk.setCustomValidity(current.walkSpeed>=current.runSpeed?txt("Шаг должен быть медленнее спринта"):'')
+      if(!validPace(current)){preview.textContent=walk.validationMessage||txt("Проверь параметры движения");return}
       const t=travelTime(meters,current)
-      preview.innerHTML=`<div class="between"><span>${Math.round(meters)} м</span><strong>≈ ${duration(t.seconds)}</strong></div>
-        <div class="between"><span>С запасом ${current.reserve}%</span><strong>${duration(t.budget)}</strong></div>
-        <div class="caption">Бегом ${duration(t.running)} · Шагом ${duration(t.walking)}</div>`
+      preview.innerHTML=`<div class="between"><span>${Math.round(meters)} ${txt("м")}</span><strong>≈ ${duration(t.seconds)}</strong></div>
+        <div class="between"><span>${txt("С запасом")} ${current.reserve}%</span><strong>${duration(t.budget)}</strong></div>
+        <div class="caption">${txt("Бегом")} ${duration(t.running)} ${txt("· Шагом")} ${duration(t.walking)}</div>`
     }
     function fill(values){
       for(const [key] of paceFields)form.elements[key].value=values[key]
@@ -204,9 +237,9 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
     const pending=selectedPoints()
     const left=route&&distanceLeft(route,finished)
     const time=route?travelTime(left,pace):null
-    const meters=route?(trail.size?'Осталось ':'')+Math.round(left).toLocaleString('ru-RU')+' м':''
-    const profile=paceFields.slice(0,4).every(([key])=>pace[key]===defaultPace[key])?'Сила 0 · Выносливость 0':'Свой темп'
-    $('#mobileRoute').innerHTML=routing?'Маршрут и фильтры'+(time?`<small>${meters} · ≈ ${duration(time.seconds)}</small>`:''):'Построить маршрут'
+    const meters=route?(trail.size?`${txt("Осталось")} `:'')+Math.round(left).toLocaleString(english?'en-US':'ru-RU')+` ${txt("м")}`:''
+    const profile=paceFields.slice(0,4).every(([key])=>pace[key]===defaultPace[key])?txt("Сила 0 · Выносливость 0"):txt("Свой темп")
+    $('#mobileRoute').innerHTML=routing?txt("Маршрут и фильтры")+(time?`<small>${meters} · ≈ ${duration(time.seconds)}</small>`:''):txt("Построить маршрут")
     $('#mobileRoute').dataset.action=routing?'panel':'route'
     $('#mobileRoute').disabled=!pending.length&&!routing
     renderPanelUI({map:m,tab,chosen:chosen(),pending,expanded,hidden,done,counts,completed,skipped,groups,openGroups,on,spawns,mutedKeys,start,finish,
@@ -235,7 +268,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
         if(!visible.some(p=>skipped.has(p.id))){
           routing=false;picking=false
           if(tab==='steps')tab='filters'
-          notify('В маршруте не осталось целей')
+          notify(txt("В маршруте не осталось целей"))
         }
       }else{
         try{route=plan(graph,stops,start,finish,mode)}
@@ -274,25 +307,25 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
         const from=enabled(s)
         const to=from?s.to:s.floor,here=from?s.floor:s.to
         list.push({type:'transition',x:from?s.x:s.end[0],y:from?s.y:s.end[1],floor:here,
-          name:m.stairs[s.stairs][6]+' → '+m.floors[to],color:finished(s.target)?'mint':'blue',icon:to>here?'arrow-up':'arrow-down',to})
+          stair:s.stairs,name:m.stairs[s.stairs][6]+' → '+m.floors[to],color:finished(s.target)?'mint':'blue',icon:to>here?'arrow-up':'arrow-down',to})
       }
     }
     for(const p of points())if(p.variants&&!hidden.has(p.q)&&!done.has(p.id)&&zoom>2.3){
-      for(const [idx,[x,y]] of p.variants.entries())list.push({...p,floor:p.variantFloors?.[idx]??p.floor,type:'variant',name:'Возможное место · '+p.name,x,y,color:chosen().find(q=>q.id===p.q).color})
+      for(const [idx,[x,y]] of p.variants.entries())list.push({...p,floor:p.variantFloors?.[idx]??p.floor,type:'variant',name:`${txt("Возможное место ·")} `+p.name,x,y,color:chosen().find(q=>q.id===p.q).color})
     }
     if(on.has('keySpawns'))spawns.forEach(([name,places],index)=>{
       if(mutedKeys.has(spawnLayer(index)))return
-      places.forEach(({x,y,floor,random},i)=>list.push({type:'keySpawn',x,y,floor,name:'Спавн · '+name,color:'blue',
-        number:['01','02','03','04'][index]||null,icon:'key-round',tip:`Возможная точка ${i+1} из ${places.length}. ${random?'Здесь могут появиться и другие предметы. ':''}ПКМ — добавить в маршрут.`}))
+      places.forEach(({x,y,floor,random},i)=>list.push({type:'keySpawn',x,y,floor,name:`${txt("Спавн ·")} `+name,color:'blue',
+        number:['01','02','03','04'][index]||null,icon:'key-round',tip:`${txt("Возможная точка")} ${i+1} ${txt("из")} ${places.length}. ${random?`${txt("Здесь могут появиться и другие предметы.")} `:''}${txt("ПКМ — добавить в маршрут.")}`}))
     })
-    for(const p of m.exits)if(visibleExit(p,on)&&(!route||p!==finish))list.push({...p,type:'minor',icon:p.transit?'signpost':'log-out',color:p.transit?'violet':p.side==='scav'?'gold':p.side==='shared'?'blue':'mint'})
+    for(const p of m.exits)if(visibleExit(p,on)&&(!route||p!==finish))list.push({...p,name:p.id==='emer'&&!on.has('pmc')?txt("КПП МЧС"):p.name,type:'minor',icon:p.transit?'signpost':'log-out',color:p.transit?'violet':p.side==='scav'?'gold':p.side==='shared'?'blue':'mint'})
     list.push(...bosses)
-    for(const k of ['keys','padlocks'])if(on.has(k))for(const [name,x,y,floor,tip] of m[k])list.push({type:'minor',color:'gold',icon:'key-round',name,x,y,floor,tip})
-    if(on.has('stairs'))for(const [a,x,y,b,u,v,name] of m.stairs){
+    for(const p of access)if(on.has(p.access)&&!custom.some(v=>v.place===p))list.push(p)
+    if(on.has('stairs'))for(const [stair,[a,x,y,b,u,v,name]] of m.stairs.entries()){
+      if(list.some(p=>p.stair===stair&&enabled(p)))continue
       const down=floor===String(b)
-      list.push({type:'minor',color:'blue',icon:down?'arrow-down':'arrow-up',name,x:down?u:x,y:down?v:y,floor:down?b:a,to:down?a:b,tip:'Переход на уровень «'+m.floors[down?a:b]+'».'})
+      list.push({type:'minor',stair,color:'blue',icon:down?'arrow-down':'arrow-up',name,x:down?u:x,y:down?v:y,floor:down?b:a,to:down?a:b,tip:txt("Переход на уровень «")+m.floors[down?a:b]+'».'})
     }
-    if(on.has('switches'))for(const [name,x,y,floor] of m.switches)list.push({type:'minor',color:'orange',icon:'zap',x,y,floor,name,tip:'Кнопка или рычаг на этом этаже.'})
     for(const {key:k,icon,color} of layers)if(on.has(k)&&poi[k]){
       const groups=new Map()
       for(const [x,y,z,name] of poi[k]){
@@ -305,11 +338,12 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
         groups.set(cell,{type:'minor',color,icon,x,y,floor:z,name,names:new Set([name]),total:1})
       }
       for(const p of groups.values()){
-        p.tip=k==='loose'?'Возможное появление предмета вне контейнера.':['scavs','raiders','guards'].includes(k)?'Возможное место появления. Противник бывает здесь не в каждом рейде.':k==='spawns'?'Возможное место старта.':'Возможное место появления контейнера.'
+        p.tip=k==='loose'?txt("Возможное появление предмета вне контейнера."):['scavs','raiders','guards','snipers','division'].includes(k)?txt("Возможное место появления. Противник бывает здесь не в каждом рейде."):k==='spawns'?txt("Возможное место старта."):txt("Возможное место появления контейнера.")
         if(p.total>1){
-          p.name=[...p.names].slice(0,3).join(', ')+' × '+p.total
-          p.tip+=' Приблизь карту, чтобы разделить близкие точки.'
+          p.name=[...p.names].slice(0,3).map(txt).join(', ')+' × '+p.total
+          p.tip+=` ${txt("Приблизь карту, чтобы разделить близкие точки.")}`
         }
+        if(p.total===1)p.name=txt(p.name)
         list.push(p)
       }
     }
@@ -340,7 +374,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
       const input=$('#floorChoice')
       if(input)input.value=floor
       for(const b of document.querySelectorAll('#floors button'))b.setAttribute('aria-pressed',String(b.dataset.id===floor))
-      $('#pick').innerHTML=picking?(picking==='point'?'Нажми на место для новой точки':'Выбери этаж и нажми на место старта')+' <button data-action="escape">Отмена</button>':''
+      $('#pick').innerHTML=picking?(picking==='point'?txt("Нажми на место для новой точки"):txt("Выбери этаж и нажми на место старта"))+` <button data-action="escape">${txt("Отмена")}</button>`:''
       viewport.classList.toggle('picking',!!picking)
     }
     if(split()){
@@ -352,7 +386,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
       ty=Math.min(height-50,Math.max(50-h*zoom,ty))
       if(update||main.zoom!==zoom){
         const size=[1,2,5,10,20,50,100,200,500].filter(d=>d*m.units*zoom<118).at(-1)??1
-        $('#scale').style.width=size*m.units*zoom+'px';$('#scale').textContent=size+' м'
+        $('#scale').style.width=size*m.units*zoom+'px';$('#scale').textContent=size+` ${txt("м")}`
       }
       Object.assign(main,{zoom,tx,ty,width,height,floor})
       canvas.paint(main,revision,!!zoomTimer,false)
@@ -368,14 +402,16 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
   }
   function describe(p){
     const q=chosen().find(q=>q.id===p.q)
-    const kind=p.custom?'Моя точка':q?.name||(p.to!=null||p.transit?'Переход':m.exits.some(e=>e.id===p.id)?'Выход':'')
+    const kind=p.custom?txt("Моя точка"):q?.name||(p.to!=null||p.transit?txt("Переход"):m.exits.some(e=>e.id===p.id)?txt("Выход"):'')
     const info=p.custom?passageText(p):p.tip
     return `<span class="caption">${kind?kind+' · ':''}${floorLabel(m,p)}</span>
       <h3>${escapeText(p.name)}</h3>${p.limit?'<span class="caption">'+p.area+' · '+counts[p.id]+' / '+p.limit+'</span>':''}${info?'<p>'+info+'</p>':''}`
   }
-  let hovered=null,activeRegions=[]
+  let hovered=null,activeRegions=[],peers=[]
   function hideTip(){
     hovered?.removeAttribute('aria-describedby')
+    for(const pin of peers)pin.classList.remove('inZone')
+    peers=[]
     if(activeRegions.length){
       for(const r of activeRegions)r.pin?.classList.remove('inZone')
       activeRegions=[]
@@ -411,11 +447,16 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
     if(!p)return
     hideTip()
     hovered=pin
+    if(p.stair!=null&&split()){
+      const target=sheets.byFloor(String(p.to))
+      peers=Array.from(target?.pins.querySelectorAll('[data-stair="'+p.stair+'"]')||[])
+      for(const peer of peers)peer.classList.add('inZone')
+    }
     if(regionOf.has(pin))highlight([regionOf.get(pin)])
     pin.setAttribute('aria-describedby','pinTip')
     tip.className=p.color
-    const action=isGoal(p)?'<div class="tipAction">'+(skipped.has(p.id)?'Вне маршрута · ':'')+(finished(p)?'Выполнено · ':'')+'Нажми, чтобы открыть цель</div>':''
-    tip.innerHTML=describe(p)+action+(p.custom?'<small>ПКМ · Изменить или удалить</small>':'')
+    const action=isGoal(p)||p.access?'<div class="tipAction">'+(skipped.has(p.id)?`${txt("Вне маршрута ·")} `:'')+(finished(p)?`${txt("Выполнено ·")} `:'')+`${txt("Нажми, чтобы открыть цель")}</div>`:''
+    tip.innerHTML=describe(p)+action+(p.custom?`<small>${txt("ПКМ · Изменить или удалить")}</small>`:'')
     tip.hidden=false
     const box=pin.getBoundingClientRect(),rect=viewport.getBoundingClientRect()
     placeNear(tip,box.left-rect.left+box.width/2,box.top-rect.top+box.height/2,pin.offsetWidth/2+14)
@@ -428,18 +469,18 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
   function show(p){
     if(!p)return
     hideTip()
-    if(isGoal(p)){
+    if(isGoal(p)||p.access){
       dismiss()
-      goal=p.custom?custom.find(v=>v.id===p.id):p
+      goal=p.custom?accessGoal(custom.find(v=>v.id===p.id)):p.access?accessGoal(p):p
       renderPanel()
       return
     }
     popup=p
     card.hidden=false
-    card.innerHTML=`<button class="minimal" data-action="dismiss" aria-label="Закрыть">${icon('x',17)}</button>${describe(p)}
+    card.innerHTML=`<button class="minimal" data-action="dismiss" aria-label="${txt("Закрыть")}">${icon('x',17)}</button>${describe(p)}
       <div class="flex">
       ${p.to!=null||floor!==String(p.floor)?`<button class="secondary" data-action="goto">${icon('layers',16)}${m.floors[p.to??p.floor]}</button>`:''}
-      ${m.exits.some(e=>e.id===p.id)&&selectedPoints().length?'<button class="secondary" data-action="finish">Завершить здесь</button>':''}</div>`
+      ${m.exits.some(e=>e.id===p.id)&&selectedPoints().length?`<button class="secondary" data-action="finish">${txt("Завершить здесь")}</button>`:''}</div>`
   }
   function dismiss(){popup=null;card.hidden=true;closeEditor();hideTip()}
   function statusChanged(id){
@@ -454,7 +495,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
       const next=guide.points.find(p=>p.chapter>chapter&&!finished(p))
       if(next){
         chapter=next.chapter
-        notify('Этап завершён. Дальше — '+guide.chapters[chapter-1])
+        notify(`${txt("Этап завершён. Дальше —")} `+guide.chapters[chapter-1])
         rebuild(true)
         return
       }
@@ -465,6 +506,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
     const point=custom.find(p=>p.id===id)
     if(!point)return
     point.finished=!point.finished
+    if(goal?.id===id)goal.finished=point.finished
     saveCustom()
     statusChanged(id)
   }
@@ -472,8 +514,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
     switch(a){
       case 'panel':root.classList.toggle('closed');break
       case 'door':{
-        const [name,x,y,floor,tip]=m.keys[id]
-        const door={name,x,y,floor,tip,type:'minor',color:'gold'}
+        const door=access.find(p=>p.access==='keys'&&p.index===Number(id))
         focus(door);show(door);break
       }
       case 'floor':dismiss();floor=id==='split'&&split()?homeFloor:id;if(m.bounds&&!split())fit();else refresh();sync();break
@@ -517,11 +558,21 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
       case 'fit':dismiss();fit(true);break
       case 'full':
         if(document.fullscreenElement)document.exitFullscreen()
-        else document.documentElement.requestFullscreen().catch(()=>notify('Полный экран недоступен'))
+        else document.documentElement.requestFullscreen().catch(()=>notify(txt("Полный экран недоступен")))
         break
       case 'plus':changeZoom(1.35);break
       case 'minus':changeZoom(1/1.35);break
       case 'pin':show(markerOf.get(e.target.closest('.pin')));break
+      case 'addAccess':{
+        if(!goal?.access||!graph||goal.custom)break
+        if(custom.length>=maxWaypoints){notify(`${txt("Можно добавить до")} `+maxWaypoints+` ${txt("своих точек")}`);break}
+        const {x,y,floor,name}=goal,snap=nearestPassage(graph,x,y,floor)
+        if(!snap){notify(txt("Рядом нет прохода. Смени этаж или выбери другое место."));break}
+        const point={custom:true,x,y,floor,name:name.slice(0,48),...snap,id:'via-'+nextId++,finished:false}
+        custom.push(bindAccess(point,goal))
+        goal=accessGoal(point)
+        saveCustom();rebuild();break
+      }
       case 'closeGoal':goal=null;renderPanel();break
       case 'locateGoal':if(goal)focus(goal);break
       case 'pickPoint':
@@ -582,9 +633,9 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
 
   function closeEditor(){editor.hidden=true;draft.hidden=true}
   function passageText(p){
-    if(m.estimated&&!p.distance)return 'Приблизительное положение на схеме.'
+    if(m.estimated&&!p.distance)return txt("Приблизительное положение на схеме.")
     const meters=Math.round(p.distance/m.units)
-    return meters?'До ближайшего прохода ≈ '+meters+' м. Путь рассчитан до прохода.':'Точка на пути движения.'
+    return meters?`${txt("До ближайшего прохода ≈")} `+meters+` ${txt("м. Путь рассчитан до прохода.")}`:txt("Точка на пути движения.")
   }
   function worldPoint(x,y){
     if(split()){
@@ -597,20 +648,20 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
   }
   function openEditor(x,y,marker,selectedFloor){
     if(!Number.isFinite(x+y))return
-    if(!graph){notify('Карта ещё загружается');return}
+    if(!graph){notify(txt("Карта ещё загружается"));return}
     const editing=marker?.custom
-    if(!editing&&custom.length>=maxWaypoints){notify('Можно добавить до '+maxWaypoints+' своих точек');return}
+    if(!editing&&custom.length>=maxWaypoints){notify(`${txt("Можно добавить до")} `+maxWaypoints+` ${txt("своих точек")}`);return}
     dismiss()
     if(picking){picking=false;refresh()}
     x=Math.round(x);y=Math.round(y)
     const z=marker?.floor??selectedFloor
-    const fallback='Лут '+(nextId+1)
-    editor.innerHTML=`<div class="between"><b class="flex"><span class="violet">${icon('map-pin',18)}</span>${editing?'Моя точка':'Новая точка'}</b>
-      <button type="button" class="minimal" data-action="dismiss" aria-label="Закрыть">${icon('x',17)}</button></div>
-      <label>Название<input id="pointName" maxlength="48" autocomplete="off" placeholder="${fallback}"></label>
-      <label>Уровень<select id="pointLevel">${m.floors.map((name,i)=>`<option value="${i}" ${z===i?'selected':''}>${name}</option>`).join('')}</select></label>
-      <p class="caption" role="status"></p><div class="flex">${editing?`<button type="button" data-action="deletePoint" data-id="${marker.id}" class="secondary" aria-label="Удалить точку">${icon('trash-2',17)}</button>`:''}
-      <button type="submit" class="primary">${icon(editing?'check':'plus',17)}${editing?'Сохранить':'Добавить в маршрут'}</button></div>`
+    const fallback=`${txt("Лут")} `+(nextId+1)
+    editor.innerHTML=`<div class="between"><b class="flex"><span class="violet">${icon('map-pin',18)}</span>${editing?txt("Моя точка"):txt("Новая точка")}</b>
+      <button type="button" class="minimal" data-action="dismiss" aria-label="${txt("Закрыть")}">${icon('x',17)}</button></div>
+      <label>${txt("Название")}<input id="pointName" maxlength="48" autocomplete="off" placeholder="${fallback}"></label>
+      <label>${txt("Уровень")}<select id="pointLevel">${m.floors.map((name,i)=>`<option value="${i}" ${z===i?'selected':''}>${name}</option>`).join('')}</select></label>
+      <p class="caption" role="status"></p><div class="flex">${editing?`<button type="button" data-action="deletePoint" data-id="${marker.id}" class="secondary" aria-label="${txt("Удалить точку")}">${icon('trash-2',17)}</button>`:''}
+      <button type="submit" class="primary">${icon(editing?'check':'plus',17)}${editing?txt("Сохранить"):txt("Добавить в маршрут")}</button></div>`
     editor.hidden=false
     draft.hidden=false
     const input=$('#pointName'),level=$('#pointLevel'),message=editor.querySelector('p'),submit=editor.querySelector('[type=submit]')
@@ -619,7 +670,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
     function preview(){
       snap=x>=0&&y>=0&&x<=m.width&&y<=m.height?nearestPassage(graph,x,y,Number(level.value)):null
       submit.disabled=!snap
-      message.textContent=snap?passageText(snap):'Рядом нет прохода. Смени этаж или выбери другое место.'
+      message.textContent=snap?passageText(snap):txt("Рядом нет прохода. Смени этаж или выбери другое место.")
       message.classList.toggle('orange',!snap)
       const view=split()?revealSheet(level.value):null
       const [a,b]=project(m,x,y)
@@ -634,11 +685,12 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
       e.preventDefault()
       if(!snap||editor.hidden)return
       const point={custom:true,x,y,floor:Number(level.value),name:input.value.trim()||fallback,...snap}
+      bindAccess(point,editing?marker.place:marker)
       if(editing)Object.assign(custom.find(p=>p.id===marker.id),point)
       else custom.push({...point,id:'via-'+nextId++,finished:false})
       if(floor!=='all'&&!split())floor=String(point.floor)
       saveCustom();dismiss();rebuild()
-      notify(editing?'Точка сохранена':'Точка добавлена в маршрут')
+      notify(editing?txt("Точка сохранена"):txt("Точка добавлена в маршрут"))
     }
   }
   root.onpointerdown=e=>{if(!editor.hidden&&!editor.contains(e.target))closeEditor()}
@@ -694,11 +746,11 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
       if(f==null)return
       if(picking==='point'){openEditor(u,v,null,f);return}
       const snap=graph&&nearestPassage(graph,u,v,f)
-      if(!snap){notify('Выбери проход на нужном этаже');return}
+      if(!snap){notify(txt("Выбери проход на нужном этаже"));return}
       start=makeStart(snap.node);picking=false;rebuild(true)
     }
   }
-  const makeStart=index=>({id:'start',name:'Старт',node:index,x:graph.nodes[index][0],y:graph.nodes[index][1],floor:graph.nodes[index][2]})
+  const makeStart=index=>({id:'start',name:txt("Старт"),node:index,x:graph.nodes[index][0],y:graph.nodes[index][1],floor:graph.nodes[index][2]})
   let lastW=viewport.clientWidth,lastH=viewport.clientHeight
   const observer=new ResizeObserver(()=>{
     const w=viewport.clientWidth,h=viewport.clientHeight
@@ -712,7 +764,8 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
   ready.then(data=>{
     if(paused)return
     graph=prepare(m,data)
-    custom=decodePoints(savedPoints,m,graph)
+    custom=decodePoints(savedPoints,m,graph).map(p=>bindAccess(p))
+    if(goal?.access)goal=accessGoal(goal)
     reconcileSkipped()
     nextId=custom.length
     if(params.get('start')?.includes(',')){
@@ -731,7 +784,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
     if(!ship||params.has('floor'))floor=requestedFloor
     if(ship&&!split())fit()
     refresh();sync()
-  }).catch(()=>notify('Не удалось загрузить граф проходов'))
+  }).catch(()=>notify(txt("Не удалось загрузить граф проходов")))
   // Links assign custom point IDs in their current order, without deleted IDs.
   function linkIds(ids){
     return [...ids].map(id=>{
@@ -741,6 +794,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
   }
   return {
     action,
+    activeTab:()=>tab,
     selectionChanged(id,added){
       if(goal?.q===id&&!added)goal=null
       hidden.delete(id)

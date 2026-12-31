@@ -6,8 +6,10 @@ The heatmap and the safer route share one risk estimate for each floor. Green me
 
 - The fire button turns the overlay on and off. Select a floor to see that level, or compare the floors side by side. The overview uses the main floor, with the outdoor base also visible on Interchange.
 - The enemy filters control individual markers and areas. Hiding them does not make the route planner ignore the risk.
+- Exposure fades out around hazardous areas and at the edges of firing arcs. Each floor has its own cached overlay. Smoothing happens before the colour scale is applied, with missing floor cells excluded from the average. Route planning uses the original resolution so narrow hazards keep their full cost.
 - Purple circles mark **possible PMC bot areas**. These include places where players report early encounters and patrols. Their centres and radii are estimates. An encounter does not establish a fixed spawn point.
 - Boss outlines are combined within a boss and floor. The overview merges overlapping projections for the same boss. The Goons share one control for Knight, Big Pipe and Birdeye.
+- A purple heatmap core marks extreme exposure to The Wedge on Icebreaker or Tagilla in The Labyrinth. Colour falls off with distance from the spawn perimeter. Snipers and Black Division have separate switches. The latter also covers the arsenal and pharmacy approaches on Terminal.
 - Safer routing adds a cost to exposed parts of the path, including every leg used to choose the order of objectives. The distance and stamina calculation still use physical lengths. A required objective can take the route through a red area. Fixed walkthroughs keep their stage order and hand-traced passages.
 
 ## Inputs and limits
@@ -18,7 +20,7 @@ The [PvE update](https://steamdb.info/patchnotes/25753588/) and [map-by-map anal
 
 | Location | Higher exposure considered by the planner |
 | --- | --- |
-| [The Lab](https://escapefromtarkov.party/en/guides/the-lab-guide/) | The open work area under the manager’s office, the recreation area and lecture hall approaches. Other floors have separate costs. |
+| [The Lab](https://escapefromtarkov.party/en/guides/the-lab-guide/) | The work and recreation areas, upper walkways and medical elevator. The conference room and manager’s office carry moderate risk. The cafeteria side and lecture hall offer more cover. |
 | [Interchange](https://www.gamepur.com/GUIDES/ESCAPE-FROM-TARKOV-INTERCHANGE-GUIDE) | Central retail galleries, escalators and possible Killa areas. The garage can provide an alternative. |
 | [Customs](https://diamondlobby.com/escape-from-tarkov/where-to-find-scavs-customs-eft/) | Rooftop snipers, stronghold weapons, Dorms and gas station spawns. |
 | [Woods](https://www.reddit.com/r/EscapeFromTarkovPvE/comments/1x56orn/quest_help_any_tips_on_how_you_approach_sawmill/) | Sawmill, Shturman’s patrol areas, Sniper Rock and open crossings. |

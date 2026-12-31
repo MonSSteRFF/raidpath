@@ -116,7 +116,7 @@ export function addSeason(maps){
     // No reliable map or objective yet. Searchable as a checklist only.
     for(const [en,ru] of pending){
       const id='untar-'+en.toLowerCase().replace(/!$/,'').replace(/[^a-z0-9]+/g,'-')
-      add(map,id,en,ru,[withoutPin(id+'-tracked','Выполнить задание · условия уточняются')],'Сезон 2','UNTAR Control',{unconfirmed:true,aliases:[en,ru]})
+      add(map,id,ru,en,[withoutPin(id+'-tracked','Выполнить задание · условия уточняются')],'Сезон 2','UNTAR Control',{unconfirmed:true,aliases:[en,ru]})
     }
   }
   const hand=(map,id,name,en,points)=>add(map,'guiding-'+id,'На поводу. '+name,'The Guiding Hand - '+en,points,jaeger,'На поводу')

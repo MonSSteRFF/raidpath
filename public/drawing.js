@@ -1,3 +1,4 @@
+import {txt} from './i18n.js'
 import {project} from './projection.js'
 const outside=[['ТЭЦ',111,238],['КАРТИНГ',206,648],['СЦЕНА',438,650],['КОНТЕЙНЕРЫ',801,547],['РАМПЫ',641,288],['БАШНЯ OLI',722,695],['БАШНЯ IDEA',91,525],['ЛАГЕРЬ ДИКИХ',470,784],['ШОССЕ',318,758],['СТОЯНКА',591,647]]
 const labels={
@@ -24,6 +25,7 @@ export function drawLabels(ctx,map,floor,zoom,tx,ty,split){
   ctx.strokeStyle='#1b2225'
   ctx.lineWidth=Math.min(1.9*zoom,3)
   function label(name,x,y,size,color,font,angle=0){
+    name=txt(name)
     ctx.save()
     const [u,v]=project(map,x,y)
     ctx.translate(u*zoom+tx,v*zoom+ty)
@@ -42,7 +44,8 @@ export function drawLabels(ctx,map,floor,zoom,tx,ty,split){
     }else if(zoom>2.25||i%2===0)label(name,x,y,7,'#d6dfe0','Golos')
   }
   const size=map.id==='icebreaker'?Math.max(4,Math.min(9,12/zoom)):map.id==='end-of-the-line'?(n===0?10:3.3):list.length?3.5:Math.max(4,Math.min(...(map.bounds?.[n]?.slice(2)||[map.width,map.height]))/56)
-  if(!list.length||zoom>2.25)for(const [name,x,y,,,rotation] of extras)
-    label(name,x,y,size,list.length?'#d1dbd7':'#f4f3df',list.length?'Oswald':'Golos',rotation)
+  // Labels sharing a quest marker keep a fixed screen clearance at any zoom.
+  if(!list.length||zoom>2.25)for(const [name,x,y,,,rotation,offset=0] of extras)
+    label(name,x,y+offset/zoom,size,list.length?'#d1dbd7':'#f4f3df',list.length?'Oswald':'Golos',rotation)
   ctx.restore()
 }

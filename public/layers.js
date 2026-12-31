@@ -1,6 +1,7 @@
+import {txt} from './i18n.js'
 import {botZones} from './pve.js'
 
-export const exitGroup={pmc:'Выходы ЧВК',scav:'Выходы Диких',shared:'Общие выходы',transit:'Переходы на другие локации'}
+export const exitGroup={pmc:txt("Выходы ЧВК"),scav:txt("Выходы Диких"),shared:txt("Общие выходы"),transit:txt("Переходы на другие локации")}
 export function visibleExit(exit,on){
   if(exit.side==='transit')return on.has('transits')
   return exit.side==='shared'?on.has('pmc')||on.has('scav'):on.has(exit.side)
@@ -32,28 +33,30 @@ export function filterGroups(m,poi,bossCount=m.bosses?.length){
     return {id,name,rows,keys:rows.filter(r=>r.available).map(r=>r.key)}
   }
   return [
-    group('map','Слои карты',[
-      ['pmc','Выходы ЧВК','log-out','mint'],['scav','Выходы Диких','log-out','gold'],
-      ['transits','Переходы на другие локации','signpost','violet'],
-      ...(counts.keySpawns?[['keySpawns','Спавны ключей','key-round','blue']]:[]),
-      ['stairs','Переходы между этажами','stairs-arrow-up-right','blue'],
-      ['spawns','Старт ЧВК','navigation','violet']
+    group('map',txt("Слои карты"),[
+      ['pmc',txt("Выходы ЧВК"),'log-out','mint'],['scav',txt("Выходы Диких"),'log-out','gold'],
+      ['transits',txt("Переходы на другие локации"),'signpost','violet'],
+      ...(counts.keySpawns?[['keySpawns',txt("Спавны ключей"),'key-round','blue']]:[]),
+      ['stairs',txt("Переходы между этажами"),'stairs-arrow-up-right','blue'],
+      ['spawns',txt("Старт ЧВК"),'navigation','violet']
     ]),
-    group('access','Двери и питание',[
-      ['keys','Запертые двери','key-round','gold'],['padlocks','Навесные замки','key-round','gray'],
-      ['switches','Кнопки и питание','zap','orange']
+    group('access',txt("Двери и питание"),[
+      ['keys',txt("Запертые двери"),'key-round','gold'],['padlocks',txt("Навесные замки"),'key-round','gray'],
+      ['switches',txt("Кнопки и питание"),'zap','orange']
     ]),
-    group('enemies','Противники',[
-      ['scavs','Дикие','crosshair','gold'],['raiders','Рейдеры','shield-check','orange'],
-      ['bots','ЧВК-боты · PvE','shield-check','violet'],
-      ['bosses','Боссы','skull','rose'],['guards','Другие группы','shield-check','gray']
+    group('enemies',txt("Противники"),[
+      ['scavs',txt("Дикие"),'crosshair','gold'],['snipers',txt("Снайперы"),'crosshair','rose'],
+      ['raiders',txt("Рейдеры"),'shield-check','orange'],
+      ...(poi.division?.length?[['division','Black Division','shield-check','rose']]:[]),
+      ['bots',txt("ЧВК-боты · PvE"),'shield-check','violet'],
+      ['bosses',txt("Боссы"),'skull','rose'],['guards',txt("Другие группы"),'shield-check','gray']
     ]),
-    group('loot','Лут',[
-      ...(poi.caches?[['caches','Тайники','archive','gold']]:[]),
-      ['weapons','Оружие и боеприпасы','crosshair','orange'],['meds','Медицина','briefcase-medical','rose'],
-      ['pc','Компьютеры','monitor','blue'],['bags','Сумки, куртки и тела','backpack','violet'],
-      ['supplies','Инструменты и ящики','wrench','mint'],['drawers','Кассы, шкафы и сейфы','vault','gold'],
-      ['loose','Лут вне контейнеров','backpack','mint']
+    group('loot',txt("Лут"),[
+      ...(poi.caches?[['caches',txt("Тайники"),'archive','gold']]:[]),
+      ['weapons',txt("Оружие и боеприпасы"),'crosshair','orange'],['meds',txt("Медицина"),'briefcase-medical','rose'],
+      ['pc',txt("Компьютеры"),'monitor','blue'],['bags',txt("Сумки, куртки и тела"),'backpack','violet'],
+      ['supplies',txt("Инструменты и ящики"),'wrench','mint'],['drawers',txt("Кассы, шкафы и сейфы"),'vault','gold'],
+      ['loose',txt("Лут вне контейнеров"),'backpack','mint']
     ])
   ]
 }

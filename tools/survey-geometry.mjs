@@ -42,6 +42,35 @@ export function sample(m,f,w,h){
   if(m.id==='customs'&&f===m.main)src=src.replace('</svg>','<path d="M377 576.5L391 578.3" stroke="white" fill="none" stroke-width="3"/></svg>')
   // The small watchtower has a narrower landing than one sample cell.
   if(m.id==='customs'&&f===2)src=src.replace('</svg>','<circle cx="124" cy="577" r="2.8" fill="red"/></svg>')
+  if(m.id==='factory'){
+    // At the office the floor outline intersects the vestibule landing.
+    // The bridge door is shown swung open, and the shelving leaves a gap.
+    const opening={1:'M152 204V209',3:'M155 201H161M152 230V243'}[f]
+    if(opening)src=src.replace('</svg>',`<path d="${opening}" fill="none" stroke="white" stroke-width="2.4"/></svg>`)
+  }
+  if(m.id==='icebreaker'){
+    // The hull is a background, not one continuous deck. Trim the engine
+    // blocks, open shafts, sealed bulkheads and disconnected outer galleries
+    // before sampling. The existing wall/door shapes remain authoritative.
+    const blocked={
+      0:'M300 75H361V90H300Z M300 97H361V113H300Z',
+      1:'M279 63H380V124H279Z M280 60H315V64H280Z M349 60H380V64H349Z M280 123H315V128H280Z M349 123H380V128H349Z',
+      2:[
+        // No walkable strip outside the stern rail or behind the pump room.
+        'M0 0H319V26L166 31L100 37L60 46L31 63V121L60 140L100 151L166 157L319 161V181H0Z',
+        'M94 61H184V81H94Z M137 80H186V106H137Z M148 116H186V129H148Z',
+        // The warehouse and the two catwalks are separated by a bulkhead.
+        'M379 19H381V168H379Z M313 18H316V52H313Z M313 137H316V170H313Z',
+        'M286 61H373V124H286Z M258 45H379V50H258Z M258 138H379V143H258Z',
+        'M258 52H267V137H258Z M265 122H280V133H265Z'
+      ].join(' '),
+      3:'M0 0H96V182H0Z M96 89H219V95H96Z M217 62H268V123H217Z M281 65H375V122H281Z M393 72H444V121H393Z M434 0H437V181H434Z M377 38H442V40H377Z M377 147H442V150H377Z M247 41H249V65H247Z M240 122H242V169H240Z M277 27H280V42H277Z M266 60H285V65H266Z M266 120H285V126H266Z M280 46H378V50H280Z M270 138H378V142H270Z',
+      4:'M266 0H269V83H266Z M266 105H269V181H266Z M277 68H285V113H277Z M262 81H285V84H262Z M262 103H285V106H262Z',
+      5:'M438 109H442V151H438Z',
+      11:'M494 70H496V117H494Z'
+    }[f]
+    if(blocked)src=src.replace('</svg>',`<path d="${blocked}" fill="black" fill-rule="nonzero"/></svg>`)
+  }
   const pixels=new Resvg(src,{background:'black'}).render().pixels
   const cells=new Uint8Array(w*h),access=new Set()
   for(let j=0;j<w*h;j++){

@@ -1,3 +1,4 @@
+import {txt} from './i18n.js'
 import {get,set} from './shared.js'
 const clamp=(n,min,max)=>Math.min(max,Math.max(min,n))
 
@@ -31,7 +32,7 @@ function grip(axis,label){
   const el=document.createElement('div')
   el.className='grip '+axis
   el.tabIndex=0
-  el.title=label+' · Двойной щелчок — сброс'
+  el.title=label+` ${txt("· Двойной щелчок — сброс")}`
   el.setAttribute('role','separator')
   el.setAttribute('aria-label',label)
   el.setAttribute('aria-orientation',axis==='x'?'vertical':'horizontal')
@@ -39,7 +40,7 @@ function grip(axis,label){
 }
 export function initPanelResize(root){
   const panel=root.querySelector('#side')
-  const width=grip('x','Ширина панели'),height=grip('y','Высота панели')
+  const width=grip('x',txt("Ширина панели")),height=grip('y',txt("Высота панели"))
   width.classList.add('panelWidth')
   height.classList.add('panelHeight')
   panel.append(width,height)
@@ -88,7 +89,7 @@ export function sheetResize(viewport,m,refresh){
     for(const h of handles)h.remove()
     handles=[]
     for(const axis of ['x','y'])for(let i=1;i<size[axis].length;i++){
-      const h=grip(axis,axis==='x'?'Ширина карт':'Высота карт')
+      const h=grip(axis,axis==='x'?txt("Ширина карт"):txt("Высота карт"))
       h.dataset.index=i
       viewport.append(h);handles.push(h)
     }

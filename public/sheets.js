@@ -1,3 +1,4 @@
+import {txt} from './i18n.js'
 import {sheetResize} from './resize.js'
 import {icon} from './shared.js'
 import {project,dimensions,routeBounds} from './projection.js'
@@ -30,9 +31,9 @@ export function floorSheets(viewport,map,refresh,release,params){
       el.className='sheet'
       el.dataset.level=i
       el.innerHTML=`<div class="art">${art}</div>
-        <div class="sheetBar"><button data-action="floor" data-id="${i}" title="Открыть отдельно · ${map.floors[i]}"><span>${map.floors[i]}</span> ${icon('expand',14)}</button>
-        <button data-action="fitSheet" data-id="${i}" title="Вписать этаж" aria-label="Вписать этаж">${icon('locate-fixed',16)}</button>
-        <button data-action="sheet" data-id="${i}" title="Скрыть этаж" aria-label="Скрыть этаж · ${map.floors[i]}">${icon('x',16)}</button></div>`
+        <div class="sheetBar"><button data-action="floor" data-id="${i}" title="${txt("Открыть отдельно ·")} ${map.floors[i]}"><span>${map.floors[i]}</span> ${icon('expand',14)}</button>
+        <button data-action="fitSheet" data-id="${i}" title="${txt("Вписать этаж")}" aria-label="${txt("Вписать этаж")}">${icon('locate-fixed',16)}</button>
+        <button data-action="sheet" data-id="${i}" title="${txt("Скрыть этаж")}" aria-label="${txt("Скрыть этаж ·")} ${map.floors[i]}">${icon('x',16)}</button></div>`
       allViews.push({viewport:el,base:el.querySelector('.art'),path:el.querySelector('.paths'),pins:el.querySelector('.pins'),floor:String(i),zoom:1,tx:0,ty:0})
     }
   }

@@ -26,6 +26,8 @@ The generator extracts only path data. It registers the plans using common landm
 
 ## Routing
 
+Diagonal hatching marks enclosed areas where the floor plan shows no known route or door. These areas are inferred and may miss passages. Run `node tools/blocked.mjs` after rebuilding the floor plans and navigation data to refresh the overlay.
+
 The Lab and Interchange use visibility graphs built from the same detailed floor plans as the renderer. Other maps use a sampled grid with separate obstacles on the links between cells. Floor changes use surveyed stair locations where available. Inferred connections are labeled in the itinerary. Small obstructions, unlocked doors, special access requirements and vertical connections can differ in game.
 
 Lines stop at the nearest known approach to a marker. A gap can indicate a wall, an inaccessible item or missing floor geometry. The estimate includes the remaining distance. Crossings such as the Lighthouse causeway and the Terminal checkpoint depend on meeting the in-game conditions. Walk time excludes combat, searching, waiting and interaction with doors.

@@ -1,4 +1,5 @@
 import clipping from 'polygon-clipping'
+import {extremeBoss} from '../public/season-map.js'
 
 const cache=new WeakMap()
 export const squad='Knight, Big Pipe, Birdeye'
@@ -43,7 +44,11 @@ export function bossZones(map,floor='all'){
   }
   for(const [boss,rows] of groups){
     const polygons=clipping.union(...rows.map(row=>[row[5]]))
-    for(const rings of polygons)zones.push(component(boss,rings,rows))
+    for(const rings of polygons){
+      const zone=component(boss,rings,rows)
+      if(extremeBoss(map,boss))zone.color='violet'
+      zones.push(zone)
+    }
   }
   views.set(floor,zones)
   return zones

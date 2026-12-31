@@ -21,7 +21,18 @@ for(const m of Object.values(maps)){
   })
   if(m.id==='streets-of-tarkov')pairs.push([{x:256,y:201,floor:1},{x:423,y:531,floor:1}])
   if(m.id==='customs')pairs.push([{x:533,y:564,floor:1},{x:220,y:492,floor:1}])
+  if(m.id==='factory')for(const [x,y,u,v] of [[165,212,135,220],[165,304,135,280],[400,234,388,220]]){
+    pairs.push([{x,y,floor:1},{x:u,y:v,floor:3}])
+  }
   const routes=[]
+  if(m.id==='icebreaker'){
+    const guide=m.quests.find(q=>q.id==='boreas-route')
+    for(let i=1;i<=guide.chapters.length;i++)for(const mode of ['short','safe']){
+      const route=plan(graph,guide.points.filter(p=>p.chapter===i),null,null,mode)
+      assert.ok(!route.direct&&!route.approach,'Boreas '+i+' '+mode)
+      routes.push(route)
+    }
+  }
   for(const [a,b] of pairs)for(const mode of ['short','safe']){
     const route=plan(graph,[{x:a.x,y:a.y,floor:a.floor},{x:b.x,y:b.y,floor:b.floor}],null,null,mode)
     assert.ok(route.distance>0&&Number.isFinite(route.distance),m.id)

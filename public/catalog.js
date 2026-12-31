@@ -1,6 +1,8 @@
+import {localize} from './i18n.js'
 import {ticketRoute,terminalLabels} from './ticket.js'
 import {boreas,shipLabels} from './boreas.js'
 import {addSeason} from './season.js'
+import {currentExits,landmarks} from './season-map.js'
 import {surveys} from './surveys.js'
 import {atlas} from './atlas.js'
 const point = (id, name, floor, x, y, tip, variants) => ({ id, name, floor, x, y, tip, variants })
@@ -64,8 +66,8 @@ export const maps = {
       ]),
       quest('pathfinder','Следопыт',rag,'signpost','gold','Pathfinder',[
         point('rail-visit','Выход на железной дороге',0,29,980,'Посети зону у железной дороги.'),
-        point('em-visit','КПП МЧС',0,766,133,'Посети зону у КПП МЧС.'),
-        point('power-visit','А-выход у ТЭЦ',0,82,198,'Посети зону у автомобильного выхода ТЭЦ.')
+        point('em-visit','Блокпост ООН',0,766,133,'Посети бывший КПП МЧС за OLI.'),
+        point('power-visit','А-выход ООН у ТЭЦ',0,82,198,'Посети зону у автомобильного выхода ТЭЦ.')
       ]),
       quest('needle','Иголка в стоге сена','Механик','search','mint','Needle_in_a_Haystack',[
         point('kart','Картинг-центр',0,213,649,'Осмотри площадку картинга перед IDEA.'),
@@ -112,15 +114,15 @@ export const maps = {
     exits: [
       ['to-customs','Переход на Таможню',0,906,793,'Южный конец шоссе. Путь ведёт к краю схемы, дальше иди по дороге до зоны перехода.',null,true],
       ['to-streets','Переход на Улицы Таркова',0,14,799,'Северный конец шоссе. Путь ведёт к краю схемы, дальше иди по дороге до зоны перехода.',null,true],
-      ['rail','Железная дорога',0,19,991,'У путей, за стоянкой. Сверь доступные выходы в рейде.'],
-      ['emer','КПП МЧС',0,771,125,'У дороги за погрузочной зоной OLI.'],
-      ['car','А-выход у ТЭЦ',0,84,186,'Платный автомобиль. Проверь его наличие и стоимость в рейде.'],
+      ['rail','Выход на железной дороге',0,19,991,'У путей, за стоянкой. Сверь доступные выходы в рейде.'],
+      ['emer','Блокпост ООН',0,771,125,'У дороги за погрузочной зоной OLI. У Диких называется «КПП МЧС».'],
+      ['car','А-выход ООН у ТЭЦ',0,84,186,'Платный автомобиль. Проверь его наличие и стоимость в рейде.'],
       ['hole','Дыра в заборе',0,442,233,'Для выхода сними рюкзак.'],
       ['safe','Безопасная комната',0,530,422,'Требуются питание и карта #11SR. Активируй считыватель в Burger Spot.'],
-      ['coop','Лагерь Диких',0,470,760,'Совместный выход ЧВК и Дикого у шоссе.'],
-      ['pipeline','Придорожный трубопровод',0,27,416,'Проверь доступность выхода в списке текущего рейда.'],
+      ['coop','Лагерь Диких (Совм.)',0,470,760,'Совместный выход ЧВК и Дикого у шоссе.'],
+      ['pipeline','Трубопровод у трассы',0,27,416,'Проверь доступность выхода в списке текущего рейда.'],
       ['rail-south','Выход к ж/д путям',0,903,974,'Проверь требования к навыку силы в текущем рейде.'],
-      ['river','Тропа к реке',0,560,1020,'Подход к сигнальной зоне. Дождись уведомления и выпусти зелёную ракету вверх перед выходом.']
+      ['river','Тропа к реке (Сигнал)',0,560,1020,'Подход к сигнальной зоне. Дождись уведомления и выпусти зелёную ракету вверх перед выходом.']
     ],
     keys: [['KIBA · две двери',445,463,1],['МЧС',364,511,1],['МЧС',359,500,1],['МЧС',365,481,1],['Офис логистики OLI',608,565,1],['Офис OLI',596,567,1],['ULTRA Medical',527,548,2],['#11SR',532,417,0],['#21WS',770,627,0],['Аптека',204,549,1],['Электроподстанция',186,230,0],['Подсобка OLI',570,361,1]],
     switches:[['Электропитание ТЦ',92,254,0],['Сигнализация ТЦ',422,423,2],['Сигнализация KIBA',541,400,1],['Активация #11SR',345,417,2],['Сейф-комната',532,418,0],['Рычаг контейнера',529,422,0]],
@@ -244,6 +246,12 @@ maps.terminal.quests.push(fieldQuest('ticket','Билет','Сюжет',[
 ],['The Ticket']),fieldQuest('ticket-route','Билет (маршрут)','Сюжет',ticketRoute,['The Ticket','Terminal walkthrough']))
 maps.terminal.labels.push(...terminalLabels)
 maps.terminal.defaults=['ticket-route']
+// Enter the crane cabs through the hatches on the overhead walkways.
+// https://tarkov.help/en/quest/walls-have-eyes
+for(const p of maps.factory.quests.find(q=>q.id==='the-walls-have-eyes').points){
+  p.floor=3
+  p.tip='Подойди к кабине по верхним мосткам. Спрыгни через люк в крыше и установи камеру внутри кабины.'
+}
 maps.icebreaker.quests.unshift(boreas)
 maps.icebreaker.defaults=[boreas.id]
 maps.icebreaker.labels.push(...shipLabels)
@@ -278,6 +286,7 @@ maps['end-of-the-line'].quests.push(
   fieldQuest('no-knock','Вход без стука','Егерь',[point('secret','Выйти по маршруту Поводыря',5,333,414,'Забери схему маршрута у Поводыря.')])
 )
 addSeason(maps)
+landmarks(maps)
 const sharedExits=new Set(['rail','emer','coop','pipeline'])
 export const allMaps = Object.keys(maps)
 for (const [id,m] of Object.entries(maps)) {
@@ -291,7 +300,9 @@ for (const [id,m] of Object.entries(maps)) {
     const label={pmc:'Выход ЧВК',scav:'Выход Диких',shared:'Выход ЧВК и Диких',transit:''}[side]
     return {...point(id,name,floor,x,y,[label,tip].filter(Boolean).join(' · '),variants),transit:!!transit,side}
   })
+  m.exits=currentExits(m.exits)
   for (const q of m.quests) for (const p of q.points) p.q = q.id
+  localize(m)
 }
 export function normalize(str) {
   return str.toLowerCase().replaceAll('ё','е').replace(/[^a-zа-я0-9]+/g,' ').trim()

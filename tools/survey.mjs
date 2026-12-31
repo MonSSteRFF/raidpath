@@ -3,6 +3,7 @@
 import fs from 'node:fs'
 import {sample,resolution} from './survey-geometry.mjs'
 import {detailCells,passages} from './survey-doors.mjs'
+import {connectLandings} from './survey-landings.mjs'
 import {maps} from '../public/catalog.js'
 import {surveys} from '../public/surveys.js'
 const subset=process.argv.slice(2)
@@ -97,7 +98,11 @@ for(const m of Object.values(maps)){
       if(used.length)for(const i of part)upper.walk[i]=1
     }
   }
-  for(const dir of [-1,1])for(let f=m.main+dir;levels[f];f+=dir)linkFloor(f,f-dir)
+  for(const dir of [-1,1]){
+    if(m.id==='icebreaker'||m.id==='factory'&&dir===1)continue
+    for(let f=m.main+dir;levels[f];f+=dir)linkFloor(f,f-dir)
+  }
+  connectLandings(m,levels,stairs,{w,dx,dy,pos})
   if(m.id==='lighthouse')for(let f=2;f<levels.length;f++){
     for(let other=f-1;other>=0;other--)linkFloor(f,other)
   }
