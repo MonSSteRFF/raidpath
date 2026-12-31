@@ -13,7 +13,7 @@
     "check:pages": "node tools/check-pages.mjs",
     "check:ui": "node tools/browser.mjs && node tools/check-atlas.mjs && node tools/check-controls.mjs",
     "catalog": "node tools/import.mjs && node tools/survey.mjs",
-    "plans": "node tools/blueprints.mjs && node tools/survey.mjs"
+    "plans": "node tools/blueprints.mjs && node tools/survey.mjs && node tools/stair-centers.mjs && node tools/room-doors.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/golos-text": "^6.0.0",

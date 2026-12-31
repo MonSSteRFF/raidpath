@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {maps} from '../public/catalog.js'
 import {prepare,plan,distanceLeft} from '../public/routing.js'
-import {moveStop,itinerary,comparePaths,raidBudget,roomTime,addLoot} from '../public/raid.js'
+import {moveStop,itinerary,comparePaths,raidBudget,roomTime,routeTime,addLoot} from '../public/raid.js'
+import {inspectRooms} from '../public/inspection.js'
 import {travelTime,defaultPace} from '../public/pace.js'
 import {profiles,namespace,updateProfiles} from '../public/profiles.js'
 
@@ -64,7 +65,39 @@ test('automatic loot fits the time budget without replacing manual stops',()=>{
   assert.ok(added.length>0)
   assert.deepEqual(extra.stops.filter(p=>!p.loot).map(p=>p.id),before)
   assert.deepEqual(base.stops.map(p=>p.id),before)
-  assert.ok(travelTime(distanceLeft(extra,open)).seconds+added.reduce((s,p)=>s+p.search,0)<=travelTime(base.distance).seconds+90)
+  const beforeLoot=routeTime(map,graph,base,defaultPace,true,open)
+  const afterLoot=routeTime(map,graph,extra,defaultPace,true,open)
+  assert.ok(afterLoot.seconds<=beforeLoot.seconds+90)
+  assert.ok(afterLoot.seconds>afterLoot.moving+afterLoot.search)
+  assert.ok(afterLoot.inspection.area>=beforeLoot.inspection.area)
+})
+
+test('room sweep counts walkable cells once and respects walls, levels and corrections',()=>{
+  const level={w:10,h:5,walk:new Uint8Array(50).fill(1),walls:new Set([8,28,48,68,88])}
+  level.walk[0]=0
+  const m={width:10,height:5,units:1},g={levels:[level,level],adj:[]}
+  const a={floor:0,x:2,y:2,custom:true},b={...a,x:4},c={...a,x:7}
+  const inspect=(points,mode='short',loot=true,done=open)=>inspectRooms(m,g,points,mode,defaultPace,loot,done)
+  assert.equal(inspect([a,b]).area,24)
+  assert.equal(inspect([a,c]).area,49)
+  assert.equal(inspect([a,{...a,floor:1}]).area,48)
+  assert.equal(inspect([a,b],'short',true,p=>p===a).seconds,0)
+  assert.ok(inspect([a],'safe').seconds>inspect([a]).seconds)
+  assert.equal(inspect([a],'short',false).area,0)
+  g.adj=[]
+  g.corrections={conflicts:pts=>pts.some(([x])=>x>=3)}
+  assert.equal(inspect([a]).area,14)
+})
+
+test('Lab key stops include door search and floor area in the trip total',()=>{
+  const m=maps.lab,g=prepare(m,JSON.parse(readFileSync('public/assets/lab.graph.json')))
+  const key={custom:true,floor:1,x:133,y:503,place:{access:'keys'}}
+  const route={safe:true,stops:[key],steps:[{stop:key,meters:120}]}
+  const time=routeTime(m,g,route,defaultPace,false,open)
+  assert.equal(time.search,120)
+  assert.ok(time.inspection.area>40&&time.inspection.area<90)
+  assert.equal(time.seconds,time.moving+120+time.inspection.seconds)
+  assert.equal(routeTime(m,g,route,defaultPace,false,()=>true).seconds,0)
 })
 
 test('local profiles keep progress, shared seasons, selections and counters separate across renames and deletion',()=>{

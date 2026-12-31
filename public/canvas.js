@@ -271,8 +271,12 @@ export function paintPaths(ctx,m,view,{route,bosses,heat,selected,graph,accent,f
       stroke(color,3.5,bearing?[6,6]:m.estimated?[]:f===0?[7,6]:f===2?[2,6]:[])
       if(!bearing)directions(displayPts??pts,color)
     }
-    if(floor==='all')for(const s of route.steps)if(s.end&&finished(s.target)===complete){
-      line([[s.x,s.y],s.end]);stroke(complete?colors.mint:'#87cfee',2.5,[3,4])
+    for(const s of route.steps)if(s.end&&finished(s.target)===complete){
+      const center=m.stairCenters[s.stairs]
+      for(const [f,landing] of [[s.floor,[s.x,s.y]],[s.to,s.end]]){
+        if(floor!=='all'&&f!==Number(floor))continue
+        line([landing,center]);stroke(complete?colors.mint:'#87cfee',2.5,[3,4])
+      }
     }
   }
   if(comparison){
@@ -326,9 +330,9 @@ function placement(){
     }
     return false
   }
-  return (x,y,size)=>{
+  return (x,y,size,fixed)=>{
     let a=x,b=y
-    for(let k=0;k<110&&overlaps(a,b,size);k++){
+    for(let k=0;!fixed&&k<110&&overlaps(a,b,size);k++){
       const r=10+Math.sqrt(k)*9
       a=x+r*Math.cos(k*2.4);b=y+r*Math.sin(k*2.4)
     }
@@ -398,7 +402,7 @@ export function paintPins(ctx,m,view,markers,state){
     if(x< -padX-80||y< -padY-80||x>width+padX+80||y>height+padY+80)continue
     const big=p.type==='quest'||p.type==='step'||p.custom
     const size=p.type==='variant'?5:big?(split?26:mobile?30:36):split?20:24
-    const pos=p.type==='variant'?{x,y,size}:place(x,y,size)
+    const pos=p.type==='variant'?{x,y,size}:place(x,y,size,p.stair!=null)
     if(Math.hypot(pos.x-x,pos.y-y)>5){
       ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(pos.x,pos.y);ctx.stroke()
       ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fill()
@@ -420,7 +424,10 @@ export function paintPins(ctx,m,view,markers,state){
       if(active===p.id&&!focus)focus=button
     }
     button.dataset.action='pin'
-    if(p.stair!=null)button.dataset.stair=p.stair
+    if(p.stair!=null){
+      button.dataset.stair=p.stair
+      button.dataset.stairs=p.links.map(link=>link.stair).join(' ')
+    }
     if(p.access){button.dataset.access=p.access;button.setAttribute('aria-haspopup','dialog')}
     if(p.side&&p.id){button.dataset.exit=p.id;button.setAttribute('aria-haspopup','dialog')}
     if(p.boss||p.bot||big&&p.limit){

@@ -1,3 +1,4 @@
+import {inspectRooms} from './inspection.js'
 import {plan,distanceLeft} from './routing.js'
 import {nearestPassage} from './waypoints.js'
 import {travelTime} from './pace.js'
@@ -65,10 +66,10 @@ function uniqueLines(route,shared){
   }
   return lines
 }
-export function comparePaths(map,graph,a,b,finished,pace){
+export function comparePaths(map,graph,a,b,finished,pace,loot=false){
   const stats=r=>{
     const distance=distanceLeft(r,finished)
-    return {safe:r.safe,distance:Math.round(distance),seconds:travelTime(distance,pace).seconds,
+    return {safe:r.safe,distance:Math.round(distance),seconds:routeTime(map,graph,r,pace,loot,finished).seconds,
       exposure:exposedSeconds(map,graph,r,finished,pace)}
   }
   return {current:stats(a),other:stats(b),lines:uniqueLines(b,edges(a)),active:uniqueLines(a,edges(b))}
@@ -80,6 +81,14 @@ export function roomTime(stops){
   const rooms=new Set()
   for(const p of stops)if(p.custom&&p.place?.access==='keys')rooms.add([p.floor,p.x,p.y].join())
   return rooms.size*120
+}
+export function routeTime(map,graph,route,pace,loot,finished){
+  const walk=travelTime(distanceLeft(route,finished),pace)
+  const pending=(route.stops??[]).filter(p=>!finished(p))
+  const search=roomTime(pending)+pending.reduce((s,p)=>s+(p.loot?p.search:0),0)
+  const inspection=inspectRooms(map,graph,route.stops??[],route.safe?'safe':'short',pace,loot,finished)
+  const seconds=walk.seconds+search+inspection.seconds
+  return {...walk,moving:walk.seconds,search,inspection,seconds,budget:Math.ceil(seconds*(100+pace.reserve)/100)}
 }
 // The plan starts at raid start. Browsing the map never consumes raid time.
 export function raidBudget(minutes,reserve,walk,search){
@@ -150,6 +159,8 @@ export function addLoot(map,graph,base,mode,pace,finished,available,excluded=new
     if(shortlist.length===8)break
   }
   const total=distanceLeft(base,finished),walking=travelTime(total,pace).seconds
+  const sweep=stops=>inspectRooms(map,graph,stops,mode,pace,true,finished).seconds
+  const baseline=sweep(base.stops)
   const legs=base.steps.filter(s=>s.stop)
   for(const p of shortlist){
     if(graph.estimated){
@@ -168,26 +179,29 @@ export function addLoot(map,graph,base,mode,pace,finished,available,excluded=new
     // stop itself has already passed the four metre snap check above.
     if(leg.direct&&!base.direct)continue
     const extra=Math.max(0,leg.distance-legs[p.index].meters)
-    const time=travelTime(total+extra,pace).seconds-walking+p.search
+    const motion=travelTime(total+extra,pace).seconds-walking
+    const time=motion+p.search+sweep([...base.stops,p])-baseline
     if(time>available)continue
     p.exposed=exposedSeconds(map,graph,leg,()=>false,pace)>0
     const lock=map.keys.find(([,x,y,f])=>f===p.floor&&metres(map,p,{x,y})<5)
     if(lock&&!base.stops.some(q=>q.place?.access==='keys'&&q.x===lock[1]&&q.y===lock[2]&&q.floor===lock[3]))p.lock=lock[0]
-    p.detour=time
+    p.motion=motion
     p.rating=p.value/time*(mode==='safe'&&p.exposed ? .24 : 1)*(p.lock ? .4 : 1)
     inspected.push(p)
   }
-  let best=base,spent=0
+  let best=base,spent=0,previous=baseline
   for(const p of inspected.sort((a,b)=>b.rating-a.rating)){
     const stops=best.stops.slice()
     stops.splice(stops.indexOf(base.stops[p.index]),0,p)
     let trial
     try{trial=plan(graph,stops,null,null,mode,{fixed:true})}catch{continue}
     const seconds=travelTime(distanceLeft(trial,finished),pace).seconds-walking
-    if(seconds+spent+p.search>available||trial.direct&&!base.direct)continue
+    const inspection=sweep(trial.stops)
+    if(seconds+spent+p.search+inspection-baseline>available||trial.direct&&!base.direct)continue
     const additional=travelTime(distanceLeft(trial,finished),pace).seconds-travelTime(distanceLeft(best,finished),pace).seconds
-    if(additional>p.detour-p.search+5)continue
-    p.detour=p.search+Math.max(0,additional)
+    if(additional>p.motion+5)continue
+    p.detour=p.search+Math.max(0,additional)+Math.max(0,inspection-previous)
+    previous=inspection
     spent+=p.search
     best={...trial,guided:base.guided,exact:base.exact}
   }

@@ -56,6 +56,7 @@ export const translations={
  "Служебная лестница": "Service stairs",
  "Лестница медблока": "Medical block stairs",
  "Лестница у жилого модуля": "Residential unit stairs",
+ "Лестница у лектория": "Lecture hall stairs",
  "Лестница": "Stairs",
  "Шлюз №1": "Airlock 1",
  "Шлюз №2": "Airlock 2",

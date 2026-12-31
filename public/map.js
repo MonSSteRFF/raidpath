@@ -1,3 +1,4 @@
+import {stairMarkers} from './stairs.js'
 import {txt,translate,english,accessLabel} from './i18n.js'
 import {findExit} from './season-map.js'
 import {botZones,enemyLayers} from './pve.js'
@@ -8,11 +9,11 @@ import { bossZones,renderPanelUI } from './ui.js'
 import { prepare,applyCorrections,routeGoals,distanceLeft } from './routing.js'
 import {ticketPairs} from './ticket.js'
 import { icon,$,notify,floorLabel,get,set,showModal } from './shared.js'
-import { defaultPace,paceFields,validPace,travelTime,duration } from './pace.js'
+import { defaultPace,paceFields,validPace,duration } from './pace.js'
 import { nearestPassage,defaultFloor,savedFloor,encodePoint,decodePoints,maxWaypoints,escapeText } from './waypoints.js'
 import {scene,renderer,paintPaths,paintPins,markerOf,regionOf} from './canvas.js'
 import {project,unproject,dimensions,routeBounds} from './projection.js'
-import {itinerary,moveStop,addLoot,comparePaths,raidBudget,roomTime} from './raid.js'
+import {itinerary,moveStop,addLoot,comparePaths,raidBudget,routeTime} from './raid.js'
 import {correctionEditor} from './corrections.js'
 import {exitLabel,exitActions,addExitDoors} from './extraction.js'
 import { floorSheets } from './sheets.js'
@@ -244,7 +245,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
       <p>${txt("Старт с полной выносливостью. После спринта идёшь медленным шагом до полного восстановления и снова бежишь.")}</p>
       <div class="pacePreview" aria-live="polite"></div>
       <div class="paceFields">${paceFields.map(([key,label,,min,max,step])=>`<label>${label}<input type="number" inputmode="decimal" required name="${key}" min="${min}" max="${max}" step="${step}"></label>`).join('')}</div>
-      <p class="hint">${txt("Ориентир для силы 0 и выносливости 0 без перегруза. Укажи свои замеры, если темп отличается. Бои, обыск и ожидание выхода в расчёт не входят.")}</p>
+      <p class="hint">${english?'Room sweeps cover 1.5 m per pass at walking speed, or 65% of that speed in safe mode. Areas over 320 m² use a 5 m radius per stop. Overlaps count once. Combat and extraction waits are excluded.':'Осмотр считаем полосами шириной 1,5 м со скоростью шага, в сейвовом режиме берём 65% этой скорости. На площадях свыше 320 м² учитываем радиус 5 м вокруг точки. Пересечения считаем один раз. Бои и ожидание выхода не учитываем.'}</p>
       <div class="between"><button type="button" class="link">${txt("Вернуть стандартные")}</button><button type="submit" class="primary">${txt("Сохранить")}</button></div>
     </form>`)
     const form=$('#paceForm'),preview=form.querySelector('.pacePreview')
@@ -254,9 +255,10 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
       const walk=form.elements.walkSpeed
       walk.setCustomValidity(current.walkSpeed>=current.runSpeed?txt("Шаг должен быть медленнее спринта"):'')
       if(!validPace(current)){preview.textContent=walk.validationMessage||txt("Проверь параметры движения");return}
-      const t=travelTime(meters,current)
+      const t=routeTime(m,graph,route,current,loot,finished)
       preview.innerHTML=`<div class="between"><span>${Math.round(meters)} ${txt("м")}</span><strong>≈ ${duration(t.seconds)}</strong></div>
         <div class="between"><span>${txt("С запасом")} ${current.reserve}%</span><strong>${duration(t.budget)}</strong></div>
+        ${t.search||t.inspection.seconds?`<div class="caption">${english?'Search':'Обыск'} ${duration(t.search)} · ${english?'Room sweep':'Осмотр'} ${t.inspection.area} ${english?'m²':'м²'} · ${duration(t.inspection.seconds)}</div>`:''}
         <div class="caption">${txt("Бегом")} ${duration(t.running)} ${txt("· Шагом")} ${duration(t.walking)}</div>`
     }
     function fill(values){
@@ -275,22 +277,20 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
       rebuild()
     }
   }
-  const searchTime=()=>roomTime(selectedPoints())+(route?.stops.reduce((s,p)=>s+(p.loot&&!finished(p)?p.search:0),0)||0)
   function renderPanel(){
     side.dataset.mode=tab
     const pending=selectedPoints()
     const left=route&&distanceLeft(route,finished)
-    const time=route?travelTime(left,pace):null
+    const time=route?routeTime(m,graph,route,pace,loot,finished):null
     const meters=route?(trail.size?`${txt("Осталось")} `:'')+Math.round(left).toLocaleString(english?'en-US':'ru-RU')+` ${txt("м")}`:''
     const profile=paceFields.slice(0,4).every(([key])=>pace[key]===defaultPace[key])?txt("Сила 0 · Выносливость 0"):txt("Свой темп")
     $('#mobileRoute').innerHTML=routing?txt("Маршрут и фильтры")+(time?`<small>${meters} · ≈ ${duration(time.seconds)}</small>`:''):txt("Построить маршрут")
     $('#mobileRoute').dataset.action=routing?'panel':'route'
     const canRoute=!!(pending.length||start&&exits.length||exits.length>1)
     $('#mobileRoute').disabled=!canRoute&&!routing
-    const search=searchTime()
     const minutes=raidLength()
-    const budget=time?raidBudget(minutes,reserve,time.seconds,search):null
-    renderPanelUI({map:m,tab,chosen:chosen(),pending,expanded,hidden,done,counts,completed,skipped,groups,openGroups,on,spawns,mutedKeys,start,exits,canRoute,comparison,loot,minutes,night,search,budget,manual:order.length>0,
+    const budget=time?raidBudget(minutes,reserve,time.seconds,0):null
+    renderPanelUI({map:m,tab,chosen:chosen(),pending,expanded,hidden,done,counts,completed,skipped,groups,openGroups,on,spawns,mutedKeys,start,exits,canRoute,comparison,loot,minutes,night,budget,manual:order.length>0,
       omitted:visibleGoals().filter(p=>skipped.has(p.id)),locked:sheets.locked,hiddenSheets:sheets.hidden,bossNames,shownBosses,
       chapter,route,routing,mode,heat,custom,time,profile,meters,pace,action,finished,goal,toggleDone,visited,graphReady:!!graph})
   }
@@ -309,8 +309,8 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
   function compute(selectedMode,stops){
     const base=itinerary(graph,stops,start,tail(),selectedMode,order)
     if(!loot)return base
-    const walk=travelTime(distanceLeft(base,finished),pace).seconds
-    const {free}=raidBudget(raidLength(),reserve,walk,roomTime(stops.filter(p=>!finished(p))))
+    const time=routeTime(m,graph,base,pace,loot,finished)
+    const {free}=raidBudget(raidLength(),reserve,time.seconds,0)
     return addLoot(m,graph,base,selectedMode,pace,finished,free,excludedLoot)
   }
   function routePoints(){
@@ -362,11 +362,6 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
     for(const s of route?.steps??[]){
       if(s.stop){
         if(!isGoal(s.stop))list.push({...s.stop,type:'step',number:s.number,color:finished(s.stop)?'mint':s.stop.loot?'gold':'lime'})
-      }else{
-        const from=enabled(s)
-        const to=from?s.to:s.floor,here=from?s.floor:s.to
-        list.push({type:'transition',x:from?s.x:s.end[0],y:from?s.y:s.end[1],floor:here,
-          stair:s.stairs,name:m.stairs[s.stairs][6]+' → '+m.floors[to],color:finished(s.target)?'mint':'blue',icon:to>here?'arrow-up':'arrow-down',to})
       }
     }
     for(const p of points())if(p.variants&&!hidden.has(p.q)&&!done.has(p.id)&&zoom>2.3){
@@ -380,11 +375,6 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
     for(const p of m.exits)if(visibleExit(p,on)&&(!route||!exits.includes(p)))list.push({...p,name:p.id==='emer'&&!on.has('pmc')?txt("КПП МЧС"):exitLabel(m,p),type:'minor',icon:p.transit?'signpost':'log-out',color:p.transit?'violet':p.side==='scav'?'gold':p.side==='shared'?'blue':'mint'})
     list.push(...bosses)
     for(const p of access)if(on.has(p.access)&&!custom.some(v=>v.place===p)&&!route?.stops.some(v=>v.access===p.access&&v.index===p.index))list.push(p)
-    if(on.has('stairs'))for(const [stair,[a,x,y,b,u,v,name]] of m.stairs.entries()){
-      if(list.some(p=>p.stair===stair&&enabled(p)))continue
-      const down=floor===String(b)
-      list.push({type:'minor',stair,color:'blue',icon:down?'arrow-down':'arrow-up',name,x:down?u:x,y:down?v:y,floor:down?b:a,to:down?a:b,tip:txt("Переход на уровень «")+m.floors[down?a:b]+'».'})
-    }
     for(const {key:k,icon,color} of layers)if(on.has(k)&&poi[k]){
       const groups=new Map()
       for(const [x,y,z,name] of poi[k]){
@@ -406,7 +396,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
         list.push(p)
       }
     }
-    return list.filter(enabled)
+    return stairMarkers(m,floor,route?.steps??[],on.has('stairs'),finished).concat(list.filter(enabled))
   }
   function refresh(){
     dirty=true
@@ -509,8 +499,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
     hideTip()
     hovered=pin
     if(p.stair!=null&&split()){
-      const target=sheets.byFloor(String(p.to))
-      peers=Array.from(target?.pins.querySelectorAll('[data-stair="'+p.stair+'"]')||[])
+      peers=p.links.flatMap(({stair,to})=>Array.from(sheets.byFloor(String(to))?.pins.querySelectorAll('[data-stairs~="'+stair+'"]')||[]))
       for(const peer of peers)peer.classList.add('inZone')
     }
     if(regionOf.has(pin))highlight([regionOf.get(pin)])
@@ -543,7 +532,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
     card.hidden=false
     card.innerHTML=`<button class="minimal" data-action="dismiss" aria-label="${txt("Закрыть")}">${icon('x',17)}</button>${describe(p)}
       <div class="flex">
-      ${p.to!=null||floor!==String(p.floor)?`<button class="secondary" data-action="goto">${icon('layers',16)}${m.floors[p.to??p.floor]}</button>`:''}
+      ${p.links?[...new Set(p.links.map(link=>link.to))].map(f=>`<button class="secondary" data-action="floor" data-id="${f}">${icon('layers',16)}${m.floors[f]}</button>`).join(''):floor!==String(p.floor)?`<button class="secondary" data-action="goto">${icon('layers',16)}${m.floors[p.to??p.floor]}</button>`:''}
       </div>`
   }
   function dismiss(){popup=null;card.hidden=true;closeEditor();hideTip()}
@@ -612,7 +601,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
           // Compare the same set of stops, including the current loot.
           const goals=route.stops.filter(p=>isGoal(p)||p.loot)
           const other=itinerary(graph,goals,start,tail(),mode==='safe'?'short':'safe',order.length?goals.map(p=>p.id):[])
-          comparison=comparePaths(m,graph,route,other,finished,pace)
+          comparison=comparePaths(m,graph,route,other,finished,pace,loot)
         }catch(error){notify(error.message)}
         renderPanel();refresh();break
       }
@@ -732,7 +721,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
       case 'step':{
         const s=route.steps[Number(id)]
         if(s.stop){focus(s.stop);show(s.stop)}
-        else{dismiss();focus({floor:s.to,x:s.end[0],y:s.end[1]});notify(m.stairs[s.stairs][6]+' → '+m.floors[s.to])}
+        else{dismiss();const [x,y]=m.stairCenters[s.stairs];focus({floor:s.to,x,y});notify(m.stairs[s.stairs][6]+' → '+m.floors[s.to])}
         break
       }
     }

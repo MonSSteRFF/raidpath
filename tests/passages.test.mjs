@@ -159,7 +159,13 @@ test('Лаба · коллектор, проход в рабочую зону и
       }
       if(mode==='safe'&&i===4){
         assert.ok(route.segments.every(s=>s.floor!==1||s.pts.every(([x,y])=>x<240||x>410||y<135||y>433)))
-        assert.ok(route.distance<300,'risk penalties must not be added to metres')
+        // Measure the actual walk and the vertical part of every flight.
+        // A safer path can be longer after adding the lecture hall stairs.
+        const metres=([x,y],[u,v],rise=0)=>Math.hypot((x-u)/maps.lab.units,(y-v)/maps.lab.units,rise)
+        let physical=0
+        for(const {pts} of route.segments)for(let j=1;j<pts.length;j++)physical+=metres(pts[j-1],pts[j])
+        for(const s of route.steps)if(s.end)physical+=metres([s.x,s.y],s.end,5)
+        assert.ok(Math.abs(route.distance-physical)<1e-6,'risk penalties must not be added to metres')
       }
     }
   }

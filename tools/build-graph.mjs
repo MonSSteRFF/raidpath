@@ -121,12 +121,19 @@ function build(m){
     }
     const parts=[...sizes].sort((a,b)=>b[1]-a[1])
     console.log(m.id,f,parts.slice(0,6).map(([id,n])=>n+'@'+nodes[id].slice(0,2)).join(' '))
-    const main=parts[0][0]
-    keep.add(main)
+    keep.add(parts[0][0])
+    // The eastern reactor landing is walled off from the main technical
+    // corridors. It is still reachable from the work area one floor up.
+    // Keep only components that contain an exact, surveyed stair endpoint.
+    if(m.id==='lab'&&f===0)for(const [level,x,y] of m.stairs){
+      if(level!==f)continue
+      const landing=used.get(scale*(x+y*w))
+      if(landing!=null)keep.add(find(landing))
+    }
     const bits=Buffer.alloc(Math.ceil(w*h/8))
     for(let i=0;i<n;i++){
       const k=queue[i]
-      if(find(owner[k])===main)bits[k>>3]|=1<<(k&7)
+      if(keep.has(find(owner[k])))bits[k>>3]|=1<<(k&7)
     }
     masks.push({scale,bits:bits.toString('base64')})
   }

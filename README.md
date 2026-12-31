@@ -21,11 +21,11 @@
 - Click an [extract or transit](docs/exit-photos.md) to check its surroundings, set it as your destination or open the next map.
 - Hover over the route mode or hold it on touchscreens to compare distance, time and exposure on the [PvE heatmap](docs/pve.md). Drag stops to set your own order.
 - Add exits in sequence. RaidPath inserts known switches and locked doors before each exit. Open the chest in the header to check [keys, supplies, fees and quest pickups](docs/extraction-requirements.md).
-- Toggle **With loot** next to the routing mode. The planner uses the map’s raid duration and includes time for searches. Set the minimum time you want left in Settings. A warning shows the shortfall if the route exceeds your budget.
+- Toggle **With loot** next to the routing mode. The estimate includes travel, searches and time to check the walkable area around loot stops. Overlapping areas count once. Set the minimum time you want left in Settings. A warning shows the shortfall if the route exceeds your budget.
 - Completed stops and the paths leading to them turn green. Reopen the route to plan around the remaining stops.
 - Use the minus button to skip a stop without changing its progress. Restore it from the list below the route.
 - Right-click to add a stop. Pick a starting point and an extract to see the route, distance, and estimated travel time.
-- Choose which floors to show side by side. Hide a floor without removing its stops, then reopen it from the layers menu. Pan and zoom together or unlock each view.
+- Choose which floors to show side by side. Hide a floor without removing its stops, then reopen it from the layers menu. Stair markers line up across floors. Pan and zoom together or unlock each view.
 - Filter loot, locked doors, boss areas, and transits without leaving a route. Search for `UNTAR` to find season tasks.
 - Follow [The Ticket on Terminal](https://monssterff.github.io/raidpath/?map=terminal&q=ticket-route&route=1) in story order, or track the base quest separately.
 - Explore all 13 decks of [Icebreaker](https://monssterff.github.io/raidpath/?map=icebreaker&q=boreas-route&raid=1&route=1) with a five-part Boreas walkthrough (beta).

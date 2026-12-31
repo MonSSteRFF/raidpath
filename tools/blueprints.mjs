@@ -1,3 +1,4 @@
+import {missingFlights} from './missing-flights.mjs'
 import {contour} from './contour.mjs'
 // Build inert, floor-specific vector plans. Only path geometry is imported.
 // Community geometry & attribution: see docs/maps.md. Output CC BY-NC-SA 4.0.
@@ -154,17 +155,20 @@ async function slab(m,f,body){
 }
 // Upper views only contain the landing in the survey. Carry the treads up
 // at the same world coordinates, without adding walkable floor in the void.
-function labFlights(ground,matrix){
-  const flights=[
+function projectFlights(source,matrix,flights,id='flights'){
+  const clip=flights.map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('')
+  const stairs=source.match(/<path class="stair(?:step)?"[^>]*>/g).join('').replaceAll('class="stair','class="flight')
+  return `<defs><clipPath id="${id}">${clip}</clipPath></defs><g clip-path="url(#${id})"><g transform="matrix(${matrix.join(' ')})">${stairs}</g></g>`
+}
+function labUpperFlights(ground,matrix){
+  return projectFlights(ground,matrix,[
     [205,101,18,21],[205,235,19,20],[420,109,20,17],
+    [278.5,95,8,13],[358,95,8,13],
     [243,146,10,31],[393,146,10,31],[243,215,10,31],[393,215,10,31],
     [99,305,20,18],[99,398,20,18],[199,294,12,31],[198,398,13,31],
     [433,294,13,31],[433,398,13,31],[512,320,10,15],[512,386,10,17],
-    [348,451,10,15],[495,522,13,9]
-  ]
-  const clip=flights.map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('')
-  const stairs=ground.match(/<path class="stair(?:step)?"[^>]*>/g).join('').replaceAll('class="stair','class="flight')
-  return `<defs><clipPath id="flights">${clip}</clipPath></defs><g clip-path="url(#flights)"><g transform="matrix(${matrix.join(' ')})">${stairs}</g></g>`
+    [348,451,10,15],[495,522,13,9],[493,239,13,16]
+  ])
 }
 // The upper survey includes the doors but drops the adjoining walls by
 // Security. Match the room outlines in Labs.svg to the surveyed thresholds.
@@ -187,10 +191,21 @@ function labSecurityWalls(){
   // Glazed partition along the west side of the cafeteria.
   return ink+'<path class="fwall" fill="#a8d1d9" d="M414.3 148.4H425.5V149.7H415.4V212H414.3Z"/>'
 }
-function labMedicalStairs(){
-  return [[100,533],[344,498]].map(([x,y])=>
-    `<g transform="translate(${x} ${y})"><path class="flight" d="M0 0h8v11H0Z" fill="#417686" stroke="#a1def2" stroke-width=".65"/><path class="flightstep" d="M0 2H8M0 4H8M0 6H8M0 8H8M0 10H8" stroke="#c8ebf3" stroke-width=".5"/></g>`
-  ).join('')
+function labSharedFlights(floor){
+  // Reconstruct the run between the surveyed ends of split flights.
+  // These are visual layers, never additional walkable slabs.
+  const runs=floor===0?[]:[
+    [344,498,8,11,5],
+    [279.5,107,5.75,17,14],[358.875,107,6,17,14],
+    [296.5,302.75,9,27,17],[343.25,302.75,9,27,17],
+    [296.5,393,9,27,17],[343.25,393,9,27,17],
+    [496.75,514.5,9,14.75,9]
+  ]
+  runs.push([100,533,8,11,5])
+  return runs.map(([x,y,w,h,n])=>{
+    const steps=Array.from({length:n},(_,i)=>'M0 '+((i+1)*h/(n+1)).toFixed(2)+'H'+w).join('')
+    return `<g transform="translate(${x} ${y})"><path class="flight" d="M0 0h${w}v${h}H0Z" fill="#417686" stroke="#a1def2" stroke-width=".65"/><path class="flightstep" d="${steps}" stroke="#c8ebf3" stroke-width=".5"/></g>`
+  }).join('')
 }
 for(const m of Object.values(maps)){
   if(process.argv.length>2&&!process.argv.includes(m.id))continue
@@ -207,8 +222,20 @@ for(const m of Object.values(maps)){
     if(k!=='ground')body=await slab(m,f,body)+body
     // South doorway between the cafeteria and the east service passage.
     if(m.id==='lab'&&f===2)body+='<path class="door" fill="#ffca78" d="M509.3 257h1.7v7h-1.7Z"/>'
-    if(m.id==='lab'&&f===2)body+=labSecurityWalls()+labFlights(extract(parts[parts.indexOf('ground')+1],m),matrix)
-    if(m.id==='lab'&&f>0)body+=labMedicalStairs()
+    const source=level=>extract(parts[parts.indexOf(level)+1],m)
+    // Project the same treads onto the adjoining plan. The flight class
+    // stays separate from the geometry used to infer walkable cells.
+    const extra=missingFlights[m.id]?.[f]??[]
+    for(const level of new Set(extra.map(row=>row[0]))){
+      const windows=extra.filter(row=>row[0]===level).map(row=>row.slice(1))
+      body+=projectFlights(source(names[level]),matrix,windows,'from-'+level)
+    }
+    if(m.id==='lab'){
+      if(f===0)body+=projectFlights(source('ground'),matrix,[[349.5,509,8,12.5]])
+      if(f===1)body+=projectFlights(source('technical'),matrix,[[185,68,8,12]])
+      if(f===2)body+=labSecurityWalls()+labUpperFlights(source('ground'),matrix)
+      body+=labSharedFlights(f)
+    }
     // Building 2 at water treatment, above the south steps.
     if(m.id==='lighthouse'&&!f)body+='<path class="door" fill="#f5ba66" stroke="#ffcd88" stroke-width=".14" d="M621.8 269.8h2.5v1.6h-2.5Z"/>'
     // Make the edges of the narrow lake pier visible on either side

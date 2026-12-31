@@ -135,14 +135,20 @@ export function ModeButton({mode,loot,route,comparison,action}){
 }
 
 export function RaidSummary(props){
-  const {budget,search,tab,loot,route}=props
+  const {budget,time,tab,loot,route,finished}=props
   if(!budget)return null
-  const count=route.stops.filter(p=>p.loot).length
+  const {search,inspection,moving}=time
+  const count=route.stops.filter(p=>p.loot&&!finished(p)).length
   return <>
     {tab==='steps'&&(loot||search>0)&&<div className="lootBudget">
-      {loot&&t('Мест с лутом','Loot stops')+' '+count}
-      {loot&&search>0&&' · '}
-      {search>0&&t('Обыск','Search')+' '+duration(search)}
+      <div className="between">
+        <span>{t('Путь','Travel')} {duration(moving)}</span>
+        <span>{t('Обыск','Search')} {duration(search)}</span>
+      </div>
+      <div className="between">
+        <span>{t('Осмотр','Sweep')} {inspection.area} {t('м²','m²')} · {duration(inspection.seconds)}</span>
+        {loot&&<span>{t('Лут','Loot')} · {count}</span>}
+      </div>
     </div>}
     {budget.shortfall>0&&<div className="timeWarning" role="alert">
       <b>{t('Не хватает времени','Not enough time')} · {duration(budget.shortfall)}</b>

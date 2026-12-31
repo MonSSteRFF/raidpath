@@ -56,7 +56,7 @@ function baseGraph(m,graph) {
     return visible(Math.round(x*scale),Math.round(y*scale),Math.round(u*scale),Math.round(v*scale))
   })
   const danger=level&&dangerModel(m,f=>level[f])
-  return {...graph,adj,cache:new Map(),clear,danger,resolution:m.units,travelCosts:m.id==='lab'}
+  return {...graph,adj,levels:level,cache:new Map(),clear,danger,resolution:m.units,travelCosts:m.id==='lab'}
 }
 // In plan coordinates y grows downwards. Around Water Treatment the
 // preferred circuit runs west along the south fence, then 1 → 2 → 3.
@@ -303,7 +303,7 @@ function makeGrid(m){
     const blocked=new Set(survey.diagonals?.[f])
     const walk=decode(str,w*h),edges=walk.slice()
     for(const k of walls)edges[k>>1]=0
-    levels.push({w,h,walk,edges})
+    levels.push({w,h,walk,edges,walls})
     const across=i=>!walls.has(i*2),down=i=>!walls.has(i*2+1)
     for(let i=0;i<w*h;i++){
       if(!walk[i])continue
@@ -359,7 +359,7 @@ function makeGrid(m){
     const a=snap({x,y,floor}),b=snap({x:u,y:v,floor:f})
     link(a,b,Math.hypot((u-x)/m.units,(v-y)/m.units,4),s)
   })
-  return {nodes,adj,snap,cache:new Map(),baseCount,portal:new WeakSet(),clear,resolution:Math.max(dx,dy),
+  return {nodes,adj,snap,levels,cache:new Map(),baseCount,portal:new WeakSet(),clear,resolution:Math.max(dx,dy),
     treatmentFloor:m.id==='lighthouse'?m.main:null,danger:dangerModel(m,f=>levels[f])}
 }
 // Preserve guide dependencies. Insert optional stops at the cheapest detour

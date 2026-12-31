@@ -72,14 +72,23 @@ test('Развязка · ограждение у ТЦ и тонкие стен�
 
 for(const [id,g] of [['lab',lab],['interchange',mall]]){
   test(id+' · маска проходимости совпадает со связной областью каждого этажа',()=>{
+    // A room may be reachable only from another floor, e.g. the east
+    // reactor stairs. Require a real walk from the main graph to every seed.
+    const reached=new Set([0])
+    for(const i of reached)for(const [j] of g.adj[i])reached.add(j)
+    assert.equal(reached.size,g.nodes.length)
     for(const [f,{scale,bits}] of g.masks.entries()){
       const w=maps[id].width*scale,h=maps[id].height*scale
       const mask=decode(bits,w*h),queue=new Int32Array(w*h)
-      const [x,y]=g.nodes.find(n=>n[2]===f)
-      queue[0]=(x+y*w)*scale
-      assert.equal(mask[queue[0]],1)
-      mask[queue[0]]=0
-      let tail=1
+      let tail=0
+      for(const [i,[x,y,z]] of g.nodes.entries()){
+        if(z!==f||!g.adj[i].some(e=>e[2]!=null))continue
+        const k=(x+y*w)*scale
+        assert.equal(mask[k],1)
+        mask[k]=0
+        queue[tail++]=k
+      }
+      assert.ok(tail>0)
       for(let j=0;j<tail;j++){
         const i=queue[j]
         for(const v of [i-1,i+1,i-w,i+w])if(mask[v]){
