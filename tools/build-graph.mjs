@@ -142,4 +142,5 @@ function build(m){
     ids:Object.fromEntries(Object.entries(ids).map(([k,v])=>[k,map.get(v)])),masks,legacy
   }))
 }
-for(const m of [maps.lab,maps.interchange])build(m)
+const requested=process.argv.slice(2)
+for(const m of [maps.lab,maps.interchange])if(!requested.length||requested.includes(m.id))build(m)

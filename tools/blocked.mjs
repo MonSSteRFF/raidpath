@@ -6,12 +6,19 @@ import {maps} from '../public/catalog.js'
 import {surveys} from '../public/surveys.js'
 import {decode} from '../public/pve.js'
 import {contour} from './contour.mjs'
+import {closures} from './plan-closures.mjs'
 
 const closed={}
 function mask(m,f,n,graph){
   const w=n*m.width,h=n*m.height
   const src=readFileSync('public/assets/plan-'+m.id+'-'+f+'.svg','utf8')
-  const layout=src.replace(/<path class="([^"]+)"[^>]*>/g,(path,c)=>{
+  const closed=closures(m.id,f)
+  let layout=src.replace(/<path class="([^"]+)"[^>]*>/g,(path,c)=>{
+    // Keep the slab cutouts around atria and escalators in their original
+    // transform. Stairs and door thresholds drawn later remain accessible.
+    if(m.id==='interchange'&&f===1&&c==='fslab'){
+      return path.replace(/ d="M[^M"]*/,' d="').replace(/fill="[^"]+"/,'fill="red"').replace(/stroke="[^"]+"/,'stroke="none"')
+    }
     const wall=['bwall','iwall','fwall','gwall','gfence'].includes(c)
     const door=c==='door'||c==='stair'
     if(!wall&&!door&&c!=='gclosed')return ''
@@ -19,6 +26,7 @@ function mask(m,f,n,graph){
     return path.replace(/(fill|stroke)="[^"]+"/g,'$1="'+color+'"')
       .replace(/stroke-width="([0-9.]+)"/,(_,v)=>'stroke-width="'+Math.max(+v,(path.includes('scale(.05)')?20:1)*(door?.75:.22))+'"')
   })
+  if(closed)layout=layout.replace('</svg>',`<path fill="red" d="${closed}"/></svg>`)
   const pixels=new Resvg(layout,{background:'black',fitTo:{mode:'zoom',value:n}}).render().pixels
   const seen=new Uint8Array(w*h),out=new Uint8Array(w*h)
   const open=(x,y)=>{seen[Math.floor(y*n)*w+Math.floor(x*n)]=2}

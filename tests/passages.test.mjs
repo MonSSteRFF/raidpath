@@ -21,6 +21,20 @@ test('Диагональ не срезает угол стены, в прямо�
 })
 
 const load=id=>prepare(maps[id],JSON.parse(readFileSync('public/assets/'+id+'.graph.json')))
+test('Развязка · закрытые секции паркинга не входят в граф, лестницы и цели остаются доступны',()=>{
+  const m=maps.interchange,g=load(m.id)
+  for(const p of [[240,437],[423,535],[360,380],[520,540],[465,370],[640,421]]){
+    assert.ok(!g.clear(p,p,0),p.join(','))
+    assert.ok(!g.clear([p[0],p[1]-30],[p[0],p[1]+30],0))
+  }
+  for(const [f,x,y,z,u,v] of m.stairs.filter(row=>row[0]===0)){
+    assert.ok(nearestPassage(g,x,y,f).distance<4)
+    assert.ok(nearestPassage(g,u,v,z).distance<4)
+  }
+  for(const p of [[454,493],[547,419],[531,420]]){
+    assert.ok(nearestPassage(g,...p,0).distance<4,p.join(','))
+  }
+})
 for(const id of ['lab','interchange'])test(id+' · каждый проход совпадает с маской текущего плана',()=>{
   const m=maps[id],g=load(id)
   for(const [a,b,stairs] of g.edges){

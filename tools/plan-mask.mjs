@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs'
 import {Resvg} from '@resvg/resvg-js'
+import {closures} from './plan-closures.mjs'
 
 // Read the same floor outlines and obstacles as the map renderer. The dark
 // "deck" behind a storey is a decorative border, not a walkable floor.
@@ -17,14 +18,18 @@ export function planMask(m,floor){
     'M63 174H77 M600 354H614 M245 363L253 361 M140 521H149 M189 518H201',
     ''
   ]:[]
-  const svg=plan.replace(/<path class="([\w-]+)"[^>]*>/g,(path,layer)=>{
+  const closed=closures(m.id,floor)
+  let svg=plan.replace(/<path class="([\w-]+)"[^>]*>/g,(path,layer)=>{
     const door=layer==='door',solid=walls.includes(layer)
     if(!solid&&!door&&!floorLayers.includes(layer))return ''
     const color=solid?'black':'white'
+    // Sample first-floor partitions at least one raster pixel wide.
+    const width=!lab&&floor===1&&layer==='fwall'?10:door?6:solid?2:0
     return path.replace(/fill="[^"]+"/,'fill="'+color+'"')
       .replace(/stroke="[^"]+"/,'stroke="'+color+'"')
-      .replace(/stroke-width="[^"]+"/,'stroke-width="'+((door?6:solid?2:0)*(path.includes('scale(.05)')?1:.05))+'"')
+      .replace(/stroke-width="[^"]+"/,'stroke-width="'+(width*(path.includes('scale(.05)')?1:.05))+'"')
   }).replace('</svg>',openings[floor]?'<path stroke="white" fill="none" stroke-width="4" d="'+openings[floor]+'"/></svg>':'</svg>')
+  if(closed)svg=svg.replace('</svg>',`<path fill="black" d="${closed}"/></svg>`)
   const pixels=new Resvg(svg,{background:'black',fitTo:{mode:'zoom',value:scale}}).render().pixels
   const walk=new Uint8Array(w*h)
   // Keep the centre of the route off the painted edges of walls.

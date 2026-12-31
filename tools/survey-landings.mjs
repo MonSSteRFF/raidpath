@@ -30,11 +30,17 @@ const icebreaker=[
   // Go down by the hospital stair. The stairwell on the landing above
   // the hospital is sealed, so it cannot lead straight to the canteen.
   [2,518,99,518,99,'Лестница медпункта'],
-  [2,390,106,389,106,'К гермодверям машинного отделения'],
-  [2,334,58,334,55,'Мостки машинного отделения'],
-  [2,334,128,334,132,'Мостки машинного отделения'],
-  [1,328,57,339,58,'Лестница у насосов'],
-  [1,339,130,328,128,'Лестница у насосов'],
+  // The cutscene room opens onto the passage to the north stair. The
+  // south stair visible across the sealed corridor is not an entrance.
+  [2,425,61,425,62,'К гермодверям машинного отделения'],
+  [2,339,58,339,55,'Мостки машинного отделения'],
+  [2,339,128,339,132,'Мостки машинного отделения'],
+  // Bow and stern landings project onto the same stair symbol. They
+  // belong to separate flights, connected only on the engine-room floor.
+  [1,339,57,339,58,'Лестница у насосов'],
+  [1,339,130,339,128,'Лестница у насосов'],
+  [1,329,57,329,58,'Лестница у насосов'],
+  [1,329,130,329,128,'Лестница у насосов'],
   [0,357,69,357,55,'Носовая лестница у двигателей'],
   [0,357,119,357,132,'Носовая лестница у двигателей'],
   [0,304,69,304,55,'Кормовая лестница у двигателей'],
