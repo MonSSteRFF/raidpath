@@ -42,7 +42,7 @@ const hotspots={
     [2,412,204,26,105,.93],[2,406,263,31,42,.86],
     [2,446,187,39,69,.49],[2,449,233,34,41,.42],
     [2,423,144,63,19,.58],
-    [0,317,526,71,55,.91],[1,317,520,59,46,.86],[2,317,519,52,43,.77]
+    [1,317,520,59,46,.86],[2,317,519,52,43,.77]
   ],
   'streets-of-tarkov':[[1,254,594,52,61,.99],[1,319,589,31,76,.89],[1,226,550,48,18,.82],[1,192,603,42,19,.78],[1,230,640,48,20,.84]],
   lighthouse:[[0,582,365,155,145,.88],[0,502,550,81,49,.92],[0,525,619,43,113,.75],
@@ -112,6 +112,18 @@ export function dangerModel(m,geometry){
       const meters=Math.max(0,cover[i]-1)*Math.min(dx,dy)/m.units
       values[i]=.05+.47*Math.min(1,meters/(m.units>1.5?6:20))
     }
+    // Both sides of the medical service passage share the same cover.
+    // Recesses between pillars shouldn't attract a zigzag along the wall.
+    const medicalPassage=m.id==='lab'&&f===0
+    if(medicalPassage){
+      for(let j=Math.floor(515/dy);j<534/dy;j++)for(let i=Math.floor(97/dx);i<429/dx;i++){
+        const k=i+j*w
+        if(!walk[k])continue
+        const x=i*dx,y=j*dy
+        const blend=smoothStep(Math.min(x-97,429-x,y-515,534-y)/5)
+        values[k]+=(.14-values[k])*blend
+      }
+    }
     function stamp(x,y,rx,ry,value){
       const l=Math.max(0,Math.floor((x-rx)/dx)),r=Math.min(w-1,Math.floor((x+rx)/dx))
       const t=Math.max(0,Math.floor((y-ry)/dy)),b=Math.min(h-1,Math.floor((y+ry)/dy))
@@ -149,8 +161,16 @@ export function dangerModel(m,geometry){
         spot(x,y,radius,radius,peak)
       }
     }
-    for(const p of botZones(m))if(p.floor===f)spot(p.x,p.y,p.radius*1.35,p.radius*1.35,.61,.45)
+    for(const p of botZones(m))if(p.floor===f){
+      // The technical corridor has cover along the approach. Keep the
+      // full reported patrol area but concentrate its risk near the lift.
+      const core=medicalPassage ? .1 : .45
+      spot(p.x,p.y,p.radius*1.35,p.radius*1.35,.61,core)
+    }
     for(const [z,x,y,a,b,peak] of hotspots[m.id]||[])if(f===z)spot(x,y,a,b,peak,.65)
+    // On the technical floor the exposed space is the lift entrance.
+    // Fade into the narrow service corridor on both sides of the doors.
+    if(medicalPassage)spot(317,530,16,9,.91,.35)
     for(const [x,y,z] of poi.division)if(z===f)spot(x,y,33*m.units,33*m.units,.98,.46)
     const snipers=poi.snipers
     for(const [x,y,z] of snipers)if(f===outdoor||f===z)spot(x,y,96*m.units,96*m.units,.78,.28)

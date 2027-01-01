@@ -60,6 +60,13 @@ function build(m){
         }
       }
     }
+    // The lower service passage has a common line of sight between the
+    // pillars and the debris. Neither row of the six-unit grid follows it.
+    if(m.id==='lab'&&f===0){
+      for(let x=102;x<=420;x+=6)snap(x,524)
+      snap(104,524)
+      snap(317,524)
+    }
     // The four cafeteria thresholds overlap in a lane just one plan unit
     // wide. The regular lattice otherwise misses the common sight line.
     if(m.id==='lab'&&f===2){

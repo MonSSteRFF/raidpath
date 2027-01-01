@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {maps} from '../public/catalog.js'
-import {prepare,plan} from '../public/routing.js'
+import {prepare,plan,applyCorrections} from '../public/routing.js'
+import {exitActions} from '../public/extraction.js'
 import {nearestPassage} from '../public/waypoints.js'
 import {sight,displayLine} from '../public/passages.js'
 
@@ -21,6 +22,30 @@ test('Диагональ не срезает угол стены, в прямо�
 })
 
 const load=id=>prepare(maps[id],JSON.parse(readFileSync('public/assets/'+id+'.graph.json')))
+test('Лаба · прямой коридор техэтажа от жилого модуля к питанию лифта медблока',()=>{
+  const g=load('lab'),exit=maps.lab.exits.find(e=>e.id==='medical')
+  const at=(x,y,floor)=>({x,y,floor,...nearestPassage(g,x,y,floor)})
+  const [action]=exitActions(maps.lab,exit)
+  const power={...action,...at(action.x,action.y,action.floor)}
+  const start=at(34,521,1),stairs=at(104,543,0)
+  assert.ok(g.clear([108,524],[420,524],0))
+  assert.ok(g.danger.risk(317,526,0)>.8)
+  for(const mode of ['safe','short']){
+    const route=plan(g,[power],start,exit,mode)
+    assert.deepEqual(route.segments.map(s=>s.floor),[1,0,0])
+    const forward=route.segments[1],back=plan(g,[],power,stairs,mode)
+    assert.equal(back.segments.length,1)
+    for(const {pts,displayPts} of [forward,back.segments[0]]){
+      assert.ok(pts.every(([,y])=>y>=490))
+      assert.ok(displayPts.some(([x,y],i)=>i&&displayPts[i-1][1]===y&&Math.abs(displayPts[i-1][0]-x)>300))
+      for(let i=1;i<displayPts.length;i++)assert.ok(g.clear(displayPts[i-1],displayPts[i],0))
+    }
+  }
+  // A personal barrier across the passage must still force a real detour.
+  applyCorrections(g,[{floor:0,type:'wall',points:[[248,515],[248,535]]}])
+  assert.ok(plan(g,[],stairs,power,'safe').distance>145)
+})
+
 test('Лаба · прямой медблок, закрытый обход, проходы у кафетерия',()=>{
   const g=load('lab')
   const at=(x,y,floor)=>({x,y,floor,...nearestPassage(g,x,y,floor)})
