@@ -1,4 +1,5 @@
 import http from 'node:http'
+import {stamp} from './tools/version.mjs'
 import {readFile} from 'node:fs/promises'
 import {spawn} from 'node:child_process'
 import {fileURLToPath,pathToFileURL} from 'node:url'
@@ -16,7 +17,10 @@ export function serve(){
     const name=path==='/'?'/index.html':path
     const type=types[name.split('.').at(-1)]
     if(!type || !/^\/(assets\/)?[a-zA-Z0-9._-]+$/.test(name))return send(404,'Not found')
-    try{send(200,await readFile(new URL('./public'+name,import.meta.url)),type)}
+    try{
+      const body=await readFile(new URL('./public'+name,import.meta.url))
+      send(200,name==='/index.html'?stamp(body.toString()):body,type)
+    }
     catch{send(404,'Not found')}
   })
   server.listen(port,'127.0.0.1',()=>console.log(base))

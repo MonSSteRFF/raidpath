@@ -19,6 +19,12 @@ window.addEventListener('load',async()=>{
       await new Promise(resolve=>requestAnimationFrame(resolve))
       if(document.querySelector(completed))throw Error()
       localStorage.setItem('raidpath:lab-done',JSON.stringify(['test']))
+      document.querySelector('[data-action=settings]').click()
+      for(let i=0;i<60&&!document.querySelector('.buildVersion');i++){
+        await new Promise(resolve=>setTimeout(resolve,30))
+      }
+      const version=document.querySelector('meta[name=raidpath-version]')?.content
+      if(!version||!document.querySelector('.buildVersion')?.textContent.endsWith(version))throw Error()
       location.replace('/?map=lab&q=crumbs')
       return
     }

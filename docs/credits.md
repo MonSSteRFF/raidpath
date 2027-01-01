@@ -5,6 +5,7 @@ The browser loads static files from `public/`. The checked-in bundle lets the lo
 - Run `npm ci` and `npm run build` after editing the React and Mantine components in `ui/`.
 - Run `npm test` to verify the catalogue, assets, and routing. `npm run check:ui` and `npm run check:pages` also require Microsoft Edge.
 - Pushes to `main` rebuild and test the site before publishing only `public/` to GitHub Pages.
+- Settings shows `1.0.<commit count> · <short SHA>` for builds from a full Git checkout. Pages and the standalone app embed the version at build time. Source archives without a Git history show `dev`.
 - On Windows, run `.\Build.ps1` to build the executable. `RaidPath.exe --test-embedded` exercises the embedded site with a temporary WebView2 profile.
 - The optional import tools read local snapshots under `tools/data/`. Those snapshots are excluded from Git. The generated catalogue, map assets, and path data are included.
 

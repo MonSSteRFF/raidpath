@@ -67,6 +67,9 @@ function Settings({opened,close,controls,map}){
       {english?'Export map edits':'Выгрузить исправления'} · JSON ({opened?correctionCount():0})
     </Button>
     <Button fullWidth mt="xl" color={accent} onClick={finish}>{txt("Готово")}</Button>
+    <div className="buildVersion">
+      {english?'Version':'Версия'} {document.querySelector('meta[name="raidpath-version"]')?.content||'dev'}
+    </div>
   </Modal>
 }
 

@@ -1,5 +1,6 @@
 import {chromium} from 'playwright-core'
-import {readdir, mkdir} from 'node:fs/promises'
+import {readdir, mkdir, readFile} from 'node:fs/promises'
+import {buildVersion,stamp} from './version.mjs'
 import assert from 'node:assert/strict'
 
 // Emulate a case-sensitive project site. The same test can also run against a live deployment.
@@ -25,6 +26,7 @@ try{
       return r.abort()
     }
     if(live)return r.continue()
+    if(file==='index.html')return r.fulfill({contentType:'text/html; charset=utf-8',body:stamp(await readFile('public/index.html','utf8'))})
     return r.fulfill({path:'public/'+file})
   })
   const click=(a,id)=>page.locator('[data-action="'+a+'"]'+(id?'[data-id="'+id+'"]':'')+':visible').first().click()
@@ -177,6 +179,10 @@ try{
   assert.equal(await length(),8)
   assert.equal(await page.locator('.routeStep.completed [data-action=done][data-id=idea]').count(),1)
   await click('settings')
+  const version=await page.locator('.buildVersion').innerText()
+  if(live)assert.match(version,/^Версия 1\.0\.\d+ · [a-f0-9]{7}$/)
+  else assert.equal(version,'Версия '+buildVersion())
+  console.log(version)
   await page.getByLabel('Голубой').click()
   await page.getByRole('button',{name:'Готово'}).click()
   await page.goto(site)

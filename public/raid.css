@@ -1,6 +1,7 @@
 .profilePicker,.settingsTitle:has(+.raidDetails){margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
 .settingsTitle:has(+.raidDetails){margin-bottom:6px}
 .profilePicker .settingsTitle{margin:0 0 7px}
+.buildVersion{margin-top:12px;text-align:center;color:var(--muted);font:12px/1.5 Mono,monospace;user-select:all}
 .profilePicker .caption,.profilePicker .between{margin-top:7px;line-height:1.45;font-size:12px}
 .profilePicker .between{gap:6px;overflow-wrap:anywhere}
 .selectedExit{display:flex;align-items:center;gap:6px;margin:6px 0}
