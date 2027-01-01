@@ -4,7 +4,7 @@ import {campaign} from '../public/campaign.js'
 import {questTracker} from '../public/progress.js'
 import {maps} from '../public/catalog.js'
 import {tasks,traders,evaluate} from '../public/taskModel.js'
-import {changeEdition} from '../public/itemModel.js'
+import {changeEdition,itemPlan} from '../public/itemModel.js'
 import {exportProfile,parseBackup,importProfile,namespace,updateProfiles} from '../public/profiles.js'
 
 function setup(data={},ask=()=>true){
@@ -21,6 +21,29 @@ function setup(data={},ask=()=>true){
   hub.hydrate()
   return {hub,map,tracker}
 }
+
+test('Prestige uses only the relevant New Beginning variant for unlocks, raids and stock',()=>{
+  const data={}
+  const {hub}=setup(data)
+  const variants=tasks.filter(q=>q.prestigeTarget)
+  assert.equal(variants.length,4)
+  assert.equal(hub.state.prestige,0)
+  for(let prestige=0;prestige<=6;prestige++){
+    hub.update({level:79,prestige})
+    const needed=new Set(itemPlan(tasks,hub.state,hub.statuses).sources.map(row=>row.task?.id))
+    for(const q of variants){
+      const current=q.prestigeTarget===prestige+1
+      assert.equal(hub.statuses[q.id].status,current?'available':'locked')
+      assert.equal(hub.raid(q.id,'lab',true),current)
+      assert.equal(hub.inRaid(q.id,'lab'),current)
+      assert.equal(needed.has(q.id),current)
+    }
+    assert.equal(setup(data).hub.state.prestige,prestige)
+    assert.ok(!hub.statuses.collector.otherPrestige)
+  }
+  hub.update({level:30,prestige:2})
+  assert.equal(hub.statuses['new-beginning-3'].status,'locked')
+})
 
 test('Graph and raid share individual objectives, while turning in is explicit',()=>{
   const data={'interchange-done':['book1']}

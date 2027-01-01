@@ -54,6 +54,7 @@ export function exportProfile(id,storage=localStorage){
 function validateProgress(state){
   const record=obj=>obj&&typeof obj==='object'&&!Array.isArray(obj)
   const reject=()=>{throw Error('Invalid campaign data')}
+  if('prestige' in state&&(!Number.isInteger(state.prestige)||state.prestige<0||state.prestige>6))reject()
   for(const field of ['traders','progress','items','history','questFilters','variables','conditions']){
     if(field in state&&!record(state[field]))reject()
   }

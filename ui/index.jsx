@@ -5,7 +5,6 @@ import {createRoot} from 'react-dom/client'
 import {createPortal,flushSync} from 'react-dom'
 import {Burger,MantineProvider,createTheme,NativeSelect,Button,UnstyledButton as Plain,Progress,ColorSwatch,Modal,Switch,NumberInput} from '@mantine/core'
 import {Character,ProgressHub} from './ProgressHub.jsx'
-import {ProfilePicker} from './ProfilePicker.jsx'
 import {Inventory} from './Inventory.jsx'
 import {correctionCount,downloadCorrections} from './corrections.js'
 import {maps} from './catalog.js'
@@ -25,6 +24,7 @@ const theme=createTheme({
 })
 
 function Settings({opened,close,controls,map,api}){
+  const [traders,expand]=useState(false)
   const [reserve,adjust]=useState(()=>get('raidReserve',10))
   const saveReserve=()=>{
     const value=reserve===''?10:Math.min(180,Math.max(0,Number(reserve)))
@@ -37,7 +37,9 @@ function Settings({opened,close,controls,map,api}){
   const [resume,update]=useState(()=>get('resume',true))
   useLayoutEffect(()=>{document.documentElement.style.setProperty('--accent',accent)},[accent])
   const finish=()=>{saveReserve();close()}
-  return <Modal title={txt("Настройки")} opened={!!opened} onClose={finish} centered size="sm" closeButtonProps={{'aria-label':txt("Закрыть настройки")}}>
+  return <Modal title={txt("Настройки")} opened={!!opened} onClose={finish} centered size={traders?'1080px':'744px'} yOffset={12} xOffset={12} classNames={{content:'settingsDialog'}} closeButtonProps={{'aria-label':txt("Закрыть настройки")}}>
+    <div className="settingsGrid">
+    <section className="settingsGeneral">
     <p className="settingsTitle">{txt("Акцентный цвет")}</p>
     <div className="swatches">
       {Object.entries(palette).map(([name,value])=><ColorSwatch key={name} component="button" color={value} size={34}
@@ -63,14 +65,17 @@ function Settings({opened,close,controls,map,api}){
       onChange={adjust} onBlur={saveReserve} onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur()}}
       label={english?'Minimum time left after the route, min':'Минимум времени после маршрута, мин'}
       description={english?'Applies to all maps. Warn me if the route leaves less time.':'Для всех карт. Если останется меньше, появится предупреждение.'}/>
-    <ProfilePicker/>
-    <Character api={api}/>
     <Button fullWidth mt="md" variant="default" id="exportCorrections" onClick={()=>downloadCorrections()}>
       {english?'Export map edits':'Выгрузить исправления'} · JSON ({opened?correctionCount():0})
     </Button>
-    <Button fullWidth mt="xl" color={accent} onClick={finish}>{txt("Готово")}</Button>
-    <div className="buildVersion">
-      {english?'Version':'Версия'} {document.querySelector('meta[name="raidpath-version"]')?.content||'dev'}
+    </section>
+    <Character api={api} traders={traders} expand={expand}/>
+    </div>
+    <div className="settingsFooter">
+      <div className="buildVersion">
+        {english?'Version':'Версия'} {document.querySelector('meta[name="raidpath-version"]')?.content||'dev'}
+      </div>
+      <Button color={accent} onClick={finish}>{txt("Готово")}</Button>
     </div>
   </Modal>
 }
@@ -81,14 +86,16 @@ function watchPanel(update){
   observer.observe($('#root'),{attributes:true,attributeFilter:['class']})
   return ()=>observer.disconnect()
 }
-function PanelToggle(){
-  const open=useSyncExternalStore(watchPanel,()=>!$('#root').classList.contains('closed'))
+function PanelToggle({items}){
+  const mapOpen=useSyncExternalStore(watchPanel,()=>!$('#root').classList.contains('closed'))
+  const open=items?items.open:mapOpen
   return <div className="topTools">
-    <Small action="panel" label={open?txt("Скрыть панель"):txt("Открыть панель")} size={34}
-      aria-controls="side" aria-expanded={open} icon={open?'panel-left-close':'panel-left-open'}/>
+    <Small action={items?'itemPanel':'panel'} label={open?txt("Скрыть панель"):txt("Открыть панель")} size={34}
+      onClick={items?()=>items.setOpen(!open):undefined} aria-controls={items?'itemPanel':'side'}
+      aria-expanded={open} icon={open?'panel-left-close':'panel-left-open'}/>
   </div>
 }
-function Header({view,map,changeMap,controls,selected,done,settings,show,api}){
+function Header({view,map,changeMap,controls,selected,done,settings,show,api,itemPanel}){
   const [inventory,openKit]=useState(false)
   const [suggestProfile,suggest]=useState(()=>!location.search&&!get('profiles')&&!get('profileSuggested',false))
   useLayoutEffect(()=>{
@@ -120,7 +127,7 @@ function Header({view,map,changeMap,controls,selected,done,settings,show,api}){
   return <div className="top wrap" onClick={e=>{
     if(menu&&e.target.closest('[data-action]:not([data-action=sheet]),#inventory,a'))toggleMenu(false)
   }}>
-    {inMap&&<PanelToggle/>}
+    {(inMap||view==='items')&&<PanelToggle items={view==='items'?itemPanel:null}/>}
     <Burger id="mobileMenu" opened={menu} onClick={()=>toggleMenu(!menu)} color="currentColor" size={19}
       aria-label={english?'Menu':'Меню'} aria-expanded={menu} aria-controls="headerMenu"/>
     <a className="brand" href="./" data-action="home" aria-label={txt("RaidPath · Планировщик")}>
@@ -233,11 +240,23 @@ const root=createRoot($('#uiHost'))
 let shell=null,panel=null
 function Shell({shell,panel}){
   const [settings,show]=useState(false)
+  const [open,toggle]=useState(()=>window.innerWidth>760&&get('itemPanelOpen',true))
+  useLayoutEffect(()=>{
+    if(shell.view!=='items')return
+    const media=matchMedia('(max-width:760px)')
+    const adapt=()=>toggle(!media.matches&&get('itemPanelOpen',true))
+    media.addEventListener('change',adapt)
+    return ()=>media.removeEventListener('change',adapt)
+  },[shell.view])
+  const itemPanel={open,setOpen(value){
+    toggle(value)
+    if(window.innerWidth>760)set('itemPanelOpen',value)
+  }}
   return <>
-    {createPortal(<Header {...shell} controls={panel} settings={settings} show={show}/>,$('#header'))}
+    {createPortal(<Header {...shell} controls={panel} settings={settings} show={show} itemPanel={itemPanel}/>,$('#header'))}
     {shell.view==='home'&&createPortal(<Planner key={shell.map.id} {...shell}/>,$('#root'))}
     {(shell.view==='quests'||shell.view==='items')&&createPortal(<ProgressHub view={shell.view}
-      api={{...shell.api,settings:()=>show(true)}}/>,$('#root'))}
+      api={{...shell.api,settings:()=>show(true),itemPanel}}/>,$('#root'))}
     {panel&&createPortal(<Panel {...panel} editReserve={()=>show('reserve')}/>,$('#side'))}
     {panel?.goal&&<GoalDialog {...panel} changeMap={shell.changeMap}/>}
   </>

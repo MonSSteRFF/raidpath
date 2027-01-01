@@ -1,7 +1,7 @@
-.profilePicker,.settingsTitle:has(+.raidDetails){margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.settingsTitle:has(+.raidDetails){margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
 .settingsTitle:has(+.raidDetails){margin-bottom:6px}
 .profilePicker .settingsTitle{margin:0 0 7px}
-.buildVersion{margin-top:12px;text-align:center;color:var(--muted);font:12px/1.5 Mono,monospace;user-select:all}
+.buildVersion{color:var(--muted);font:12px/1.5 Mono,monospace;user-select:all}
 .profilePicker .caption,.profilePicker .between{margin-top:7px;line-height:1.45;font-size:12px}
 .profilePicker .between{gap:6px;overflow-wrap:anywhere}
 .selectedExit{display:flex;align-items:center;gap:6px;margin:6px 0}
@@ -54,15 +54,70 @@ body:is(.quests,.items) #header .top{width:100%;padding-inline:18px}
 .chainLink{font-size:12px;color:var(--accent);cursor:pointer}
 .objectives .chainLink{display:block;margin:5px 0 7px}
 .chainLink:hover{text-decoration:underline}
-.character{margin-top:12px}
-.characterRow{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:10px}
+.settingsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.settingsGrid:has(#dealerSettings){grid-template-columns:1fr 1.07fr .93fr}
+.settingsGrid>section{min-width:0}
+.settingsGrid>section+section{padding-left:20px;border-left:1px solid var(--line)}
+.settingsGeneral .settingsTitle:first-child{margin:0}
+.settingsGeneral #exportCorrections{padding-inline:6px}
+.settingsGeneral #exportCorrections .mantine-Button-label{white-space:normal;line-height:1.15}
+.settingsFooter{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.settingsFooter button{min-width:124px}
+.characterRow{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.characterRow.statsRow{grid-template-columns:1.2fr 1fr 1fr}
+.characterRow>*,.traderLevels>div>*{min-width:0}
 .character details{margin-block:12px;border-block:1px solid var(--line);padding-block:11px}
 .character summary{font-weight:500;cursor:pointer}
-.character details[open] summary{margin-bottom:7px}
-.traderLevels{display:grid;grid-template-columns:1fr 86px 79px;align-items:center;gap:6px;margin:12px 0 4px;font-size:12px}
+.character details[open] summary{color:var(--accent)}
+.traderLevels{display:grid;grid-template-columns:minmax(0,1fr) 83px 76px;align-items:center;gap:5px;font-size:12px}
 .traderLevels>div{display:contents}
 .traderLevels span{color:var(--muted)}
 .traderLevels b{font-weight:500}
+.traderLevels+.traderLevels{margin-top:5px}
+.traderLevels+.traderLevels>span{display:none}
+.traderLevels input,.traderLevels select{min-height:26px;height:clamp(26px,4.3dvh,32px)}
+.traderLevels .mantine-NativeSelect-section{height:100%}
+@media(min-width:881px) and (max-width:1010px){
+  .settingsGrid:has(#dealerSettings){grid-template-columns:1fr 1.08fr 1fr;gap:12px}
+  .settingsGrid>section+section{padding-left:12px}
+  .settingsDialog .swatches{justify-content:space-between;gap:4px}
+  .characterRow{gap:6px}
+  .characterRow select{font-size:13px;padding-left:7px;padding-right:24px}
+  .backupTools>.between{gap:5px}
+  .backupTools>.between button{font-size:12px;padding-inline:5px}
+  .traderLevels{grid-template-columns:minmax(0,1fr) 75px 69px;font-size:11px}
+}
+@media(max-width:880px){
+  .settingsGrid:has(#dealerSettings){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .settingsGrid #dealerSettings{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:20px;border-left:none;padding:12px 0 0;border-top:1px solid var(--line)}
+  .traderLevels+.traderLevels{margin:0}
+  .traderLevels+.traderLevels>span{display:block}
+}
+@media(min-width:711px) and (max-width:880px) and (max-height:790px){
+  .settingsGrid{gap:10px}
+  .settingsDialog .mantine-Modal-header{min-height:44px;padding-block:8px}
+  .settingsDialog .mantine-Modal-body{padding-bottom:8px}
+  .settingsGeneral .raidDetails{gap:1px;font-size:12px}
+  .settingsGeneral #exportCorrections{margin-top:8px;height:30px}
+  .settingsDialog .mantine-Input-input{min-height:28px;height:30px}
+  .settingsDialog .traderLevels .mantine-Input-input{min-height:24px;height:25px}
+  .settingsDialog .swatches{margin:8px 0 12px}
+  .settingsGrid .settingsTitle:has(+.raidDetails),.character details{margin-block:7px;padding-block:6px}
+  .characterRow{margin-top:5px}
+  .traderLevels{row-gap:3px}
+  .settingsFooter{margin-top:8px;padding-top:8px}
+}
+@media(max-width:710px){
+  .settingsGrid,.settingsGrid:has(#dealerSettings){grid-template-columns:1fr}
+  .settingsGrid>section+section{padding:12px 0 0;border-left:none;border-top:1px solid var(--line)}
+  .settingsGrid #dealerSettings{display:block}
+  .traderLevels+.traderLevels{margin-top:5px}
+  .traderLevels+.traderLevels>span{display:none}
+  .settingsFooter button{min-width:86px}
+  .settingsDialog .swatches{justify-content:space-between;gap:4px}
+  .settingsFooter .buildVersion{font-size:11px}
+  .settingsDialog .settingsFooter{position:sticky;bottom:0;background:var(--card);padding-block:10px;z-index:2}
+}
 .backupTools>.between{gap:8px;flex-wrap:wrap}
 .backupTools>.between button{flex:auto}
 .importPreview{margin-top:12px;overflow-wrap:anywhere}

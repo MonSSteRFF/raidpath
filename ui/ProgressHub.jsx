@@ -4,6 +4,7 @@ import {english} from './i18n.js'
 import {notify,set} from './shared.js'
 import {exportProfile,parseBackup,importProfile} from './profiles.js'
 import {editions} from './itemModel.js'
+import {ProfilePicker} from './ProfilePicker.jsx'
 import {Items} from './Items.jsx'
 import {QuestMap} from './QuestMap.jsx'
 
@@ -59,7 +60,7 @@ function Backup({api}){
     </div>}
   </div>
 }
-export function Character({api}){
+export function Character({api,traders,expand}){
   const {state,update}=api
   function switchMode(mode){
     if(!confirm(t('Открыть отдельный прогресс для этого режима? Текущий набор отметок сохранится.','Open separate progress for this mode? Your current progress will be kept.')))return
@@ -67,31 +68,40 @@ export function Character({api}){
     reopen()
   }
   const trader=(id,field,n)=>update({traders:{...state.traders,[id]:{...state.traders[id],[field]:n}}})
-  return <div className="character">
+  const dealers=api.traders.filter(({id})=>id!=='season'&&id!=='story')
+  const split=Math.ceil(dealers.length/2)
+  return <>
+    <section className="character">
+    <ProfilePicker/>
     <div className="characterRow">
       <NativeSelect id="edition" label={t('Издание','Edition')} value={state.edition} data={options(editions)}
         onChange={e=>update({edition:e.currentTarget.value})}/>
       <NativeSelect label={t('Режим','Mode')} value={state.mode} data={modes} onChange={e=>switchMode(e.currentTarget.value)}/>
     </div>
-    <details>
-      <summary>{t('Персонаж и торговцы','Character and traders')}</summary>
-      <div className="characterRow">
+    <div className="characterRow statsRow">
         <NativeSelect label={t('Фракция','Faction')} value={state.faction} data={[blank,'USEC','BEAR']} onChange={e=>update({faction:e.currentTarget.value})}/>
         <NumberInput id="playerLevel" label={t('Уровень','Level')} min={1} max={79} allowDecimal={false} value={state.level??''} onChange={n=>update({level:typeof n==='number'?n:null})}/>
-      </div>
-      <div className="traderLevels">
+        <NativeSelect id="prestige" label={t('Престиж','Prestige')} value={state.prestige}
+          data={Array.from({length:7},(_,i)=>String(i))} onChange={e=>update({prestige:Number(e.currentTarget.value)})}/>
+    </div>
+    <details open={traders} onToggle={e=>expand(e.currentTarget.open)}>
+      <summary aria-controls="dealerSettings">{t('Лояльность и репутация торговцев','Trader loyalty and standing')}</summary>
+    </details>
+    <Backup api={api}/>
+    </section>
+    {traders&&<section id="dealerSettings">
+      {[dealers.slice(0,split),dealers.slice(split)].map((group,i)=><div key={i} className="traderLevels">
         <span>{t('Торговец','Trader')}</span><span>{t('Лояльность','Loyalty')}</span><span>{t('Репутация','Standing')}</span>
-        {api.traders.filter(({id})=>id!=='season'&&id!=='story').map(({id,name})=><div key={id}>
+        {group.map(({id,name})=><div key={id}>
           <b>{name}</b>
           <NativeSelect size="xs" aria-label={name+' LL'} data={[blank,'1','2','3','4']} value={state.traders[id]?.level??''}
             onChange={e=>trader(id,'level',+e.currentTarget.value||null)}/>
           <NumberInput aria-label={name+' '+t('репутация','standing')} size="xs" hideControls decimalScale={2} step={.01}
             value={state.traders[id]?.rep??''} onChange={n=>trader(id,'rep',typeof n==='number'?n:null)}/>
         </div>)}
-      </div>
-    </details>
-    <Backup api={api}/>
-  </div>
+      </div>)}
+    </section>}
+  </>
 }
 export function ProgressHub({view,api}){
   return <div className="progressHub">{view==='quests'?<QuestMap api={api}/>:<Items api={api}/>}</div>

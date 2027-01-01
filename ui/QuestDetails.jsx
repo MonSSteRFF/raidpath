@@ -42,6 +42,7 @@ function remaining(api,q,link){
   return mapQuest(link)?.points.filter(p=>!p.unlocated&&!done.has(p.id))||[]
 }
 export function raids(api,q){
+  if(api.statuses[q.id].otherPrestige)return []
   return destinations(q).map(link=>({...link,points:remaining(api,q,link),inRaid:api.inRaid(q.id,link.mapId)})).filter(l=>l.points.length||l.inRaid)
 }
 
@@ -120,7 +121,7 @@ function Requirement({c,q,api,graph,open}){
   if(c.conditionId)return <Checkbox color="var(--accent)" autoContrast label={c.text} checked={c.met}
     onChange={()=>api.update({conditions:{...api.state.conditions,[c.conditionId]:!c.met}})}/>
   const links=(c.taskIds||[c.taskId]).filter(id=>graph.byId.has(id))
-  const configure=!links.length&&!c.variableId&&!c.at&&(c.traderId||c.text.includes(' · ?')||c.text.includes(t('не указано','not set')))
+  const configure=!links.length&&!c.variableId&&!c.at&&(c.prestige||c.traderId||c.text.includes(' · ?')||c.text.includes(t('не указано','not set')))
   return <div className="qmCondition">
     <span className={c.met?'qm-complete':''}>{c.met?'✓':'–'}</span>
     {links.length>1?<div>{links.map((id,i)=><span key={id}>

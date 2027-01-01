@@ -8,12 +8,14 @@ const title=row=>tr(row.ru,row.en)
 export const traders=Object.keys(traderData).map(id=>({id,name:dealer(id)}))
 export const tasks=taskData.map(t=>({
   ll:null,minLevel:null,story:false,kappa:false,lightkeeper:false,neededKeys:[],requires:[],conflicts:[],
-  faction:'Any',restartable:false,...t,name:title(t),trader:dealer(t.traderId),traderNames:traderData[t.traderId],
+  faction:'Any',restartable:false,...t,name:title(t)+(t.prestigeTarget?' · '+t.prestigeTarget:''),trader:dealer(t.traderId),traderNames:traderData[t.traderId],
   source:t.source||t.wiki,rewards:t.rewards?.[lang]||[],failures:t.failures?.[lang]||[],
   objectives:t.objectives.map(o=>({count:1,items:[],optional:false,foundInRaid:false,...o,name:title(o)}))
 }))
 
 const known=v=>v!=null&&v!==''
+const otherPrestige=(t,state)=>known(t.requiredPrestige)&&known(state.prestige)&&
+  (t.prestigeTarget?state.prestige!==t.requiredPrestige:state.prestige<t.requiredPrestige)
 function compare(value,op,target){
   if(!known(value))return false
   switch(op){
@@ -66,7 +68,7 @@ export function evaluate(list,state={},now=Date.now()){
     else if(winner&&started(t))statuses[t.id]={status:'failed'}
     else if(winner||excluded||t.id.endsWith('-pvp-zone')&&state.mode==='pve'){
       statuses[t.id]={status:'never'}
-    }else if(started(t))statuses[t.id]={status:'active'}
+    }else if(started(t)&&!otherPrestige(t,state))statuses[t.id]={status:'active'}
   }
   // A quest ready to hand in is still active until the user actually
   // confirms it. This must not depend on the catalogue iteration order.
@@ -98,6 +100,7 @@ export function evaluate(list,state={},now=Date.now()){
       add(text+' '+op+' '+target+' · '+(known(actual)?actual:tr('не указано','not set')),compare(actual,op,target),info)
     }
     if(t.minLevel)amount(tr('Уровень ЧВК','PMC level'),state.level,t.minLevel)
+    if(known(t.requiredPrestige))amount(tr('Текущий престиж','Current prestige'),state.prestige,t.requiredPrestige,t.prestigeTarget?'=':'>=',{prestige:true})
     if(t.faction&&t.faction!=='Any')add(tr('Фракция','Faction')+' · '+t.faction+' / '+(state.faction||'?'),t.faction===state.faction)
     if(t.id.endsWith('-pvp-zone'))add('PvP Zone',state.mode==='pvp'||state.mode==='season')
     const reqs=t.traderRequirements??(t.ll?[{trader:t.traderId,requirementType:'level',compareMethod:'>=',value:t.ll}]:[])
@@ -147,7 +150,7 @@ export function evaluate(list,state={},now=Date.now()){
     const ready=required.length>0&&required.every(o=>(counts[o.id]||0)>=(o.count||1))
     let status=statusOf(id)
     if(status==='active'&&ready)status='ready'
-    statuses[id]={status:status||(conditions.every(c=>c.met)?'available':'locked'),conditions}
+    statuses[id]={status:status||(conditions.every(c=>c.met)?'available':'locked'),conditions,otherPrestige:otherPrestige(t,state)}
   }
   return statuses
 }

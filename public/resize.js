@@ -38,6 +38,29 @@ function grip(axis,label){
   el.setAttribute('aria-orientation',axis==='x'?'vertical':'horizontal')
   return el
 }
+export function initItemResize(panel){
+  const handle=grip('x',txt("Ширина панели"))
+  handle.classList.add('panelWidth')
+  panel.append(handle)
+  const key=()=>window.innerWidth<=760?'itemWidthMobile':'itemWidth'
+  function apply(width){
+    if(width)panel.style.setProperty('--item-width',width+'px')
+    else panel.style.removeProperty('--item-width')
+  }
+  const media=matchMedia('(max-width:760px)')
+  const restore=()=>apply(get(key(),null))
+  restore()
+  media.addEventListener('change',restore)
+  const stop=listen(panel,target=>{
+    if(target!==handle)return
+    const start=panel.offsetWidth
+    return delta=>{
+      apply(delta==null?null:start+delta)
+      set(key(),delta==null?null:panel.offsetWidth)
+    }
+  })
+  return ()=>{stop();handle.remove();media.removeEventListener('change',restore)}
+}
 export function initPanelResize(root){
   const panel=root.querySelector('#side')
   const width=grip('x',txt("Ширина панели")),height=grip('y',txt("Высота панели"))

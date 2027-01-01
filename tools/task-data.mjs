@@ -8,7 +8,13 @@ import {wikiLink} from '../public/wiki.js'
 
 const arg=process.argv.indexOf('--items-dir')
 const read=(name,dir='tools/data')=>JSON.parse(readFileSync(join(dir,name+'.json'),'utf8')).data
-const {tasks:source}=read('live-tasks')
+const {tasks:source,prestige}=read('live-tasks')
+const levels=new Map(prestige.map(p=>[p.id,p.prestigeLevel]))
+// New Beginning is a different task on each run. Collector, on the other
+// hand, is a general task also required to attain the higher ranks.
+const prestigeTargets=new Map(prestige.flatMap(p=>p.conditions
+  .filter(c=>c.type==='taskStatus'&&source[c.task]?.normalizedName.startsWith('new-beginning'))
+  .map(c=>[c.task,p.prestigeLevel])))
 const ru=read('live-tasks_ru'),en=read('live-tasks_en')
 const itemsRU=read('live-items_ru'),itemsEN=read('locale-items_en',arg>0?process.argv[arg+1]:'tools/data')
 const dealers=read('live-traders_ru')
@@ -97,6 +103,8 @@ for(const t of all){
   const tier=tiers[other.find(r=>r.type==='globalVariable')?.variableId]
   for(const r of other)if(r.type!=='dialogue'&&!tiers[r.variableId])notes.push([t.normalizedName,r.type,r.variableId||r.id])
   add({id:t.normalizedName,gameId:t.id,ru:ru[t.name],en:en[t.name],traderId:t.trader,
+    prestigeTarget:prestigeTargets.get(t.id),
+    requiredPrestige:t.requiredPrestige?levels.get(t.requiredPrestige):prestigeTargets.has(t.id)?0:undefined,
     ll:t.traderRequirements.find(r=>r.trader===t.trader&&r.requirementType==='level')?.value??null,
     groupLevel:tier??(starters.has(t.normalizedName)?1:undefined),
     minLevel:t.minPlayerLevel||null,kappa:t.kappaRequired,lightkeeper:t.lightkeeperRequired,wiki:t.wikiLink,

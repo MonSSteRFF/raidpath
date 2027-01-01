@@ -72,7 +72,8 @@ function reflectTasks(){
     if(q.id==='ticket-route')continue
     const task=hub.taskFor(map.id,q.id)
     if(!task)continue
-    const status=hub.statuses[task.id]?.status
+    const {status,otherPrestige}=hub.statuses[task.id]
+    if(otherPrestige&&selected.delete(q.id))controller?.selectionChanged(q.id,false)
     if(status==='complete')completed.add(q.id)
     else if(status==='active'||status==='ready'||status==='failed'||status==='never')completed.delete(q.id)
   }
@@ -86,6 +87,7 @@ function refreshShell(){
     setFocus(id){focusId=id||'';sync();queueMicrotask(refreshShell)},
     showMap(id,mid,pid){
       if(!maps[mid])return
+      if(hub.statuses[id]?.otherPrestige)return notify(prestigeHint)
       hub.raid(id,mid,true)
       navigate('map',mid,pid)
     }}
@@ -99,6 +101,7 @@ function refreshShell(){
 setInterval(()=>{
   if(isHub(view)&&!document.hidden){hub.reevaluate();refreshShell()}
 },30000)
+const prestigeHint=english?'This quest is for another prestige level. Check Settings.':'Этот вариант задания для другого уровня престижа. Проверь настройки профиля.'
 const chosen=()=>map.quests.filter(q=>selected.has(q.id))
 const points=()=>chosen().flatMap(q=>q.points)
 function toggleDone(id,delta){
@@ -199,6 +202,7 @@ document.addEventListener('click',async e=>{
     case 'select':case 'clear':{
       const task=hub.taskFor(map.id,id)
       const unavailable=task&&hub.statuses[task.id]?.status
+      if(action==='select'&&task&&hub.statuses[task.id]?.otherPrestige)return notify(prestigeHint)
       if(action==='select'&&!selected.has(id)&&['failed','never'].includes(unavailable)){
         notify(english?'This quest is unavailable. Check the quest map.':'Задание недоступно. Проверь условия на карте квестов.')
         break

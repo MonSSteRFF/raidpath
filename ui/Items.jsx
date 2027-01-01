@@ -1,8 +1,10 @@
 import {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
-import {Button,Modal,NumberInput} from '@mantine/core'
+import {Button,Modal,NumberInput,Tabs} from '@mantine/core'
 import {english} from './i18n.js'
+import {get,set} from './shared.js'
+import {initItemResize} from './resize.js'
 import {itemCatalog,hideout,crafts} from './itemData.js'
-import {categories,currency,editions,initialLevel,levelOf,itemPlan,sums,changeLevel,setStock,allocate,selectVariant,undoItems} from './itemModel.js'
+import {categories,currency,initialLevel,levelOf,itemPlan,sums,changeLevel,setStock,allocate,selectVariant,undoItems} from './itemModel.js'
 import {Icon} from './quests.jsx'
 import './Items.css'
 
@@ -19,26 +21,19 @@ const matches=(item,q)=>item&&[item.ru,item.en,item.shortRu,item.shortEn].some(v
 const empty={}
 const stepLabel=n=>t('ур. ','Lv. ')+n
 
-function Selector({title,value,onChange,list,placeholder}){
-  return <select value={value??''} title={title} aria-label={title} onChange={e=>onChange(e.target.value)}>
+function Selector({title,value,onChange,list,placeholder,labeled}){
+  const select=<select value={value??''} title={title} aria-label={title} onChange={e=>onChange(e.target.value)}>
     {placeholder&&<option value="">{placeholder}</option>}
     {list.map(([id,text])=><option key={id} value={id}>{text}</option>)}
   </select>
+  return labeled?<label>{title}{select}</label>:select
 }
 function Photo({item}){
   return item.img?<img loading="lazy" decoding="async" src={'./assets/item-'+item.id+'.webp'} alt=""/>:<span className="itemAbbr">{short(item)}</span>
 }
 
-function StationList({api,items,filters,filter,change,close}){
-  return <aside className="storeAside">
-    <div className="between">
-      <button className="storeProfile" onClick={()=>document.querySelector('[data-action=settings]')?.click()} title={t('Настройки','Settings')}>
-        <Icon name="settings-2" size={15}/>{api.profileName||t('Основной','Default')}
-      </button>
-      <button className="storeIcon" aria-label={t('Свернуть панель','Collapse panel')} onClick={close}><Icon name="x"/></button>
-    </div>
-    <Selector title={t('Издание','Edition')} list={Object.entries(editions)} value={api.state.edition||'standard'} onChange={edition=>api.update({edition})}/>
-    <div className="between"><h2>{names.hideout}</h2><span className="count">{hideout.length}</span></div>
+function StationList({api,items,filters,filter,change}){
+  return <>
     <Selector title={t('Учитывать уровни','Upgrade scope')} value={filters.next?'next':'all'} onChange={v=>filter({next:v==='next'})}
       list={[[ 'all',t('Все оставшиеся уровни','All remaining levels')],['next',t('Ближайшее улучшение','Next upgrade')]]}/>
     <div className="storeLevels">
@@ -57,7 +52,7 @@ function StationList({api,items,filters,filter,change,close}){
         </div>
       })}
     </div>
-  </aside>
+  </>
 }
 
 function CountInput({value,set,max,label}){
@@ -197,14 +192,59 @@ function GridCard({card,totals,show,possible}){
   </article>
 }
 
-const scrolls=new Map()
+const scrolls=new Map(),batch=72
+
+// Keep the observer inside the relevant scroll area. Recheck after each
+// batch in case a tall viewport still has room for another row.
+function MoreItems({root,limit,more}){
+  const end=useRef(null)
+  useEffect(()=>{
+    const observer=new IntersectionObserver(([entry])=>{
+      if(entry.isIntersecting)more(n=>Math.max(n,limit+batch))
+    },{root:root.current,rootMargin:'0px 0px 600px'})
+    observer.observe(end.current)
+    return ()=>observer.disconnect()
+  },[root,limit,more])
+  return <div ref={end} className="storeEnd" aria-hidden="true"/>
+}
+
+function Substitutes({matches,choose,expanded}){
+  const root=useRef(null)
+  const [limit,more]=useState(batch)
+  return <details className="storeAlt" ref={root} open={expanded}>
+    <summary>{t('Подходит как замена','Eligible substitutes')} · {matches.size}</summary>
+    {[...matches.entries()].slice(0,limit).map(([id,r])=><button key={id} onClick={()=>choose(id,r)}>
+      {label(itemCatalog[id])} · {r.task?.name}
+    </button>)}
+    {limit<matches.size&&<MoreItems {...{root,limit,more}}/>}
+  </details>
+}
+
 export function Items({api}){
   const {tasks,statuses,state}=api,items=state.items||empty,filters=items.filters||empty
-  const filter=patch=>api.update({items:{...items,filters:{...filters,...patch,scroll:0}}})
+  const {open:aside,setOpen:toggle}=api.itemPanel
+  const [tab,switchTab]=useState('filters')
+  const list=useRef(null),pane=useRef(null),grid=useRef(null)
+  const [limit,more]=useState(batch)
+  const [columns,chooseColumns]=useState(()=>get('storeColumns',0))
+  const [capacity,resize]=useState(8)
+  useLayoutEffect(()=>initItemResize(pane.current),[])
+  useLayoutEffect(()=>{
+    const observer=new ResizeObserver(([entry])=>{
+      const mobile=window.innerWidth<=760
+      const gap=mobile?6:10
+      const min=mobile?100:156
+      resize(Math.max(1,Math.min(8,Math.floor((entry.contentRect.width+gap)/(min+gap)))))
+    })
+    observer.observe(grid.current)
+    return ()=>observer.disconnect()
+  },[])
+  function filter(patch){
+    list.current.scrollTop=0
+    more(batch)
+    api.update({items:{...items,filters:patch?{...filters,...patch}:{}}})
+  }
   const [detail,details]=useState(null)
-  const [aside,toggle]=useState(()=>window.innerWidth>760)
-  const [limit,more]=useState(72)
-  const list=useRef(null)
   const scrollKey=api.profileId+state.mode
   const plan=useMemo(()=>itemPlan(tasks,state,statuses),[tasks,state,statuses])
   const open=(id,group='')=>details({id,group})
@@ -228,7 +268,7 @@ export function Items({api}){
       api.go('quests',row.task.id)
       return
     }
-    details(null);toggle(true)
+    details(null);switchTab('hideout');toggle(true)
     requestAnimationFrame(()=>document.querySelector('.storeStation[data-station="'+row.station.id+'"]')?.scrollIntoView({block:'center'}))
     filter({station:row.station.id,source:'',query:'',scope:'',trader:'',category:''})
   }
@@ -254,7 +294,7 @@ export function Items({api}){
     api.setFocus?.('')
   },[focus])
 
-  const reset=()=>api.update({items:{...items,filters:{}}})
+  const reset=()=>filter(null)
   const q=normalize(filters.query||'')
   const rows=[],cats=new Map()
   const relevant=r=>(!filters.station||r.station?.id===filters.station)&&
@@ -285,38 +325,60 @@ export function Items({api}){
       if(!altMatches.has(id))altMatches.set(id,r)
     }
   }
+  if(filters.category&&!cats.has(filters.category)){
+    const match=Object.values(itemCatalog).find(i=>i.categoryEn===filters.category)
+    if(match)cats.set(filters.category,category(match))
+  }
   const options=Object.keys(names).map(k=>[k,names[k]])
   const checks=[
     ['fir',t('Найдено в рейде','Found in raid')],['kappa',t('Каппа','Kappa')],
     ['optional',t('Необязательные','Optional')],['choice',t('Развилки','Branches')],['done',t('Показать собранные','Show collected')]
   ]
   return <div className="itemStore">
-    {aside&&<>
-      <button className="storeShade" aria-label={t('Закрыть панель','Close panel')} onClick={()=>toggle(false)}/>
-      <StationList {...{api,items,filters,filter,change}} close={()=>toggle(false)}/>
-    </>}
+    {aside&&<button className="storeShade" aria-label={t('Закрыть панель','Close panel')} onClick={()=>toggle(false)}/>}
+    <div id="itemPanel" className="storePane" ref={pane} hidden={!aside}>
+      <Tabs value={tab} onChange={switchTab} color="var(--accent)" className="storeAside">
+        <Tabs.List grow>
+          <Tabs.Tab value="filters">{t('Фильтры','Filters')}</Tabs.Tab>
+          <Tabs.Tab value="hideout">{names.hideout}</Tabs.Tab>
+        </Tabs.List>
+        <Tabs.Panel value="filters">
+          <div className="storeFilters">
+            <Selector labeled title={t('Категория','Category')} placeholder={t('Все категории','All categories')} list={[...cats].sort((a,b)=>byName(a[1],b[1]))} value={filters.category} onChange={category=>filter({category})}/>
+            <Selector labeled title={t('Назначение','Purpose')} list={options} placeholder={t('Все назначения','All purposes')} value={filters.source} onChange={source=>filter({source,station:'',trader:''})}/>
+            <Selector labeled title={t('Торговец','Trader')} list={api.traders.map(o=>[o.id,o.name])} placeholder={t('Все торговцы','All traders')} value={filters.trader} onChange={trader=>filter({trader,station:'',source:''})}/>
+            <Selector labeled title={t('Постройка','Station')} list={hideout.map(o=>[o.id,label(o)])} placeholder={t('Все постройки','All stations')} value={filters.station} onChange={station=>filter({station,trader:'',source:''})}/>
+            <Selector labeled title={t('Когда нужны','When needed')} list={[[ 'now',t('Сейчас','Now')],['later',t('На будущее','Future')]]} placeholder={t('Все этапы','All stages')} value={filters.scope} onChange={scope=>filter({scope})}/>
+          </div>
+          <div className="storeChecks">
+            {checks.map(([key,title])=><label key={key}><input type="checkbox" checked={!!filters[key]} onChange={e=>filter({[key]:e.target.checked})}/>{title}</label>)}
+            <button className="storeLink storeReset" onClick={reset}>{t('Сбросить','Reset')}</button>
+          </div>
+        </Tabs.Panel>
+        <Tabs.Panel value="hideout">
+          <StationList {...{api,items,filters,filter,change}}/>
+        </Tabs.Panel>
+      </Tabs>
+    </div>
     <main className="storeMain" ref={list}>
       <div className="storeToolbar">
         <div className="storeTop">
-          {!aside&&<button className="storeIcon" title={names.hideout} aria-label={names.hideout} onClick={()=>toggle(true)}><Icon name="panel-left" size={18}/></button>}
-          <h2>{t('Предметы','Items')}<span className="count">{rows.length}</span></h2>
           <div className="storeSearch">
             <Icon name="search" size={16}/>
-            <input type="search" value={filters.query||''} placeholder={t('Найти по названию или сокращению','Search by name or abbreviation')}
+            <input type="search" aria-label={t('Поиск предметов','Search items')} value={filters.query||''} placeholder={t('Найти по названию или сокращению','Search by name or abbreviation')}
               onChange={e=>filter({query:e.target.value})}/>
+            <span className="count" aria-live="polite">{rows.length}</span>
           </div>
-          <button className="storeLink" disabled={!canUndo} onClick={undo}>{t('Отменить действие','Undo action')}</button>
-        </div>
-        <div className="storeFilters">
-          <Selector title={t('Категория','Category')} placeholder={t('Все категории','All categories')} list={[...cats].sort((a,b)=>byName(a[1],b[1]))} value={filters.category} onChange={category=>filter({category})}/>
-          <Selector title={t('Назначение','Purpose')} list={options} placeholder={t('Все назначения','All purposes')} value={filters.source} onChange={source=>filter({source,station:'',trader:''})}/>
-          <Selector title={t('Торговец','Trader')} list={api.traders.map(o=>[o.id,o.name])} placeholder={t('Все торговцы','All traders')} value={filters.trader} onChange={trader=>filter({trader,station:'',source:''})}/>
-          <Selector title={t('Постройка','Station')} list={hideout.map(o=>[o.id,label(o)])} placeholder={t('Все постройки','All stations')} value={filters.station} onChange={station=>filter({station,trader:'',source:''})}/>
-          <Selector title={t('Когда нужны','When needed')} list={[[ 'now',t('Сейчас','Now')],['later',t('На будущее','Future')]]} placeholder={t('Все этапы','All stages')} value={filters.scope} onChange={scope=>filter({scope})}/>
-        </div>
-        <div className="storeChecks">
-          {checks.map(([key,title])=><label key={key}><input type="checkbox" checked={!!filters[key]} onChange={e=>filter({[key]:e.target.checked})}/>{title}</label>)}
-          <button className="storeLink" onClick={reset}>{t('Сбросить','Reset')}</button>
+          <label className="storeColumns">
+            <span>{t('В ряд','Columns')}</span>
+            <Selector title={t('Предметов в ряд','Items per row')} value={Math.min(columns,capacity)}
+              list={[[0,t('Авто','Auto')],...Array.from({length:capacity},(_,i)=>[i+1,i+1])]}
+              onChange={v=>{chooseColumns(+v);set('storeColumns',+v)}}/>
+          </label>
+          <button className="storeLink storeUndo" disabled={!canUndo} onClick={undo}
+            title={t('Отменить действие','Undo action')} aria-label={t('Отменить действие','Undo action')}>
+            <Icon name="undo-2" size={16}/><span>{t('Отменить действие','Undo action')}</span>
+          </button>
         </div>
       </div>
       <div className="storeLegend">
@@ -324,17 +386,13 @@ export function Items({api}){
         {' · '}{t('Отложено / к сдаче','Reserved / outstanding')}
         {' · '}{t('По текущему фильтру','Current filters')}
       </div>
-      {altMatches.size>0&&<details className="storeAlt" open={!rows.length}>
-        <summary>{t('Подходит как замена','Eligible substitutes')} · {altMatches.size}</summary>
-        {[...altMatches.entries()].slice(0,80).map(([id,r])=><button key={id} onClick={()=>{change(selectVariant(items,r,id));open(id)}}>
-          {label(itemCatalog[id])} · {r.task?.name}
-        </button>)}
-      </details>}
+      {altMatches.size>0&&<Substitutes key={q} matches={altMatches} expanded={!rows.length}
+        choose={(id,r)=>{change(selectVariant(items,r,id));open(id)}}/>}
       {!rows.length&&!altMatches.size&&<p className="storeEmpty">{t('Нет предметов по этим условиям.','No items match these filters.')}</p>}
-      <div className="storeGrid">
+      <div ref={grid} className="storeGrid" style={columns?{gridTemplateColumns:'repeat('+Math.min(capacity,columns)+',minmax(0,1fr))'}:undefined}>
         {rows.slice(0,limit).map(r=><GridCard key={r.card.id} {...r} show={group=>open(r.card.id,group)}/>)}
       </div>
-      {limit<rows.length&&<Button fullWidth mt="md" variant="default" onClick={()=>more(limit+72)}>{t('Показать ещё','Load more')} · {rows.length-limit}</Button>}
+      {limit<rows.length&&<MoreItems root={list} limit={limit} more={more}/>}
     </main>
     <Modal opened={!!card} onClose={()=>details(null)} title={t('Запасы и требования','Stock and requirements')} size="lg" centered>
       {card&&<CardDetails key={card.id} {...{api,plan,items,card,change,visit,undo}} jump={open} initial={detail.group}/>}

@@ -35,7 +35,7 @@ function taskRows(tasks,state,statuses,catalog){
   const rows=[]
   for(const task of tasks){
     const status=statuses[task.id]?.status||state.progress?.[task.id]?.status||'locked'
-    if(status==='never'||status==='failed')continue
+    if(status==='never'||status==='failed'||statuses[task.id]?.otherPrestige)continue
     const counts=state.progress?.[task.id]?.counts||{}
     const choices=task.conflicts?.length>0||task.requires?.some(r=>r.status?.includes('failed')&&statuses[r.id]?.status!=='failed')
     const base={task,group:task.story?'story':'quests',done:status==='complete',future:status==='locked',conditional:!!choices}

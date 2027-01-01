@@ -1,7 +1,7 @@
 // The existing map tracker owns physical objectives. Store hand-ins and
 // decisions separately so ticking the last marker cannot fail another task.
 export function campaign({maps,tracker,tasks,traders,evaluate,get,set,mode,changeEdition,selection,select,ask}){
-  let state={level:null,faction:'',edition:'standard',traders:{},progress:{},items:{},questFilters:{},history:{},...get('campaign',{}),mode}
+  let state={level:null,prestige:0,faction:'',edition:'standard',traders:{},progress:{},items:{},questFilters:{},history:{},...get('campaign',{}),mode}
   const index=new Map(tasks.map(t=>[t.id,t]))
   const byMap=new Map(),targets=new Map(),points=new Map()
   for(const m of Object.values(maps))for(const q of m.quests)for(const p of q.points)points.set(m.id+'/'+p.id,p)
@@ -164,12 +164,12 @@ export function campaign({maps,tracker,tasks,traders,evaluate,get,set,mode,chang
   }
   function raid(id,mapId,enabled){
     const task=index.get(id)
-    if(!task||enabled&&['complete','failed','never'].includes(statuses[id]?.status))return false
+    if(!task||enabled&&(statuses[id]?.otherPrestige||['complete','failed','never'].includes(statuses[id]?.status)))return false
     for(const ref of task.mapQuests)if(ref.mapId===mapId)select(mapId,ref.questId,enabled)
     return true
   }
   function inRaid(id,mapId){
-    return !!index.get(id)?.mapQuests.some(r=>r.mapId===mapId&&selection(mapId).has(r.questId))
+    return !statuses[id]?.otherPrestige&&!!index.get(id)?.mapQuests.some(r=>r.mapId===mapId&&selection(mapId).has(r.questId))
   }
   return {tasks,traders,hydrate,pointChanged,reevaluate,taskFor,update,setObjective,action,raid,inRaid,
     get state(){return state},get statuses(){return statuses}}
