@@ -4,6 +4,7 @@ import {useLayoutEffect,useState,useSyncExternalStore} from 'react'
 import {createRoot} from 'react-dom/client'
 import {createPortal,flushSync} from 'react-dom'
 import {Burger,MantineProvider,createTheme,NativeSelect,Button,UnstyledButton as Plain,Progress,ColorSwatch,Modal,Switch,NumberInput} from '@mantine/core'
+import {Character,ProgressHub} from './ProgressHub.jsx'
 import {ProfilePicker} from './ProfilePicker.jsx'
 import {Inventory} from './Inventory.jsx'
 import {correctionCount,downloadCorrections} from './corrections.js'
@@ -23,7 +24,7 @@ const theme=createTheme({
   scale:16/14,components:{Button:Button.extend({defaultProps:{autoContrast:true}})}
 })
 
-function Settings({opened,close,controls,map}){
+function Settings({opened,close,controls,map,api}){
   const [reserve,adjust]=useState(()=>get('raidReserve',10))
   const saveReserve=()=>{
     const value=reserve===''?10:Math.min(180,Math.max(0,Number(reserve)))
@@ -63,6 +64,7 @@ function Settings({opened,close,controls,map}){
       label={english?'Minimum time left after the route, min':'Минимум времени после маршрута, мин'}
       description={english?'Applies to all maps. Warn me if the route leaves less time.':'Для всех карт. Если останется меньше, появится предупреждение.'}/>
     <ProfilePicker/>
+    <Character api={api}/>
     <Button fullWidth mt="md" variant="default" id="exportCorrections" onClick={()=>downloadCorrections()}>
       {english?'Export map edits':'Выгрузить исправления'} · JSON ({opened?correctionCount():0})
     </Button>
@@ -86,7 +88,7 @@ function PanelToggle(){
       aria-controls="side" aria-expanded={open} icon={open?'panel-left-close':'panel-left-open'}/>
   </div>
 }
-function Header({view,map,changeMap,controls,selected,done,settings,show}){
+function Header({view,map,changeMap,controls,selected,done,settings,show,api}){
   const [inventory,openKit]=useState(false)
   const [suggestProfile,suggest]=useState(()=>!location.search&&!get('profiles')&&!get('profileSuggested',false))
   useLayoutEffect(()=>{
@@ -130,8 +132,10 @@ function Header({view,map,changeMap,controls,selected,done,settings,show}){
       if(e.target.matches('select'))toggleMenu(false)
     }}>
       <nav>
-        <Plain data-action="home" className={!inMap?'current':''}>{txt("Планировщик")}</Plain>
+        <Plain data-action="home" className={view==='home'?'current':''}>{txt("Планировщик")}</Plain>
         <Plain data-action="map" className={inMap?'current':''}>{txt("Карта")}</Plain>
+        <Plain data-action="quests" className={view==='quests'?'current':''}>{english?'Quest map':'Карта квестов'}</Plain>
+        <Plain data-action="items" className={view==='items'?'current':''}>{english?'Items':'Предметы'}</Plain>
       </nav>
       {inMap&&<NativeSelect className="mapPicker" id="locationSelect" aria-label={txt("Локация")} value={map.id}
         onChange={e=>changeMap(e.currentTarget.value)} data={destinations.map(m=>({value:m.id,label:m.name}))}/>}
@@ -167,7 +171,7 @@ function Header({view,map,changeMap,controls,selected,done,settings,show}){
       </Plain>
       <Small icon="x" label={txt("Закрыть")} onClick={()=>suggest(false)}/>
     </div>}
-    <Settings opened={settings} close={()=>show(false)} controls={controls} map={map}/>
+    <Settings opened={settings} close={()=>show(false)} controls={controls} map={map} api={api}/>
     {inventory&&<Inventory map={map} points={controls?.pending??map.quests.filter(q=>selected.has(q.id)).flatMap(q=>q.points).filter(p=>!done.has(p.id))}
       exits={controls?.exits??[]} visited={controls?.visited} onClose={()=>openKit(false)}/>}
   </div>
@@ -232,6 +236,8 @@ function Shell({shell,panel}){
   return <>
     {createPortal(<Header {...shell} controls={panel} settings={settings} show={show}/>,$('#header'))}
     {shell.view==='home'&&createPortal(<Planner key={shell.map.id} {...shell}/>,$('#root'))}
+    {(shell.view==='quests'||shell.view==='items')&&createPortal(<ProgressHub view={shell.view}
+      api={{...shell.api,settings:()=>show(true)}}/>,$('#root'))}
     {panel&&createPortal(<Panel {...panel} editReserve={()=>show('reserve')}/>,$('#side'))}
     {panel?.goal&&<GoalDialog {...panel} changeMap={shell.changeMap}/>}
   </>

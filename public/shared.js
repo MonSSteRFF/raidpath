@@ -1,9 +1,15 @@
 import {txt,english} from './i18n.js'
-import {profiles,namespace} from './profiles.js'
+import {profiles,namespace,owned} from './profiles.js'
 // Keep this tab bound to its profile until it reloads, even if a different
 // tab changes the active profile in local storage.
-let profileId='original'
+export let profileId='original'
 if(typeof window!=='undefined')try{profileId=profiles().active}catch{}
+export let profileMode='pve'
+try{
+  const mode=JSON.parse(localStorage.getItem(namespace(profileId,'profileMode')))
+  if(mode==='pvp'||mode==='season')profileMode=mode
+}catch{}
+const storageName=key=>namespace(profileId,profileMode!=='pve'&&owned(key)&&key!=='profileMode'?profileMode+'/'+key:key)
 export const $=s=>document.querySelector(s)
 export const icon=(name,size=18)=>'<svg aria-hidden="true" class="icon" width="'+size+'" height="'+size+'"><use href="./assets/icons.svg#'+name+'"/></svg>'
 export const plural=(n,one,few,many)=>n+' '+(english?(n===1?one:many):n%100>=11&&n%100<=14?many:n%10===1?one:n%10>=2&&n%10<=4?few:many)
@@ -14,10 +20,10 @@ export function questProgress(q,done,counts){
 }
 export const countQuests=n=>plural(n,txt("квест"),txt("квеста"),txt("квестов"))
 export function get(key,initial){
-  try{return JSON.parse(localStorage.getItem(namespace(profileId,key)))??initial}catch{return initial}
+  try{return JSON.parse(localStorage.getItem(storageName(key)))??initial}catch{return initial}
 }
 export function set(key,value){
-  try{localStorage.setItem(namespace(profileId,key),JSON.stringify(value))}catch{notify(txt("Браузер не разрешил сохранить настройки"))}
+  try{localStorage.setItem(storageName(key),JSON.stringify(value))}catch{notify(txt("Браузер не разрешил сохранить настройки"))}
 }
 let timer
 export function notify(s){

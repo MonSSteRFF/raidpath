@@ -1,7 +1,11 @@
 import {txt,english} from './i18n.js'
 import { maps, canonicalMapId } from './catalog.js'
 import {questTracker} from './progress.js'
-import { $, notify, showModal, get, set } from './shared.js'
+import { $, notify, showModal, get, set, profileId, profileMode } from './shared.js'
+import {profiles} from './profiles.js'
+import {campaign} from './campaign.js'
+import {tasks,traders,evaluate} from './taskModel.js'
+import {changeEdition} from './itemModel.js'
 import { mountMap } from './map.js'
 import { renderShell, clearView } from './ui.js'
 
@@ -21,6 +25,9 @@ const params=new URLSearchParams(location.search)
 const mapId=canonicalMapId(params.get('map')??get('lastMap','interchange'))
 let map=Object.hasOwn(maps,mapId)?maps[mapId]:maps.interchange
 let view=params.has('map')||(!history.state?.planner&&get('openedMap',false)&&get('resume',true))?'map':'home'
+const isHub=v=>v==='quests'||v==='items'
+if(isHub(params.get('view')))view=params.get('view')
+let focusId=params.get('focus')||''
 const tracker=questTracker(maps,get,set)
 let selected,done,controller,counts,completed
 const root=$('#root')
@@ -35,18 +42,80 @@ function load(link=false){
   completed=progress.completed
   set('lastMap',map.id)
 }
-load(true)
+load()
+function selection(id){
+  if(map.id===id)return selected
+  const saved=sessions.get(id)
+  return new Set(saved?saved.get('q').split(',').filter(Boolean):get(id+'-selection',maps[id].defaults))
+}
+function select(mid,qid,enabled){
+  const ids=selection(mid)
+  if(enabled)ids.add(qid);else ids.delete(qid)
+  if(sessions.has(mid))sessions.get(mid).set('q',[...ids].join(','))
+  set(mid+'-selection',[...ids])
+}
+function ask(type,item,options){
+  if(type==='edition'){
+    const level={standard:1,left:2,prepare:3,eod:4,unheard:4}[item]
+    return confirm(english?
+      'Starting stash level '+level+'. Cultist Circle '+(item==='unheard'?1:0)+'. Keep manual upgrades and recalculate materials?':
+      'Стартовый схрон — ур. '+level+', Круг культистов — ур. '+(item==='unheard'?1:0)+'. Сохранить ручные улучшения и пересчитать материалы?')
+  }
+  if(type==='restart')return confirm(item.name+'\n'+(english?'Reset all objectives and start again?':'Сбросить цели и начать заново?'))
+  return confirm((english?'Complete ':'Сдать «')+item.name+(english?'?':'»?')+'\n'+(english?'This will fail the alternatives':'Будут провалены')+'\n'+options.map(q=>'• '+q.trader+' — '+q.name).join('\n'))
+}
+const hub=campaign({maps,tracker,tasks,traders,evaluate,get,set,mode:profileMode,changeEdition,selection,select,ask})
+hub.hydrate()
+if(params.has('q')||params.has('done')||params.has('kills'))load(true)
+function reflectTasks(){
+  for(const q of map.quests){
+    if(q.id==='ticket-route')continue
+    const task=hub.taskFor(map.id,q.id)
+    if(!task)continue
+    const status=hub.statuses[task.id]?.status
+    if(status==='complete')completed.add(q.id)
+    else if(status==='active'||status==='ready'||status==='failed'||status==='never')completed.delete(q.id)
+  }
+}
+function refreshShell(){
+  reflectTasks()
+  let profileName=english?'Default':'Основной'
+  try{profileName=profiles().list.find(p=>p.id===profileId)?.name||profileName}catch{}
+  const api={tasks,traders,profileId,profileName,focus:focusId,state:hub.state,statuses:hub.statuses,
+    inRaid:hub.inRaid,go:(v,id)=>navigate(v,map.id,id),
+    setFocus(id){focusId=id||'';sync();queueMicrotask(refreshShell)},
+    showMap(id,mid,pid){
+      if(!maps[mid])return
+      hub.raid(id,mid,true)
+      navigate('map',mid,pid)
+    }}
+  for(const name of ['action','update','setObjective','raid'])api[name]=(...args)=>{
+    const ok=hub[name](...args)
+    if(ok!==false)queueMicrotask(refreshShell)
+    return ok
+  }
+  renderShell({view,map,selected,done,counts,completed,changeMap:id=>navigate('map',id),api})
+}
+setInterval(()=>{
+  if(isHub(view)&&!document.hidden){hub.reevaluate();refreshShell()}
+},30000)
 const chosen=()=>map.quests.filter(q=>selected.has(q.id))
 const points=()=>chosen().flatMap(q=>q.points)
 function toggleDone(id,delta){
   const p=points().find(v=>v.id===id)
   if(!p)return
   tracker.togglePoint(p,delta)
+  hub.pointChanged(map.id,p.q)
+  reflectTasks()
   if(controller)controller.update(id)
   else render()
 }
 function url(){
   const url=new URL(location.pathname,location.origin)
+  if(isHub(view)){
+    url.searchParams.set('view',view)
+    if(focusId)url.searchParams.set('focus',focusId)
+  }
   if(view==='map'){
     url.searchParams.set('map',map.id)
     url.searchParams.set('q',[...selected].join(','))
@@ -59,12 +128,15 @@ function url(){
   return url.href.replaceAll('%2C',',').replaceAll('%3A',':')
 }
 function sync(){history.replaceState(null,'',url())}
-function navigate(next,id=map.id){
-  if(view===next&&map.id===id)return
+function navigate(next,id=map.id,focus=''){
+  if(view===next&&map.id===id){
+    if(isHub(next)){focusId=focus;sync();refreshShell()}
+    return
+  }
   if(controller){
     const saved=new URLSearchParams()
     controller.serialize(saved)
-    if(next==='map'){
+    if(next==='map'||isHub(next)){
       saved.set('q',[...selected].join(','))
       sessions.set(map.id,saved)
     }
@@ -79,6 +151,7 @@ function navigate(next,id=map.id){
     if(sessions.has(id))selected=new Set(sessions.get(id).get('q').split(',').filter(Boolean))
   }
   view=next
+  focusId=focus||''
   history.pushState({planner:next==='home'},'',url())
   render(sessions.get(map.id)??new URLSearchParams())
 }
@@ -86,11 +159,11 @@ window.onpopstate=()=>location.reload()
 
 function render(state=params){
   document.body.className=view
-  document.title='RaidPath • '+(view==='map'?map.name:txt("Планировщик рейда"))
-  renderShell({view,map,selected,done,counts,completed,changeMap:id=>navigate('map',id)})
+  document.title='RaidPath • '+(view==='map'?map.name:view==='quests'?(english?'Quest map':'Карта квестов'):view==='items'?(english?'Items':'Предметы'):txt("Планировщик рейда"))
+  refreshShell()
   if(view==='map'){
     set('openedMap',true)
-    controller=mountMap({root,map,chosen,points,done,counts,completed,toggleDone,sync,params:state})
+    controller=mountMap({root,map,chosen,points,done,counts,completed,toggleDone,sync,params:state,focusId})
     sync()
   }else history.replaceState({planner:true},'',url())
 }
@@ -115,8 +188,21 @@ document.addEventListener('click',async e=>{
       break
     }
     case 'map':case 'home':navigate(action);break
+    case 'items':case 'quests':navigate(action,map.id,id);break
+    case 'chain':{
+      const task=hub.taskFor(map.id,id)
+      if(task)navigate('quests',map.id,task.id)
+      else notify(english?'No linked task':'Нет связанного квеста')
+      break
+    }
     case 'location':if(map!==maps[id]){map=maps[id];load();render()}break
-    case 'select':case 'clear':
+    case 'select':case 'clear':{
+      const task=hub.taskFor(map.id,id)
+      const unavailable=task&&hub.statuses[task.id]?.status
+      if(action==='select'&&!selected.has(id)&&['failed','never'].includes(unavailable)){
+        notify(english?'This quest is unavailable. Check the quest map.':'Задание недоступно. Проверь условия на карте квестов.')
+        break
+      }
       if(action==='clear')selected.clear()
       else if(selected.has(id))selected.delete(id)
       else selected.add(id)
@@ -124,11 +210,18 @@ document.addEventListener('click',async e=>{
       if(controller)controller.selectionChanged(id,selected.has(id))
       else render()
       break
+    }
     case 'questDone':{
       const q=map.quests.find(q=>q.id===id)
       if(!q)break
-      tracker.toggleQuest(q)
-      if(controller)controller.update()
+      const task=id==='ticket-route'?null:hub.taskFor(map.id,id)
+      const before=[...selected].join()
+      if(task){
+        if(!hub.action(task.id,completed.has(q.id)?'undo':'complete'))break
+      }else tracker.toggleQuest(q)
+      reflectTasks()
+      if(controller&&before!==[...selected].join())controller.selectionChanged(id,selected.has(id))
+      else if(controller)controller.update()
       else render()
       break
     }

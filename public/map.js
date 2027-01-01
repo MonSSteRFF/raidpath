@@ -19,7 +19,7 @@ import {exitLabel,exitActions,addExitDoors} from './extraction.js'
 import { floorSheets } from './sheets.js'
 
 const isGoal=p=>p?.q||p?.custom
-export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleDone,sync,params}){
+export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleDone,sync,params,focusId}){
   addExitDoors(m)
   const spawns=spawnGroups(m)
   const poi=enemyLayers(m),groups=filterGroups(m,poi,bossZones(m).length),openGroups=new Set()
@@ -235,7 +235,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
   }
   function zoomChanged(){
     clearTimeout(zoomTimer)
-    zoomTimer=setTimeout(()=>{zoomTimer=null;schedule()},90)
+    zoomTimer=setTimeout(()=>{zoomTimer=null;schedule()},140)
     schedule()
   }
   function paceDialog(){
@@ -429,7 +429,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
       viewport.classList.toggle('picking',!!picking)
     }
     if(split()){
-      for(const view of sheets.views)canvas.paint(view,revision,!!zoomTimer,true)
+      for(const view of sheets.views)canvas.paint(view,revision,!!zoomTimer||pointers.size>0,true)
     }else{
       const width=viewport.clientWidth,height=viewport.clientHeight
       const [w,h]=dimensions(m)
@@ -440,7 +440,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
         $('#scale').style.width=size*m.units*zoom+'px';$('#scale').textContent=size+` ${txt("м")}`
       }
       Object.assign(main,{zoom,tx,ty,width,height,floor})
-      canvas.paint(main,revision,!!zoomTimer,false)
+      canvas.paint(main,revision,!!zoomTimer||pointers.size>0,false)
     }
   }
   function placeNear(el,x,y,gap){
@@ -834,9 +834,11 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
     }else if(dragView){sheets.pan(dragView,dx,dy);schedule()}
     else{tx+=dx;ty+=dy;schedule()}
   }
-  viewport.onpointercancel=e=>pointers.delete(e.pointerId)
+  viewport.onpointercancel=e=>{if(pointers.delete(e.pointerId))schedule()}
   viewport.onpointerup=e=>{
-    if(!pointers.delete(e.pointerId)||moved||e.target.closest('.pin'))return
+    if(!pointers.delete(e.pointerId))return
+    schedule()
+    if(moved||e.target.closest('.pin'))return
     dismiss()
     if(picking){
       const [u,v,f]=worldPoint(...local(e))
@@ -886,6 +888,7 @@ export function mountMap({map:m,root,chosen,points,done,counts,completed,toggleD
     if(!ship||params.has('floor'))floor=requestedFloor
     if(ship&&!split())fit()
     refresh();sync()
+    if(focusId)requestAnimationFrame(()=>{if(!paused)action('focus',focusId)})
   }).catch(()=>notify(txt("Не удалось загрузить граф проходов")))
   // Links assign custom point IDs in their current order, without deleted IDs.
   function linkIds(ids){

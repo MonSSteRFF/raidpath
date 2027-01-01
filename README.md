@@ -15,6 +15,10 @@
 
 ### Plan a raid
 
+- Follow prerequisites, story chapters and branching decisions on the [Quest map](https://monssterff.github.io/raidpath/?view=quests). Open a quest to see its objectives, hand-ins and photos or add it to a raid.
+- Check [Items](https://monssterff.github.io/raidpath/?view=items) to see how much loot to keep for quests, story chapters and hideout upgrades. Track found-in-raid copies and reserve supplies for specific goals.
+- In Settings, choose an edition, set trader levels and switch between separate PvE, PvP and seasonal progress. Export a profile to JSON and import it as a new profile on another device.
+
 - Search quests across **14 locations**. Mark a whole quest complete or track individual objectives and kills. Hide completed quests in search without changing your raid plan.
 - Browse each quest’s [photo gallery](docs/quest-photos.md). Drag the card to compare a screenshot with the map while you move around.
 - Open [door and switch photos](docs/access-photos.md), add a stop and mark it complete. A close-up of the floor plan appears when a photo is unavailable.

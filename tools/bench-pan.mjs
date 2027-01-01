@@ -7,6 +7,14 @@ try{
   const page=await browser.newPage({viewport:{width:1600,height:940}})
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
+  await page.addInitScript(()=>{
+    const draw=CanvasRenderingContext2D.prototype.drawImage
+    window.planDraws=0
+    CanvasRenderingContext2D.prototype.drawImage=function(src,...args){
+      if(this.canvas.matches('.planDrawing')&&src instanceof Image)window.planDraws++
+      return draw.call(this,src,...args)
+    }
+  })
   const many='&layers=labels,pc,meds,drawers,loose,bags,weapons,caches,supplies,keys,pmc,scav'
   for(const [name,query] of [
     ['Customs','customs'],
@@ -62,6 +70,37 @@ try{
     console.log(name,'1200px back',JSON.stringify(long))
     assert.ok(after-Number(await art.getAttribute('data-tx'))>400,'camera crossed the cached edge')
     assert.ok(long.added<result.buttons*10,'only redraw on crossing cache boundaries')
+  }
+  for(const id of ['factory','lighthouse']){
+    await page.setViewportSize({width:1263,height:1065})
+    await page.goto(base+'/?map='+id+'&q=',{waitUntil:'networkidle'})
+    await page.waitForSelector('.planDrawing[data-ready=true]')
+    await page.mouse.move(840,510)
+    for(let i=0;i<9;i++)await page.mouse.wheel(0,-120)
+    await page.waitForTimeout(360)
+    await page.mouse.move(575,520)
+    const inspect=()=>page.evaluate(()=>{
+      const el=document.querySelector('#base .planDrawing'),v=document.querySelector('#viewport').getBoundingClientRect()
+      const rect=el.getBoundingClientRect(),data=el.parentNode.dataset
+      return {zoom:Number(data.zoom),x:Number(data.tx),y:Number(data.ty),width:el.width,draws:window.planDraws,
+        covered:rect.left<=v.left&&rect.top<=v.top&&rect.right>=v.right&&rect.bottom>=v.bottom}
+    })
+    const before=await inspect()
+    await page.mouse.down()
+    for(let i=0;i<2;i++){
+      await page.mouse.move(1035,500,{steps:20})
+      await page.waitForTimeout(60)
+      const edge=await inspect()
+      assert.ok(edge.covered&&edge.x-before.x>400)
+      await page.mouse.move(575,520,{steps:20})
+    }
+    await page.mouse.up()
+    await page.waitForTimeout(200)
+    const after=await inspect()
+    assert.ok(after.covered&&before.zoom===after.zoom&&before.width===after.width)
+    assert.ok(Math.abs(before.x-after.x)+Math.abs(before.y-after.y)<1)
+    assert.ok(after.draws-before.draws<=2,'reuse full-resolution plans on a return drag')
+    console.log(id,'2 return drags, new plan renders:',after.draws-before.draws)
   }
   assert.deepEqual(errors,[])
 }finally{await browser.close()}

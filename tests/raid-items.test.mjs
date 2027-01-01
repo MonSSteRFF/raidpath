@@ -6,6 +6,7 @@ import {prepare,plan} from '../public/routing.js'
 import {nearestPassage} from '../public/waypoints.js'
 import {exitLabel,exitActions,extractionRules,addExitDoors} from '../public/extraction.js'
 import {raidInventory} from '../ui/raidInventory.js'
+import {itemCatalog} from '../public/itemData.js'
 import index from '../ui/raidItems.json' with {type:'json'}
 
 const exit=(map,id)=>map.exits.find(e=>e.id===id)
@@ -18,6 +19,8 @@ test('Every registered extraction is on its map and every key and item is a loca
     assert.ok(files.delete(path))
     assert.equal(readFileSync('public/assets/'+path).toString('ascii',8,12),'WEBP')
   }
+  // The progress tracker also needs art for later quests and upgrades.
+  for(const item of Object.values(itemCatalog))if(item.img)files.delete('item-'+item.id+'.webp')
   assert.equal(files.size,0)
   for(const map of Object.values(maps)){
     addExitDoors(map)

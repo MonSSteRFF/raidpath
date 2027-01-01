@@ -132,6 +132,7 @@ export function Selected({q,map,done,counts,completed,skipped,hidden,expanded}){
       <Small action="select" id={q.id} icon="x" label={`${txt("Убрать")} `+q.name}/>
     </div>
     {show&&<div className="objectives">
+      <Plain className="chainLink" data-action="chain" data-id={q.id}>{txt("Карта квестов")}</Plain>
       <QuestDone q={q} checked={completed.has(q.id)} whole/>
       {q.points.map(p=><Fragment key={p.id}>
       {p.chapter&&p.stage===0&&<h4>{p.chapter}. {q.chapters[p.chapter-1]}</h4>}

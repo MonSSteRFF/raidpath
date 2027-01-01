@@ -46,3 +46,51 @@
 @media(max-height:650px){.sideBottom{max-height:52vh;overflow:auto}.sideBottom:has(.comparePaths){overflow:visible}}
 .kitButton{display:grid;place-items:center;flex:none;width:32px;height:34px;color:#c0c8ce;border-radius:5px}
 .kitButton:hover,.kitButton:focus-visible{color:var(--accent);background:var(--accent-tint)}
+
+body:is(.quests,.items){overflow:hidden}
+body:is(.quests,.items) #header{z-index:20}
+body:is(.quests,.items) #header .top{width:100%;padding-inline:18px}
+.progressHub{position:relative;width:100%;height:calc(100dvh - var(--header));overflow:hidden}
+.chainLink{font-size:12px;color:var(--accent);cursor:pointer}
+.objectives .chainLink{display:block;margin:5px 0 7px}
+.chainLink:hover{text-decoration:underline}
+.character{margin-top:12px}
+.characterRow{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:10px}
+.character details{margin-block:12px;border-block:1px solid var(--line);padding-block:11px}
+.character summary{font-weight:500;cursor:pointer}
+.character details[open] summary{margin-bottom:7px}
+.traderLevels{display:grid;grid-template-columns:1fr 86px 79px;align-items:center;gap:6px;margin:12px 0 4px;font-size:12px}
+.traderLevels>div{display:contents}
+.traderLevels span{color:var(--muted)}
+.traderLevels b{font-weight:500}
+.backupTools>.between{gap:8px;flex-wrap:wrap}
+.backupTools>.between button{flex:auto}
+.importPreview{margin-top:12px;overflow-wrap:anywhere}
+.importPreview p{font-size:12px;color:var(--muted);margin:7px 0}
+#header nav button{white-space:nowrap}
+@media(min-width:891px) and (max-width:1260px){
+  #header nav{gap:11px;margin-left:4px}
+  .map #header .brand b{display:none}
+  .map #header .mapPicker{width:135px}
+  .map #header .top{gap:6px;padding-inline:6px}
+  .map #header nav{display:flex;gap:10px;margin-left:0}
+  .map #header nav button{font-size:13px}
+  .map #header .rightActions{gap:0}
+}
+@media(min-width:891px) and (max-width:1090px){
+  .map #header nav [data-action=home]{display:none}
+  .map #header .mapPicker{width:112px}
+  .map #header .mapButtons .tool{width:26px}
+  .map #header .mapControls{gap:4px}
+  body:is(.quests,.items,.home) #header .top{width:100%;padding-inline:10px;gap:10px}
+}
+@media(min-width:891px) and (max-width:985px){
+  .map #header .mapButtons :is([data-action=plus],[data-action=minus]){display:none}
+  .map #header :is(#locationSelect,#floorChoice){padding-left:6px;padding-right:20px;font-size:12px}
+  .map #header :is(.mapPicker,#floors) .mantine-NativeSelect-section{width:20px}
+}
+@media(max-width:890px){
+  body:is(.quests,.items){--header:54px}
+  body:is(.quests,.items) #header .top{padding-inline:6px}
+  body #header #headerMenu nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}

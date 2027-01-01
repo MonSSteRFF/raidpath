@@ -19,6 +19,15 @@ window.addEventListener('load',async()=>{
       await new Promise(resolve=>requestAnimationFrame(resolve))
       if(document.querySelector(completed))throw Error()
       localStorage.setItem('raidpath:lab-done',JSON.stringify(['test']))
+      const navigate=async (action,selector)=>{
+        document.querySelector('#header nav [data-action="'+action+'"]').click()
+        for(let i=0;i<60&&!document.querySelector(selector);i++){
+          await new Promise(resolve=>setTimeout(resolve,30))
+        }
+        if(!document.querySelector(selector))throw Error()
+      }
+      await navigate('quests','.qm [data-task]')
+      await navigate('items','.storeCard')
       document.querySelector('[data-action=settings]').click()
       for(let i=0;i<60&&!document.querySelector('.buildVersion');i++){
         await new Promise(resolve=>setTimeout(resolve,30))

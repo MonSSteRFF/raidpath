@@ -10,7 +10,7 @@ import {exitPhotos} from './exitPhotos.js'
 
 const pageSize=6
 const url=file=>file.includes('/')?file:'./assets/quest-'+file+'.webp'
-function Gallery({frames,name,onMissing}){
+export function Gallery({frames,name,onMissing}){
   const [index,select]=useState(0)
   const [grid,overview]=useState(frames.length>1)
   const [failed,fail]=useState(false)
@@ -61,7 +61,7 @@ function Gallery({frames,name,onMissing}){
 
 // This window shares the viewport with the map. Only the title bar captures
 // the pointer so the map underneath stays interactive, even on touch screens.
-function GoalWindow({title,close,children,wide,closeLabel=txt("Закрыть цель")}){
+export function GoalWindow({title,close,children,wide,closeLabel=txt("Закрыть цель")}){
   const box=useRef(null),drag=useRef(null),position=useRef(null)
   function place(x,y){
     const el=box.current
@@ -191,7 +191,7 @@ export function GoalDialog({map,goal:p,chosen,counts,skipped,action,finished,tog
   return <GoalWindow title={p.name} close={()=>action('closeGoal')} wide={!!frames.length||!!p.access}>
     <div className="between goalMeta">
       <span>{quest?.name||type||txt("Моя точка")} · {floorLabel(map,p)}</span>
-      {quest&&<Wiki q={quest}/>}
+      {quest&&<><button className="chainLink" data-action="chain" data-id={quest.id}>{txt("Карта квестов")}</button><Wiki q={quest}/></>}
     </div>
     {!!frames.length&&<Gallery key={p.id+frames[0][0]} frames={frames} name={p.name}/>}
     {p.access&&!frames.length&&<AccessPlan key={p.access+p.index} map={map} point={p}/>}

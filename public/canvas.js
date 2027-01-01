@@ -60,6 +60,24 @@ function surface(canvas,{width,height,padX,padY,ratio}){
 // compositor transform changes until the viewport reaches the cached edge.
 export function renderer(map,refresh,schedule,overlay){
   const images=new Map(),frames=new WeakMap()
+  // Keep the actual plan surfaces, never snapshots of interactive markers.
+  // Share one memory limit across split panes (32 MiB at four bytes/pixel).
+  const recent=[]
+  const pixelBudget=8*1024*1024
+  function remember(canvas,{tx,ty,zoom,floor,width,height,dpr}){
+    const pixels=canvas.width*canvas.height
+    if(!pixels||pixels>pixelBudget)return
+    let total=pixels+recent.reduce((n,r)=>n+r.pixels,0)
+    let spare
+    while(recent.length>=4||total>pixelBudget){
+      const expired=recent.shift()
+      total-=expired.pixels
+      if(!spare)spare=expired.canvas
+      else expired.canvas.width=0
+    }
+    recent.push({canvas,pixels,tx,ty,zoom,floor,width,height,dpr})
+    return spare
+  }
   // Only the hovered floor needs an outline. Reuse this surface without
   // invalidating the cached map, route, or pin positions.
   const glow=document.createElement('canvas')
@@ -100,15 +118,42 @@ export function renderer(map,refresh,schedule,overlay){
     }
     const padX=Math.min(360,Math.ceil(width*.7)),padY=Math.min(260,Math.ceil(height*.55))
     const ratio=Math.min(dpr,2,Math.sqrt(8e6/((width+2*padX)*(height+2*padY))))
-    const frame={...view,padX,padY,ratio,dpr,ready,revision,x:tx,y:ty,z:zoom,split}
+    let x=tx,y=ty
+    let redraw=!same||old.ready!==ready||old.zoom!==zoom||old.tx!==tx||old.ty!==ty
+    let canvas=base.querySelector('.planDrawing')
+    if(ready&&redraw){
+      // Reuse only a matching native-resolution frame that covers the
+      // entire view. Keep the camera and hit testing in world coordinates.
+      const covers=r=>r.floor===floor&&r.width===width&&r.height===height&&r.dpr===dpr&&
+        Math.abs(r.zoom-zoom)<1e-9&&Math.abs(tx-r.tx)<padX-6&&Math.abs(ty-r.ty)<padY-6
+      if(same&&old.ready&&covers(old)){
+        x=old.tx;y=old.ty;redraw=false
+      }else{
+        const hit=recent.findLastIndex(covers)
+        const cached=hit>=0?recent.splice(hit,1)[0]:null
+        const spare=old?.ready?remember(canvas,old):null
+        const next=cached?.canvas??spare??canvas.cloneNode(false)
+        if(cached&&spare)spare.width=0
+        canvas.replaceWith(next)
+        canvas=next
+        if(cached){
+          x=cached.tx;y=cached.ty;redraw=false
+        }else if(same&&old.zoom===zoom){
+          // Spend most of the existing overscan in the direction of travel.
+          const bias=(delta,pad)=>Math.abs(delta)>.8*pad?Math.sign(delta)*Math.round(pad*.6):0
+          x+=bias(tx-old.tx,padX);y+=bias(ty-old.ty,padY)
+        }
+      }
+    }
+    const frame={...view,padX,padY,ratio,dpr,ready,revision,x:tx,y:ty,z:zoom,split,tx:x,ty:y}
     frame.enabled=p=>floor==='all'||p.floor===Number(floor)
     base.dataset.floor=floor
-    base.style.transform='translate3d(0,0,0)'
-    if(!same||old.ready!==ready||old.zoom!==zoom||old.tx!==tx||old.ty!==ty){
-      const canvas=base.querySelector('.planDrawing'),ctx=surface(canvas,frame)
+    base.style.transform=`translate3d(${tx-x}px,${ty-y}px,0)`
+    if(redraw){
+      const ctx=surface(canvas,frame)
       if(ready){
         ctx.save()
-        positionPlan(ctx,map,tx,ty,zoom)
+        positionPlan(ctx,map,x,y,zoom)
         for(const [i,img] of plans.entries()){
           ctx.globalAlpha=i===0&&plans.length>1?(map.id==='interchange'?.56:.14):1
           ctx.drawImage(img,0,0,map.width*zoom,map.height*zoom)
@@ -117,7 +162,7 @@ export function renderer(map,refresh,schedule,overlay){
       }
       canvas.dataset.ready=String(ready)
     }
-    if(!same||old.revision!==revision||old.zoom!==zoom||old.tx!==tx||old.ty!==ty){
+    if(!same||old.revision!==revision||old.zoom!==zoom||old.tx!==x||old.ty!==y){
       overlay(surface(view.path,frame),frame)
     }else frame.regions=old.regions
     frames.set(base,frame)
@@ -130,6 +175,8 @@ export function renderer(map,refresh,schedule,overlay){
   }
   function destroy(){
     destroyed=true
+    for(const entry of recent)entry.canvas.width=0
+    recent.length=0
     for(const img of images.values())img.onload=img.onerror=null
   }
   function hit(view,x,y){

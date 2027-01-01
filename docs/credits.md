@@ -9,6 +9,12 @@ The browser loads static files from `public/`. The checked-in bundle lets the lo
 - On Windows, run `.\Build.ps1` to build the executable. `RaidPath.exe --test-embedded` exercises the embedded site with a temporary WebView2 profile.
 - The optional import tools read local snapshots under `tools/data/`. Those snapshots are excluded from Git. The generated catalogue, map assets, and path data are included.
 
+### Quest map and item tracker
+
+The local task catalogue uses the same Tarkov.dev snapshots as the map importer. Run `node tools/task-data.mjs --items-dir tmp` with the English item locale in that directory. Story checkpoints draw on [Tarkov Task Map](https://tarkovtaskmap.github.io/tasks/story/), [Tarkov.help](https://tarkov.help/ru/trader/storyteller/quests) and [Aquapado](https://tarkov.aquapado.com/guide/en/story/). Task-specific sources and manual corrections live in the generator. Story cards summarize chapters. Requirements without a verified mapping can be recorded manually.
+
+The item index uses [hideout data](https://json.tarkov.dev/regular/hideout), [recipes](https://json.tarkov.dev/regular/crafts), [Cultist Circle edition information](https://tarkov.help/en/article/cultist-circle-recipes) and Battlestate Games artwork from [Tarkov.dev](https://assets.tarkov.dev/). Run `node tools/items-catalog.mjs --refresh --images` with the item and locale snapshots in `tmp/`. Common item images are stored locally. Alternatives without artwork display an item name.
+
 ## Maps
 
 [Interchange](https://assets.tarkov.dev/maps/svg/Interchange.svg) and [The Lab](https://assets.tarkov.dev/maps/svg/Labs.svg) by Shebuka and [Tarkov.dev SVG Maps contributors](https://github.com/the-hideout/tarkov-dev-svg-maps/). Adaptations include rotation, colors, labels, and routing graphs. The original plans and derived cartographic material are available under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Noncommercial use only. The authors prohibit use in cheats.

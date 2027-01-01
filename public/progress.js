@@ -123,5 +123,9 @@ export function questTracker(maps,get,set){
     set('questUndo',undo)
     refresh()
   }
-  return {load,togglePoint,toggleQuest}
+  function writePoints(changes){
+    for(const [m,points] of changes)apply(m,points)
+    refresh()
+  }
+  return {load,togglePoint,toggleQuest,value,writePoints}
 }
